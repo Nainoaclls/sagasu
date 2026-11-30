@@ -1,0 +1,7 @@
+fr:
+  item_undo:
+    message: "« %{item} » retiré."
+    button: "Annuler"
+    restoring: "Rétablissement…"
+    restored: "« %{item} » est rétabli."
+    expired: "Cette annulation n'est plus possible. Ajoutez à nouveau le matériau."

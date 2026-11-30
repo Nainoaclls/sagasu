@@ -27,8 +27,8 @@
                   "aria-label": t("project_layout.materials.edit_label", item: item.description) do %>
         <%= icon("fa-pen") %>
       <% end %>
+      <%# No confirmation: removing offers an undo toast instead (items#destroy) %>
       <%= button_to item_path(item), method: :delete, class: "btn btn-danger-quiet btn-icon btn-sm", form_class: "d-inline",
-          form: { data: { turbo_confirm: t("projects.materials.remove_confirm", item: item.description) } },
           "aria-label": t("projects.materials.remove_label", item: item.description) do %>
         <%= icon("fa-trash-can") %>
       <% end %>

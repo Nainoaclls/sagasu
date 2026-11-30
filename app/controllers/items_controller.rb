@@ -44,9 +44,27 @@ class ItemsController < ApplicationController
     end
   end
 
+  # No confirmation dialog: the Turbo Stream answer carries a toast with an undo button (see restore).
+  # Without JavaScript there is no toast, so the usual notice is kept.
   def destroy
+    @removed_item = @item
+    @undo_token = @item.undo_token
     @item.destroy
-    respond_with_workspace(@item.project, notice: t("flashes.items.removed", item: @item.description))
+    notice = t("flashes.items.removed", item: @item.description) unless request.format.turbo_stream?
+    respond_with_workspace(@item.project, notice: notice)
+  end
+
+  # Undo of destroy: the signed token brings the material back, in its group when that still exists
+  def restore
+    project = Project.find(params[:project_id])
+    authorize Item.new(project: project), :create?
+
+    item = Item.restore_from(params[:token], project)
+    if item&.persisted?
+      respond_with_workspace(project, notice: t("item_undo.restored", item: item.description))
+    else
+      respond_with_workspace(project, alert: t("item_undo.expired"))
+    end
   end
 
   private

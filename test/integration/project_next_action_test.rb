@@ -94,6 +94,22 @@ class ProjectNextActionTest < ActionDispatch::IntegrationTest
     assert_select ".sg-next-action", 0
   end
 
+  test "the bar follows the project when materials or suppliers change, without a reload" do
+    @project.items.destroy_all
+    post project_items_path(@project), params: { items: { materials_text: "Facing bricks; 50000; pcs" } }, as: :turbo_stream
+
+    assert_turbo_stream action: :replace, target: "next_action" do
+      assert_select "h2", text: "Group your materials"
+    end
+
+    link = group_everything.group_suppliers.create!(supplier: create_supplier, ai_suggested: true, source: :ai)
+    patch group_supplier_path(link), params: { group_supplier: { selected: true } }, as: :turbo_stream
+
+    assert_turbo_stream action: :replace, target: "next_action" do
+      assert_select "h2", text: "Send for approval"
+    end
+  end
+
   test "edit, duplicate and delete sit in the More menu" do
     get project_path(@project)
 
