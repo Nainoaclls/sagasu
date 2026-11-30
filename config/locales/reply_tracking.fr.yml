@@ -1,0 +1,58 @@
+fr:
+  reply_tracking:
+    states:
+      replied: "A répondu"
+      late: "En retard"
+      waiting: "En attente"
+      declined: "A décliné"
+      not_sent: "Pas contacté"
+    summary:
+      title: "Où en sont les fournisseurs"
+      late_hint:
+        one: "1 fournisseur n'a pas répondu à temps : ouvrez-le pour envoyer une relance."
+        other: "%{count} fournisseurs n'ont pas répondu à temps : ouvrez chacun pour envoyer une relance."
+    due:
+      label: "Réponse avant le"
+      save: "Enregistrer la date"
+    reminded_ago: "relancé il y a %{time}"
+    reminder:
+      title: "Relancer ce fournisseur"
+      due: "Réponse attendue avant le %{date}."
+      no_due: "Pas de date de réponse : un fournisseur est en retard après 7 jours."
+      mark: "J'ai envoyé la relance"
+    actions:
+      decline: "Marquer comme décliné"
+      reopen: "Rouvrir"
+    flash:
+      bad_date: "Choisissez une date à partir d'aujourd'hui."
+      due_set: "Les fournisseurs sont invités à répondre avant le %{date}."
+      due_cleared: "Plus de date de réponse."
+      declined: "%{name} est marqué comme décliné."
+      reopened: "%{name} revient parmi les fournisseurs à relancer."
+      reminded: "Relance de %{name} notée."
+  rfq_invitations:
+    reminder_subject: "Relance : appel d'offres %{rfq_reference} — %{project_title}"
+    reminder_body: |
+      Bonjour %{supplier_name},
+
+      Nous n'avons pas encore reçu votre réponse à notre appel d'offres.
+
+      Référence : %{rfq_reference}
+      Projet : %{project_title}
+
+      Pouvez-vous nous envoyer votre prix et votre délai dès que possible ? Si vous ne pouvez pas participer, un court message suffit.
+
+      Cordialement,
+      %{buyer_name}
+    reminder_body_due: |
+      Bonjour %{supplier_name},
+
+      Nous n'avons pas encore reçu votre réponse à notre appel d'offres.
+
+      Référence : %{rfq_reference}
+      Projet : %{project_title}
+
+      Pouvez-vous nous envoyer votre prix et votre délai avant le %{due_date} ? Si vous ne pouvez pas participer, un court message suffit.
+
+      Cordialement,
+      %{buyer_name}

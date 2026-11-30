@@ -9,6 +9,10 @@
 
   <header class="mb-4">
     <h1><%= icon("fa-envelope-open-text") %> <%= t("rfq_invitations.show.title", name: @supplier.name) %></h1>
+    <% if @state %>
+      <%= badge(RfqTrackingHelper::STATE_BADGES.fetch(@state)[0], RfqTrackingHelper::STATE_BADGES.fetch(@state)[1],
+                t("reply_tracking.states.#{@state}")) %>
+    <% end %>
     <% if @invitation.sent? %>
       <span class="badge text-bg-success"><%= icon("fa-check") %> <%= t("rfq_invitations.index.sent_at", date: l(@invitation.sent_at, format: :short)) %></span>
     <% end %>
@@ -44,6 +48,37 @@
         </div>
       </section>
 
+      <%# A supplier contacted and not heard from: a reminder in the same language, ready to copy or send %>
+      <% if %i[waiting late].include?(@state) %>
+        <section class="card card-body mb-4" aria-labelledby="reminder-title">
+          <h2 id="reminder-title" class="h5 mb-2"><%= icon("fa-bell") %> <%= t("reply_tracking.reminder.title") %></h2>
+          <p class="small text-body-secondary">
+            <%= @approval.rfq_due_on ? t("reply_tracking.reminder.due", date: l(@approval.rfq_due_on, format: :long)) : t("reply_tracking.reminder.no_due") %>
+            <% if @invitation.reminded? %> · <%= t("reply_tracking.reminded_ago", time: time_ago_in_words(@invitation.reminded_at)) %><% end %>
+          </p>
+          <p><strong><%= t("rfq_invitations.show.subject_label") %></strong> <%= @builder.reminder_subject %></p>
+          <% reminder_text = @builder.reminder_body(due_on: @approval.rfq_due_on) %>
+          <div class="border rounded p-3 bg-body-tertiary" data-controller="clipboard"
+               data-clipboard-text-value="<%= [@builder.reminder_subject, "", reminder_text].join("\n") %>"
+               data-clipboard-copied-label-value="<%= t("rfq_invitations.show.copied") %>">
+            <%= simple_format(reminder_text, { class: "mb-0" }, wrapper_tag: "p") %>
+            <button type="button" class="btn btn-quiet btn-sm mt-2" data-action="clipboard#copy" data-clipboard-target="label">
+              <%= icon("fa-copy") %> <%= t("rfq_invitations.show.copy") %>
+            </button>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <% if @supplier.email.present? %>
+              <%= mail_to @supplier.email, subject: @builder.reminder_subject, body: reminder_text, class: "btn btn-primary btn-sm" do %>
+                <%= icon("fa-envelope") %> <%= t("rfq_invitations.show.mailto") %>
+              <% end %>
+            <% end %>
+            <%= button_to remind_approval_rfq_invitation_path(@approval, @supplier), method: :patch, class: "btn btn-accent btn-sm" do %>
+              <%= icon("fa-check") %> <%= t("reply_tracking.reminder.mark") %>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
       <%= render "offers/offer", approval: @approval, offer: @offer, supplier: @supplier %>
     </div>
 
@@ -64,6 +99,15 @@
           <%= button_to mark_sent_approval_rfq_invitation_path(@approval, @supplier), method: :patch,
                         class: "btn btn-accent" do %>
             <%= icon("fa-check") %> <%= t("rfq_invitations.show.mark_sent") %>
+          <% end %>
+        <% end %>
+        <% if @invitation.declined? %>
+          <%= button_to reopen_approval_rfq_invitation_path(@approval, @supplier), method: :patch, class: "btn btn-quiet" do %>
+            <%= icon("fa-rotate-left") %> <%= t("reply_tracking.actions.reopen") %>
+          <% end %>
+        <% elsif @state != :replied %>
+          <%= button_to decline_approval_rfq_invitation_path(@approval, @supplier), method: :patch, class: "btn btn-quiet" do %>
+            <%= icon("fa-ban") %> <%= t("reply_tracking.actions.decline") %>
           <% end %>
         <% end %>
       </div>

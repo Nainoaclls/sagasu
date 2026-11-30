@@ -26,6 +26,13 @@
               <% if item.approval.comment.present? %><span class="sg-caption d-block">“<%= item.approval.comment %>”</span><% end %>
             </p>
             <%= link_to t("todo.review"), project_path(item.project), class: "btn btn-accent btn-sm" %>
+          <% when :late %>
+            <span class="sg-activity-icon is-returned"><%= icon("fa-clock") %></span>
+            <p>
+              <%= t("todo.late_html", project: link_to(item.project.title, project_path(item.project))) %>
+              <span class="sg-caption d-block"><%= t("todo.late_count", count: item.total) %></span>
+            </p>
+            <%= link_to t("todo.send_reminders"), approval_rfq_invitations_path(item.approval), class: "btn btn-accent btn-sm" %>
           <% when :invitations %>
             <span class="sg-activity-icon is-approved"><%= icon("fa-envelope-open-text") %></span>
             <p>

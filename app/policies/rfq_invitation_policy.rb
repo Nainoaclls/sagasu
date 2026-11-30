@@ -13,6 +13,23 @@ class RfqInvitationPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Following the answers up: the due date (the Approval), declining, reopening and reminding (an invitation)
+  def due?
+    owner_of_approved?
+  end
+
+  def decline?
+    owner_of_approved?
+  end
+
+  def reopen?
+    owner_of_approved?
+  end
+
+  def remind?
+    owner_of_approved?
+  end
+
   private
 
   def approval

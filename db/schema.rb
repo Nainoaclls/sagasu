@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_045000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_050500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,6 +84,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_045000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "circuit", default: "parallel", null: false
+    t.date "rfq_due_on"
     t.index ["approver_id", "status"], name: "index_approvals_on_approver_id_and_status"
     t.index ["approver_id"], name: "index_approvals_on_approver_id"
     t.index ["project_id"], name: "index_approvals_on_project_id"
@@ -218,6 +219,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_045000) do
     t.datetime "sent_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "declined_at"
+    t.datetime "reminded_at"
     t.index ["approval_id", "supplier_id"], name: "index_rfq_invitations_on_approval_id_and_supplier_id", unique: true
     t.index ["approval_id"], name: "index_rfq_invitations_on_approval_id"
     t.index ["supplier_id"], name: "index_rfq_invitations_on_supplier_id"

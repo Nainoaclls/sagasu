@@ -11,3 +11,7 @@ ja:
     returned_html: "%{project}は%{approver}さんに差し戻されました。"
     invitations_html: "%{project}のサプライヤーに連絡しましょう。"
     invitations_progress: "%{total}社中%{sent}社に送信済み"
+    send_reminders: "催促を送る"
+    late_html: "%{project}で回答のないサプライヤーがあります。"
+    late_count:
+      other: "期限超過のサプライヤーが%{count}社あります。"
