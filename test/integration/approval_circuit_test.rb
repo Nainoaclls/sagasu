@@ -142,4 +142,52 @@ class ApprovalCircuitTest < ActionDispatch::IntegrationTest
     assert_select ".sg-activity-item", text: /Kenji Approver approved their step/
     assert_select ".sg-activity-item", text: /Marie Approver returned the bidder list/
   end
+
+  test "the buyer's screens name every approver, and the one who returned" do
+    sign_in_as @buyer
+    approval = submit(approvers: [@first, @second], circuit: "parallel")
+
+    get project_path(@project)
+    assert_select ".sg-banner strong", text: /Waiting for Kenji Approver and Marie Approver/
+
+    approval.decide_step!(approver: @second, decision: :returned, comment: "Redo the list")
+
+    get project_path(@project)
+    assert_select ".sg-banner strong", text: /Marie Approver returned the list/
+    get projects_path
+    assert_select ".sg-todo-item", text: /returned by Marie Approver/
+    assert_select ".sg-activity-item", text: /Marie Approver/ # dashboard activity card
+  end
+
+  test "an approved circuit says who approved" do
+    sign_in_as @buyer
+    approval = submit(approvers: [@first, @second], circuit: "sequential")
+    approval.decide_step!(approver: @first, decision: :approved)
+    approval.decide_step!(approver: @second, decision: :approved)
+
+    get project_path(@project)
+    assert_select ".sg-banner strong", text: /Approved by Kenji Approver and Marie Approver/
+  end
+
+  test "in sequence the waiting banner names only the approver whose turn it is" do
+    sign_in_as @buyer
+    approval = submit(approvers: [@first, @second], circuit: "sequential")
+
+    get project_path(@project)
+    assert_select ".sg-banner strong", text: /Waiting for Kenji Approver\z/
+
+    approval.decide_step!(approver: @first, decision: :approved)
+    get project_path(@project)
+    assert_select ".sg-banner strong", text: /Waiting for Marie Approver\z/
+  end
+
+  test "deciding_approver falls back to the first approver of an approval without steps" do
+    sign_in_as @buyer
+    approval = submit(approvers: [@first])
+    approval.steps.destroy_all
+
+    assert_equal @first, approval.reload.deciding_approver
+    assert_equal "Kenji Approver", approval.waiting_for_names
+    assert_equal "Kenji Approver", approval.approver_names
+  end
 end

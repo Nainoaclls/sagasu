@@ -26,7 +26,9 @@ class Approval < ApplicationRecord
 
   # An approver decides their own step. A return ends the whole approval; the project follows.
   def decide_step!(approver:, decision:, comment: nil)
-    transaction do
+    # Row lock: two approvers deciding at the same moment each see the other's step, so the last one
+    # to decide always closes the approval (without it both could see a pending step and none would)
+    with_lock do
       step = steps.find_by!(approver: approver)
       raise(ActiveRecord::RecordInvalid, step.tap { _1.errors.add(:base, :not_your_turn) }) unless step.pending?
 
@@ -77,6 +79,22 @@ class Approval < ApplicationRecord
   # The steps someone can decide right now (all of them in parallel, one at a time in sequence)
   def actionable_steps
     steps.select(&:pending?)
+  end
+
+  # For the screens that name "the approver": who decided the approval (the one who returned it, else the
+  # last to approve), who it waits for, and everyone in the circuit. The first approver is only a fallback.
+  def deciding_approver
+    step = steps.detect(&:returned?) || steps.select(&:approved?).max_by(&:decided_at)
+    step&.approver || approver
+  end
+
+  def waiting_for_names
+    names = actionable_steps.map { |step| step.approver.name }
+    (names.presence || [approver.name]).to_sentence
+  end
+
+  def approver_names
+    (steps.map { |step| step.approver.name }.presence || [approver.name]).to_sentence
   end
 
   private
