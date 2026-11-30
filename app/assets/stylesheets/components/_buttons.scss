@@ -28,6 +28,12 @@
 .btn-icon { width: 44px; padding: 0; }
 .btn-icon.btn-sm { width: 36px; }
 
+// Fingers need more room than pointers: small buttons reach the 44px touch target on touch screens
+@media (pointer: coarse) {
+  .btn-sm { min-height: 44px; }
+  .btn-icon.btn-sm { width: 44px; }
+}
+
 // Click feedback (ripple_controller.js)
 .sg-ripple {
   position: absolute; border-radius: 50%; pointer-events: none;
