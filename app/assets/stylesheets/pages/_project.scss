@@ -22,6 +22,14 @@
   p { margin: 0; }
 }
 
+// The single next step for the buyer: one title, one sentence, one button
+.sg-next-action {
+  display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 14px;
+  background: var(--sg-surface); border: 1px solid var(--sg-border); border-left: 5px solid $tangerine;
+  .btn { flex: none; }
+}
+
 .sg-banner {
   display: flex; gap: 1rem; align-items: flex-start; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
   > i { font-size: 1.25rem; margin-top: .15rem; }

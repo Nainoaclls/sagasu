@@ -1,0 +1,31 @@
+ja:
+  projects:
+    show:
+      more_actions: "その他"
+  next_action:
+    eyebrow: "次のステップ"
+    working: "処理中…"
+    add_materials:
+      title: "資材を追加しましょう"
+      text: "顧客のリストを貼り付けるか、1行ずつ追加します。"
+      button: "資材を追加"
+    grouping:
+      title: "AIが資材をグループ化しています"
+      text: "数秒で完了します。画面は自動で更新されます。"
+    group:
+      title: "資材をグループ化しましょう"
+      text: "AIが調達グループに振り分けます。あとから編集できます。"
+      button: "AIでグループ化"
+    ungrouped:
+      title: "残りの資材を振り分けましょう"
+      text:
+        other: "グループに入っていない資材が%{count}件あります。"
+      button: "資材を見る"
+    pick_suppliers:
+      title: "サプライヤーを選びましょう"
+      text: "グループを開き、見積を依頼するサプライヤーを選びます。"
+      button: "グループへ"
+    send:
+      title: "承認に送りましょう"
+      text: "準備が整いました。承認者を選び、入札者リストを送信します。"
+      button: "入札者リストへ"
