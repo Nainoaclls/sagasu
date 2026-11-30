@@ -23,6 +23,20 @@ module ActiveSupport
       Project.create!({ user: user, title: "Test project", client_area: "Tokyo", materials_text: materials }.merge(attributes))
     end
 
+    # Replaces class methods for the length of a block (Minitest 6 no longer ships minitest/mock).
+    # A replacement that responds to call is called with the arguments, anything else is the return value.
+    def with_class_methods(klass, **replacements)
+      originals = replacements.keys.to_h { |name| [name, klass.method(name)] }
+      replacements.each do |name, value|
+        klass.singleton_class.define_method(name) do |*args, **kwargs, &block|
+          value.respond_to?(:call) ? value.call(*args, **kwargs, &block) : value
+        end
+      end
+      yield
+    ensure
+      originals&.each { |name, original| klass.singleton_class.define_method(name, original) }
+    end
+
     # A project with one group, all items in it and one selected supplier: ready for approval
     def create_ready_project(user:)
       project = create_project(user: user)

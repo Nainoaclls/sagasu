@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_045000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -166,10 +166,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
 
   create_table "project_messages", force: :cascade do |t|
     t.bigint "project_id", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.text "body", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "bot", default: false, null: false
+    t.bigint "ai_run_id"
+    t.index ["ai_run_id"], name: "index_project_messages_on_ai_run_id"
     t.index ["project_id"], name: "index_project_messages_on_project_id"
     t.index ["user_id"], name: "index_project_messages_on_user_id"
   end
@@ -284,6 +287,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
   add_foreign_key "notifications", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "offers", "approvals"
   add_foreign_key "offers", "suppliers"
+  add_foreign_key "project_messages", "ai_runs", on_delete: :nullify
   add_foreign_key "project_messages", "projects"
   add_foreign_key "project_messages", "users"
   add_foreign_key "projects", "users"
