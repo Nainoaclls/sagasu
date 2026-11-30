@@ -66,10 +66,15 @@ class SupplierComparison
                unverified_count: reviews.count(&:unverified?), offer: offers_by_supplier[supplier.id])
   end
 
-  # The real offers received after approval (see OffersController), when there are any
+  # The real offers received after approval (see OffersController), when there are any. Prices belong to the
+  # buyer who owns the project (OfferPolicy): an approver comparing the same group does not see them.
   def offers_by_supplier
     @offers_by_supplier ||=
-      item_group.project.approvals.approved.last&.offers&.index_by(&:supplier_id) || {}
+      if item_group.project.user_id == @user.id
+        item_group.project.approvals.approved.last&.offers&.index_by(&:supplier_id) || {}
+      else
+        {}
+      end
   end
 
   # true / false, or nil when the project or the supplier does not say where they deliver
