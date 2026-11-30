@@ -36,6 +36,26 @@ class SupplierComparisonTest < ActionDispatch::IntegrationTest
     assert_select "td", text: /5 days/
   end
 
+  test "an approver comparing the same group does not see the buyer's prices" do
+    @project.items.update_all(item_group_id: @group.id)
+    @project.submit_for_approval!(approver: @approver)
+    approval = @project.latest_approval
+    approval.decide!(decision: :approved)
+    approval.offers.create!(supplier: @good, price: 250_000, currency: "JPY", lead_time_days: 5)
+
+    sign_in_as @approver
+    get item_group_comparison_path(@group)
+
+    assert_response :success
+    assert_select "th", text: "Kanto Bricks"
+    assert_no_match(/250,000/, response.body)
+    assert_select ".badge", text: /Awarded|Lowest price/, count: 0
+
+    sign_in_as @buyer
+    get item_group_comparison_path(@group)
+    assert_select "td", text: /250,000/
+  end
+
   test "the lowest price and the shortest lead time are marked, only when there is something to compare" do
     @project.items.update_all(item_group_id: @group.id)
     @project.update!(budget_amount: 1_000_000, budget_currency: "JPY")
