@@ -28,10 +28,9 @@ en:
       manual: "Manual"
     decision:
       heading: "Decision"
-      pending: "Pending decision by the assigned approver."
+      pending: "Waiting for a decision from: %{names}."
       approved: "Approved"
       returned: "Returned"
-      seal: "承認"
     footer:
       generated_at: "Generated on %{time}"
     link: "Approval form (PDF)"

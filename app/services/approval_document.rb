@@ -9,6 +9,8 @@ class ApprovalDocument
   SLATE = "326273".freeze
   TANGERINE = "E39774".freeze
   MUTED = "6B7A80".freeze
+  HANKO_INK = "C0392B".freeze
+  HANKO_ROW = 84
 
   def initialize(approval, locale: I18n.locale)
     @approval = approval
@@ -43,14 +45,13 @@ class ApprovalDocument
     { Title: t("title"), Author: "Sagasu", CreationDate: Time.current }
   end
 
-  # Japanese text needs the bundled TTF; English/French stay on the built-in Helvetica.
+  # Japanese text needs the bundled TTF; English/French stay on the built-in Helvetica, but the
+  # TTF is registered everywhere so a Japanese approver name still prints on an EN/FR form.
   def setup_fonts
-    return unless japanese?
-
     @pdf.font_families.update(
       "NotoSansJP" => { normal: JP_FONT_PATH, bold: JP_FONT_PATH, italic: JP_FONT_PATH }
     )
-    @pdf.font("NotoSansJP")
+    @pdf.font("NotoSansJP") if japanese?
   end
 
   def japanese?
@@ -136,30 +137,80 @@ class ApprovalDocument
   end
 
   def decision_block
-    @pdf.start_new_page if @pdf.cursor < 150
+    @pdf.start_new_page if @pdf.cursor < 180
     rule
     @pdf.text t("decision.heading"), size: 12, style: :bold, color: SLATE
     @pdf.move_down 6
 
     if @approval.pending?
-      @pdf.text t("decision.pending"), size: 10, color: MUTED
+      names = @approval.actionable_steps.map { |step| step.approver.name }.to_sentence
+      mixed_text(t("decision.pending", names: names), size: 10, color: MUTED)
     else
-      @pdf.text "#{t("decision.#{@approval.status}")} — #{@approval.approver.name}, " \
-                "#{I18n.l(@approval.decided_at, format: :long)}", size: 10
-      @pdf.text "“#{@approval.comment}”", size: 10, color: INK if @approval.comment.present?
-      seal if japanese? && @approval.approved?
+      decided_steps.each { |step| step_line(step) }
+      step_seals
     end
   end
 
-  # The 承認 seal (hanko), as on the approved banner in the UI.
-  def seal
+  # The steps an approver already decided (approved or returned); skipped steps left no mark.
+  def decided_steps
+    @decided_steps ||= @approval.steps.where.not(decided_at: nil, status: "skipped").to_a
+  end
+
+  def step_line(step)
+    mixed_text("#{t("decision.#{step.status}")} — ", step.approver.name,
+               ", #{I18n.l(step.decided_at, format: :long)}", size: 10)
+    mixed_text("“#{step.comment}”", size: 10, color: INK) if step.comment.present?
+  end
+
+  # A line whose parts may mix scripts: Helvetica (EN/FR forms) cannot print a Japanese name,
+  # so only the offending fragments switch to NotoSansJP (a whole-line font switch breaks
+  # Prawn's cursor advance and renders gray).
+  def mixed_text(*parts, **)
+    fragments = parts.flatten.compact.map do |part|
+      japanese? || windows1252?(part) ? { text: part.to_s } : { text: part.to_s, font: "NotoSansJP" }
+    end
+    @pdf.formatted_text(fragments, **)
+  end
+
+  def windows1252?(string)
+    string.to_s.encode(Encoding::Windows_1252)
+    true
+  rescue Encoding::UndefinedConversionError
+    false
+  end
+
+  # One digital hanko per decided step: the approver's name and decision date in a red circle,
+  # the way a paper form collects one seal per approver down the circuit.
+  def step_seals
+    steps = decided_steps
+    return if steps.empty?
+
+    @pdf.start_new_page if @pdf.cursor < HANKO_ROW + 20
+
+    @pdf.move_down 10
     top = @pdf.cursor
-    @pdf.bounding_box([@pdf.bounds.width - 80, top], width: 60, height: 60) do
-      @pdf.stroke_color = "C0392B"
-      @pdf.line_width = 2
-      @pdf.stroke_circle [30, 30], 28
-      @pdf.text_box t("decision.seal"), at: [2, 44], width: 56, align: :center,
-                                        size: 16, style: :bold, color: "C0392B"
+    per_row = [(@pdf.bounds.width / HANKO_ROW).floor, 1].max
+    steps.each_with_index do |step, index|
+      row, col = index.divmod(per_row)
+      hanko(step, col * HANKO_ROW, top - (row * HANKO_ROW), HANKO_ROW - 16)
+    end
+    rows = (steps.size / per_row.to_f).ceil
+    @pdf.move_cursor_to(top - (rows * HANKO_ROW) + 14)
+  end
+
+  def hanko(step, left, top, box)
+    @pdf.bounding_box([left, top], width: box, height: box) do
+      center = box / 2.0
+      @pdf.stroke_color = HANKO_INK
+      @pdf.line_width = 1.5
+      @pdf.stroke_circle [center, center + 7], center - 10
+      fragment = { text: step.approver.name }
+      fragment[:font] = "NotoSansJP" unless japanese? || windows1252?(step.approver.name)
+      @pdf.formatted_text_box [fragment], at: [6, box - 12], width: box - 12, height: 24,
+                                          align: :center, valign: :center, size: 9, style: :bold,
+                                          color: HANKO_INK, overflow: :shrink_to_fit
+      @pdf.text_box I18n.l(step.decided_at.to_date), at: [0, 14], width: box,
+                                                     align: :center, size: 7, color: HANKO_INK
     end
   end
 

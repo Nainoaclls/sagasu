@@ -28,10 +28,9 @@ fr:
       manual: "Manuel"
     decision:
       heading: "Décision"
-      pending: "En attente de décision par l'approbateur désigné."
+      pending: "En attente de la décision de : %{names}."
       approved: "Approuvée"
       returned: "Renvoyée"
-      seal: "承認"
     footer:
       generated_at: "Générée le %{time}"
     link: "Fiche d'approbation (PDF)"
