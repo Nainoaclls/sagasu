@@ -3,5 +3,6 @@
                          locals: { item_group: @item_group, can_edit: policy(@project).edit_content? } %>
 <%= turbo_stream.replace "groups_summary", partial: "projects/groups_summary", locals: { project: @project } %>
 <%= turbo_stream.replace "project_stepper", partial: "projects/stepper", locals: { project: @project } %>
+<%= turbo_stream.replace "next_action", partial: "projects/next_action", locals: { project: @project } %>
 <%= turbo_stream.replace "bidder_list", partial: "projects/bidder_list", locals: { project: @project, approvers: @approvers } %>
 <%= render "shared/stream_toasts" %>
