@@ -62,6 +62,23 @@ class ProjectsController < ApplicationController
     redirect_to copy, notice: t("project_management.flashes.duplicated"), status: :see_other
   end
 
+  # The order is placed with the supplier the contract was awarded to: the project is done, the To do goes quiet
+  def place_order
+    project = Project.find(params[:id])
+    authorize project
+    project.place_order!
+    redirect_back_or_to project, notice: t("close_order.flash.placed"), status: :see_other
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_back_or_to project, alert: e.record.errors.full_messages.to_sentence, status: :see_other
+  end
+
+  def reopen_order
+    project = Project.find(params[:id])
+    authorize project
+    project.reopen_order!
+    redirect_back_or_to project, notice: t("close_order.flash.reopened"), status: :see_other
+  end
+
   private
 
   def project_params

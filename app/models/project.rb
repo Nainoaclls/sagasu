@@ -93,6 +93,29 @@ class Project < ApplicationRecord
     approvals.last
   end
 
+  # The order is placed once the contract is awarded: the project stays approved, only a date says it is done
+  def closed?
+    closed_at.present?
+  end
+
+  # The contract awarded on the approved bidder list, if any
+  def awarded_offer
+    Offer.joins(:approval).find_by(awarded: true, approvals: { project_id: id, status: "approved" })
+  end
+
+  def place_order!
+    unless approved? && !closed? && awarded_offer
+      errors.add(:base, :cannot_place_order)
+      raise ActiveRecord::RecordInvalid, self
+    end
+
+    update!(closed_at: Time.current)
+  end
+
+  def reopen_order!
+    update!(closed_at: nil)
+  end
+
   # Everyone in the conversation: the owner and the approvers of every approval that was not withdrawn
   # (the same people Project.involving lets in)
   def conversation_participants

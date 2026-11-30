@@ -1,0 +1,24 @@
+en:
+  close_order:
+    title: "Order and budget"
+    placed: "Order placed"
+    awarded_html: "Contract awarded to <strong>%{name}</strong> at <strong>%{amount}</strong>."
+    gauge_label: "%{amount} of the %{budget} budget"
+    over: "%{amount} over the budget"
+    left: "%{amount} left"
+    no_budget: "No budget is set on the project, so there is nothing to compare the contract with."
+    other_currency: "The offer is not in %{currency}, the currency of the budget: it is not compared (no exchange rate is guessed)."
+    none_yet: "No contract awarded yet. Award it from a supplier's page once the offers are in."
+    place: "Mark the order as placed"
+    confirm: "Mark the order with %{name} as placed? The project is then done and Sagasu stops asking you for invitations and answers."
+    placed_on: "Order placed on %{date}."
+    reopen: "Reopen"
+    flash:
+      placed: "Order marked as placed."
+      reopened: "The order is open again."
+  project_activities:
+    events:
+      ordered: "%{actor} placed the order with %{supplier}"
+  errors:
+    messages:
+      cannot_place_order: "The order can be placed once the contract is awarded."

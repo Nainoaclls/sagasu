@@ -11,8 +11,8 @@ class ProjectTimeline
   end
 
   def events
-    (creation_events + ai_events + approval_events + invitation_events + award_events + message_events)
-      .sort_by(&:at)
+    (creation_events + ai_events + approval_events + invitation_events + award_events + order_events +
+      message_events).sort_by(&:at)
   end
 
   private
@@ -89,6 +89,14 @@ class ProjectTimeline
       Event.new(kind: :awarded, at: offer.awarded_at || offer.updated_at,
                 actor_name: @project.user.name, supplier_name: offer.supplier.name)
     end
+  end
+
+  # The buyer placed the order with the awarded supplier
+  def order_events
+    return [] unless @project.closed?
+
+    [Event.new(kind: :ordered, at: @project.closed_at, actor_name: @project.user.name,
+               supplier_name: @project.awarded_offer&.supplier&.name)]
   end
 
   def message_events

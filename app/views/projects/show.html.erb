@@ -48,7 +48,10 @@
         <li><%= icon("fa-user") %> <%= t("projects.show.buyer", name: @project.user.name) %></li>
       </ul>
     </div>
-    <%= project_status_badge(@project) %>
+    <div class="d-flex flex-wrap gap-2">
+      <%= project_status_badge(@project) %>
+      <% if @project.closed? %><%= badge(:success, "fa-box", t("close_order.placed")) %><% end %>
+    </div>
   </header>
 
   <% if @project.scope.present? %>

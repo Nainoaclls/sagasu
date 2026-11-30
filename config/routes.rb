@@ -18,7 +18,11 @@ Rails.application.routes.draw do
   get "service-worker.js" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
 
   resources :projects do # 3 (edit, destroy and duplicate: manage a project's details)
-    member { post :duplicate }
+    member do
+      post :duplicate
+      patch :place_order  # the order is placed with the awarded supplier: the project is done
+      patch :reopen_order
+    end
     resources :items, only: [:create] do                         # 4
       collection { post :restore }                               # undo of a removed material
     end
