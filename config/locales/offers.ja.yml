@@ -23,6 +23,8 @@ ja:
       offer: "受領した見積"
       budget_share: "プロジェクト予算の%{share}"
       offered_lead_time: "提示納期"
+      cheapest: "最安値"
+      fastest: "最短納期"
     flash:
       saved: "%{name}の見積を保存しました。"
       awarded: "%{name}に発注を決定しました。"

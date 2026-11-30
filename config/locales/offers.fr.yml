@@ -23,6 +23,8 @@ fr:
       offer: "Offre reçue"
       budget_share: "%{share} du budget du projet"
       offered_lead_time: "Délai proposé"
+      cheapest: "Prix le plus bas"
+      fastest: "Délai le plus court"
     flash:
       saved: "Offre de %{name} enregistrée."
       awarded: "Marché attribué à %{name}."

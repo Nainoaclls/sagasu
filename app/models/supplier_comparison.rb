@@ -24,7 +24,34 @@ class SupplierComparison
     columns.size >= 2
   end
 
+  # The best received price, and the shortest offered lead time, among the candidates. Needs two offers to
+  # mean anything; prices only count in the project's currency; a tie marks every supplier tied.
+  def cheapest?(column)
+    price = price_in_project_currency(column)
+    price.present? && prices.size >= 2 && price == prices.min
+  end
+
+  def fastest?(column)
+    days = column.offer&.lead_time_days
+    days.present? && lead_times.size >= 2 && days == lead_times.min
+  end
+
   private
+
+  def prices
+    @prices ||= columns.filter_map { |column| price_in_project_currency(column) }
+  end
+
+  def lead_times
+    @lead_times ||= columns.filter_map { |column| column.offer&.lead_time_days }
+  end
+
+  def price_in_project_currency(column)
+    offer = column.offer
+    return unless offer&.price.present?
+
+    offer.price if offer.currency.blank? || offer.currency == item_group.project.budget_currency
+  end
 
   def candidates
     item_group.ordered_group_suppliers.reject(&:rejected_suggestion?)

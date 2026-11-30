@@ -23,6 +23,8 @@ en:
       offer: "Received offer"
       budget_share: "%{share} of the project budget"
       offered_lead_time: "Offered lead time"
+      cheapest: "Lowest price"
+      fastest: "Shortest lead time"
     flash:
       saved: "Offer from %{name} saved."
       awarded: "Contract awarded to %{name}."
