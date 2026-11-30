@@ -10,13 +10,24 @@ class ProjectMessagesTest < ActionDispatch::IntegrationTest
     @other_approver = create_user(role: "approver") # never linked to the project
   end
 
-  test "the project page shows the thread and its messages" do
+  test "the conversation page shows the messages" do
     @project.project_messages.create!(user: @buyer, body: "Can you review this today?")
     sign_in_as @buyer
 
-    get project_path(@project)
+    get project_activity_path(@project)
     assert_response :success
     assert_includes response.body, "Can you review this today?"
+  end
+
+  test "posting without Turbo goes back to the composer on the conversation page" do
+    sign_in_as @buyer
+
+    post project_project_messages_path(@project), params: { project_message: { body: "Hello" } }
+    assert_redirected_to project_activity_path(@project, anchor: "composer")
+
+    post project_project_messages_path(@project), params: { project_message: { body: "" } }
+    assert_redirected_to project_activity_path(@project, anchor: "composer")
+    assert flash[:alert].present?
   end
 
   test "the owner and the assigned approver can post" do

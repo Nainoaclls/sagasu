@@ -1,8 +1,10 @@
-<%# One message in the project thread. project_message = a ProjectMessage %>
-<div class="sg-thread-message" id="<%= dom_id(project_message) %>">
-  <p class="small text-body-secondary mb-1">
-    <strong><%= project_message.user.name %></strong>
-    <time datetime="<%= project_message.created_at.iso8601 %>">· <%= l(project_message.created_at, format: :short) %></time>
-  </p>
-  <%= simple_format(project_message.body, { class: "mb-0" }, wrapper_tag: "p") %>
-</div>
+<%# One message in the conversation, shaped like the other feed items (also what a live message renders).
+    project_message = a ProjectMessage %>
+<li class="sg-activity-item" id="<%= dom_id(project_message) %>">
+  <span class="sg-activity-icon is-message"><%= icon("fa-comment-dots") %></span>
+  <div>
+    <p><strong><%= project_message.user.name %></strong></p>
+    <%= simple_format(project_message.body, {}, wrapper_tag: "p") %>
+    <time class="sg-caption d-block" datetime="<%= project_message.created_at.iso8601 %>"><%= l(project_message.created_at, format: :long) %></time>
+  </div>
+</li>

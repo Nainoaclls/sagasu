@@ -1,0 +1,7 @@
+ja:
+  item_undo:
+    message: "「%{item}」を削除しました。"
+    button: "元に戻す"
+    restoring: "復元中…"
+    restored: "「%{item}」を元に戻しました。"
+    expired: "元に戻せる時間が過ぎました。資材をもう一度追加してください。"

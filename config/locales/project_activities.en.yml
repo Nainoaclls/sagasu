@@ -1,12 +1,13 @@
 en:
   project_activities:
     show:
-      link: "Activity"
-      title: "Activity · %{project}"
+      link: "Conversation"
+      link_count: "Conversation (%{count})"
+      title: "Conversation · %{project}"
       back: "Back to %{project}"
-      heading: "Project activity"
-      lead: "Everything that happened on this project, newest first. AI runs show what ran and how it ended, never the prompts."
-      list_label: "Project history"
+      heading: "Project conversation"
+      lead: "What happened on this project and what was said about it, oldest first. AI runs show what ran and how it ended, never the prompts."
+      list_label: "Project history and messages"
       model: "Model: %{model}"
     events:
       created: "%{actor} created the project"

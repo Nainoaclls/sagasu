@@ -14,11 +14,11 @@ class ProjectMessageTest < ActiveSupport::TestCase
     assert message.valid?
   end
 
-  test "a new message is pushed live, and the first one also removes the empty note" do
+  test "a new message is pushed live to the conversation" do
     project = create_project(user: create_user(role: "buyer"))
     stream = Turbo::StreamsChannel.send(:stream_name_from, [project, :project_messages])
 
-    assert_broadcasts(stream, 2) { project.project_messages.create!(user: project.user, body: "First") }
+    assert_broadcasts(stream, 1) { project.project_messages.create!(user: project.user, body: "First") }
     assert_broadcasts(stream, 1) { project.project_messages.create!(user: project.user, body: "Second") }
   end
 end

@@ -1,16 +1,18 @@
-# Everything that happened on one project, newest first (activity page): creation, AI runs,
-# submissions and decisions. Traceability: AI runs show what ran and how it ended, never the
-# prompt or output, which may carry review content.
+# Everything that happened on one project, oldest first (the conversation page): creation, AI runs,
+# submissions and decisions, and the messages people exchanged in between. Traceability: AI runs show
+# what ran and how it ended, never the prompt or output, which may carry review content.
 class ProjectTimeline
+  # message: the ProjectMessage itself (kind :message), rendered by its own partial so a live one looks the same
   Event = Struct.new(:kind, :at, :actor_name, :group_title, :ai_status, :model, :approver_name, :comment,
-                     :supplier_name, keyword_init: true)
+                     :supplier_name, :message, keyword_init: true)
 
   def initialize(project)
     @project = project
   end
 
   def events
-    (creation_events + ai_events + approval_events + invitation_events + award_events).sort_by(&:at).reverse
+    (creation_events + ai_events + approval_events + invitation_events + award_events + message_events)
+      .sort_by(&:at)
   end
 
   private
@@ -60,6 +62,12 @@ class ProjectTimeline
     Offer.where(awarded: true, approval: @project.approvals).includes(:supplier).map do |offer|
       Event.new(kind: :awarded, at: offer.awarded_at || offer.updated_at,
                 actor_name: @project.user.name, supplier_name: offer.supplier.name)
+    end
+  end
+
+  def message_events
+    @project.project_messages.includes(:user).map do |message|
+      Event.new(kind: :message, at: message.created_at, actor_name: message.user.name, message: message)
     end
   end
 end

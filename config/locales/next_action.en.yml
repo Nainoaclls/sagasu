@@ -1,0 +1,32 @@
+en:
+  projects:
+    show:
+      more_actions: "More"
+  next_action:
+    eyebrow: "Next step"
+    working: "Working…"
+    add_materials:
+      title: "Add your materials"
+      text: "Paste the client's list or add the lines one by one."
+      button: "Add materials"
+    grouping:
+      title: "The AI is grouping your materials"
+      text: "This takes a few seconds; the page updates by itself."
+    group:
+      title: "Group your materials"
+      text: "Let the AI sort them into purchasing groups. You can edit the groups afterwards."
+      button: "Group with AI"
+    ungrouped:
+      title: "Place the remaining materials"
+      text:
+        one: "1 material is not in a group yet."
+        other: "%{count} materials are not in a group yet."
+      button: "See the materials"
+    pick_suppliers:
+      title: "Choose your suppliers"
+      text: "Open a group and select the suppliers to invite to bid."
+      button: "Go to the groups"
+    send:
+      title: "Send for approval"
+      text: "Everything is ready: pick an approver and send the bidder list."
+      button: "Go to the bidder list"

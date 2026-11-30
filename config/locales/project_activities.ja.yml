@@ -1,12 +1,13 @@
 ja:
   project_activities:
     show:
-      link: "アクティビティ"
-      title: "アクティビティ · %{project}"
+      link: "やり取り"
+      link_count: "やり取り（%{count}）"
+      title: "やり取り · %{project}"
       back: "%{project}に戻る"
-      heading: "プロジェクトのアクティビティ"
-      lead: "このプロジェクトで起きたことを新しい順に表示します。AIの実行は、何が実行されどう終わったかのみを示し、プロンプトは表示しません。"
-      list_label: "プロジェクトの履歴"
+      heading: "プロジェクトのやり取り"
+      lead: "このプロジェクトで起きたことと交わされたメッセージを古い順に表示します。AIの実行は、何が実行されどう終わったかのみを示し、プロンプトは表示しません。"
+      list_label: "プロジェクトの履歴とメッセージ"
       model: "モデル：%{model}"
     events:
       created: "%{actor}さんがプロジェクトを作成しました"

@@ -1,0 +1,26 @@
+<%# The single next step for the buyer (ProjectNextAction); shows nothing when there is none.
+    project = the project being shown; only for someone who may edit it.
+    The wrapper is always there so the Turbo Streams of the workspace can replace it. %>
+<% step = ProjectNextAction.for(project) if policy(project).edit_content? %>
+<div id="next_action">
+  <% if step %>
+    <section class="sg-next-action" aria-labelledby="next-action-title" data-controller="group-nav">
+      <div>
+        <p class="sg-eyebrow mb-1"><%= icon("fa-circle-arrow-right") %> <%= t("next_action.eyebrow") %></p>
+        <h2 id="next-action-title" class="h5 mb-1"><%= t("next_action.#{step.key}.title") %></h2>
+        <p class="mb-0 text-body-secondary"><%= t("next_action.#{step.key}.text", count: step.remaining) %></p>
+      </div>
+      <% if step.generate %>
+        <%= button_to generate_project_item_groups_path(project), class: "btn btn-accent",
+              data: { controller: "ripple", action: "click->ripple#burst", turbo_submits_with: t("projects.groups.starting") } do %>
+          <%= icon("fa-wand-magic-sparkles") %> <%= t("next_action.#{step.key}.button") %>
+        <% end %>
+      <% elsif step.target %>
+        <a href="#<%= step.target %>" class="btn btn-accent" data-action="click->group-nav#open"
+           data-group-nav-id-param="<%= step.target %>"><%= t("next_action.#{step.key}.button") %> <%= icon("fa-arrow-down") %></a>
+      <% else %>
+        <span class="small text-body-secondary" role="status"><%= icon("fa-spinner", class: "fa-spin") %> <%= t("next_action.working") %></span>
+      <% end %>
+    </section>
+  <% end %>
+</div>

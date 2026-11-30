@@ -16,7 +16,9 @@ Rails.application.routes.draw do
 
   resources :projects do # 3 (edit, destroy and duplicate: manage a project's details)
     member { post :duplicate }
-    resources :items, only: [:create]                            # 4
+    resources :items, only: [:create] do                         # 4
+      collection { post :restore }                               # undo of a removed material
+    end
     resources :item_groups, only: [:create] do                   # 6 (manual group)
       collection { post :generate }                              # 5 (AI)
     end
