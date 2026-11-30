@@ -1,11 +1,15 @@
 class Approval < ApplicationRecord
   belongs_to :project
+  # The first approver of the circuit, kept for the single-approver displays; the steps carry the circuit.
   belongs_to :approver, class_name: "User", inverse_of: :approvals_to_decide
+  has_many :steps, -> { in_order }, class_name: "ApprovalStep", dependent: :destroy, inverse_of: :approval
+  has_many :approvers, through: :steps
   has_many :rfq_invitations, dependent: :destroy
 
   # withdrawn: the buyer took the submission back before the approver decided
   enum :status, { pending: "pending", approved: "approved", returned: "returned", withdrawn: "withdrawn" },
        default: "pending", validate: true
+  enum :circuit, { parallel: "parallel", sequential: "sequential" }, default: "parallel", validate: true
 
   validates :comment, length: { maximum: 1000 }
   validates :comment, presence: { message: :required_to_return }, if: :returned?
@@ -14,24 +18,45 @@ class Approval < ApplicationRecord
 
   scope :recent_first, -> { order(created_at: :desc) }
 
-  # Story 14: the approver approves or returns the list; the project follows.
+  # Story 14 (single-approver shortcut): decide the step of the approval's first approver.
   def decide!(decision:, comment: nil)
+    decide_step!(approver: approver, decision: decision, comment: comment)
+  end
+
+  # An approver decides their own step. A return ends the whole approval; the project follows.
+  def decide_step!(approver:, decision:, comment: nil)
     transaction do
-      update!(status: decision, comment: comment, decided_at: Time.current)
-      project.update!(status: approved? ? :approved : :returned)
-      Notification.notify!(user: project.user, project: project, kind: status, actor: approver)
+      step = steps.find_by!(approver: approver)
+      raise(ActiveRecord::RecordInvalid, step.tap { _1.errors.add(:base, :not_your_turn) }) unless step.pending?
+
+      step.update!(status: decision, comment: comment, decided_at: Time.current)
+      if step.returned?
+        steps.waiting.update_all(status: "skipped", updated_at: Time.current)
+        update!(status: :returned, comment: comment, decided_at: Time.current)
+        project.update!(status: :returned)
+        Notification.notify!(user: project.user, project: project, kind: :returned, actor: approver)
+      elsif steps.where.not(status: :approved).none?
+        update!(status: :approved, decided_at: Time.current)
+        project.update!(status: :approved)
+        Notification.notify!(user: project.user, project: project, kind: :approved, actor: approver)
+      elsif sequential?
+        hand_to_next_approver
+      end
     end
   end
 
   # The buyer takes the submission back while it is still pending: the project is a draft again and the
-  # approver no longer sees it. False when the approver decided in the meantime.
+  # approvers no longer see it. False when every approver already decided in the meantime.
   def withdraw!
     with_lock do
       return false unless pending?
 
+      steps.where(status: %w[pending waiting]).update_all(status: "skipped", updated_at: Time.current)
       update!(status: :withdrawn, decided_at: Time.current)
       project.update!(status: :draft)
-      Notification.notify!(user: approver, project: project, kind: :withdrawn, actor: project.user)
+      approvers.each do |approver|
+        Notification.notify!(user: approver, project: project, kind: :withdrawn, actor: project.user)
+      end
       true
     end
   end
@@ -48,7 +73,21 @@ class Approval < ApplicationRecord
     snapshot_groups.sum { |group| Array(group["suppliers"]).size }
   end
 
+  # The steps someone can decide right now (all of them in parallel, one at a time in sequence)
+  def actionable_steps
+    steps.select(&:pending?)
+  end
+
   private
+
+  # Sequential circuit: the approver who just approved hands over to the next in line.
+  def hand_to_next_approver
+    nxt = steps.detect(&:waiting?)
+    return unless nxt
+
+    nxt.update!(status: :pending)
+    Notification.notify!(user: nxt.approver, project: project, kind: :submitted, actor: project.user)
+  end
 
   def approver_has_approver_role
     errors.add(:approver, :approver_role) unless approver&.approver?

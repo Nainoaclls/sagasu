@@ -1,0 +1,23 @@
+ja:
+  approval_circuit:
+    form:
+      approvers_hint: "承認者は1名以上。順次の場合、選んだ順番が承認順になります。"
+      circuit_label: "承認フロー"
+      parallel: "並行 — 全員が同時に判断します"
+      sequential: "順次 — 前の承認者から次へ回ります"
+    queue:
+      waiting:
+        one: "1件の申請が前の承認者を待っています。"
+        other: "%{count}件の申請が前の承認者を待っています。"
+    flash:
+      step_approved: "承認を記録しました。他の承認者の判断を待っています。"
+    steps:
+      waiting: "前の承認者を待機中"
+      pending: "判断待ち"
+      approved: "承認済み"
+      returned: "差し戻し"
+      skipped: "スキップ"
+  errors:
+    messages:
+      invalid_circuit: "承認者を1名以上選んでください（重複不可、承認者ロールのみ）。"
+      not_your_turn: "このステップはあなたの判断を待っていません。"

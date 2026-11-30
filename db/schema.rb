@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
     t.index ["user_id"], name: "index_ai_runs_on_user_id"
   end
 
+  create_table "approval_steps", force: :cascade do |t|
+    t.bigint "approval_id", null: false
+    t.bigint "approver_id", null: false
+    t.integer "position", default: 0, null: false
+    t.string "status", default: "pending", null: false
+    t.text "comment"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["approval_id", "approver_id"], name: "index_approval_steps_on_approval_id_and_approver_id", unique: true
+    t.index ["approval_id", "position"], name: "index_approval_steps_on_approval_id_and_position"
+    t.index ["approval_id"], name: "index_approval_steps_on_approval_id"
+    t.index ["approver_id"], name: "index_approval_steps_on_approver_id"
+  end
+
   create_table "approvals", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.bigint "approver_id", null: false
@@ -40,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
     t.jsonb "snapshot", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "circuit", default: "parallel", null: false
     t.index ["approver_id", "status"], name: "index_approvals_on_approver_id_and_status"
     t.index ["approver_id"], name: "index_approvals_on_approver_id"
     t.index ["project_id"], name: "index_approvals_on_project_id"
@@ -206,6 +222,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
   add_foreign_key "ai_runs", "item_groups", on_delete: :nullify
   add_foreign_key "ai_runs", "projects"
   add_foreign_key "ai_runs", "users"
+  add_foreign_key "approval_steps", "approvals"
+  add_foreign_key "approval_steps", "users", column: "approver_id"
   add_foreign_key "approvals", "projects"
   add_foreign_key "approvals", "users", column: "approver_id"
   add_foreign_key "group_suppliers", "ai_runs", on_delete: :nullify

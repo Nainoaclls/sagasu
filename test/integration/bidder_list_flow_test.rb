@@ -48,7 +48,7 @@ class BidderListFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", /Bidder list/
 
-    post project_approvals_path(project), params: { approval: { approver_id: @approver.id, buyer_comment: "One bidder" } }
+    post project_approvals_path(project), params: { approval: { approver_ids: [@approver.id], buyer_comment: "One bidder", circuit: "parallel" } }
     assert project.reload.pending_approval?
 
     sign_in_as @approver

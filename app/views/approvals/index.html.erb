@@ -55,6 +55,9 @@
     <div class="sg-section-title">
       <h2 id="decided-title"><%= icon("fa-clock-rotate-left") %> <%= t("approvals.index.decided_title") %></h2>
     </div>
+    <% if @waiting.any? %>
+      <p class="sg-caption mb-2"><%= icon("fa-hourglass-half") %> <%= t("approval_circuit.queue.waiting", count: @waiting.size) %></p>
+    <% end %>
     <% if @decided.any? %>
       <div class="card overflow-hidden">
         <div class="table-responsive">

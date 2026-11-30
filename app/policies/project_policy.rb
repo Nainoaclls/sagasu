@@ -3,9 +3,10 @@ class ProjectPolicy < ApplicationPolicy
     true
   end
 
-  # The buyer who owns it, or an approver it was submitted to.
+  # The buyer who owns it, or an approver in one of its approval circuits.
   def show?
-    owner? || record.approvals.where.not(status: "withdrawn").exists?(approver_id: user.id)
+    owner? || record.approvals.where.not(status: "withdrawn").exists?(approver_id: user.id) ||
+      ApprovalStep.where(approval: record.approvals.where.not(status: "withdrawn"), approver_id: user.id).exists?
   end
 
   # Same audience as the project itself: its history is no more public than its content.

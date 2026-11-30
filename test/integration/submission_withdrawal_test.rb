@@ -27,7 +27,7 @@ class SubmissionWithdrawalTest < ActionDispatch::IntegrationTest
     patch withdraw_approval_path(@approval)
 
     assert_difference -> { @project.approvals.count }, 1 do
-      post project_approvals_path(@project), params: { approval: { approver_id: @approver.id } }
+      post project_approvals_path(@project), params: { approval: { approver_ids: [@approver.id] } }
     end
 
     assert @project.reload.pending_approval?
