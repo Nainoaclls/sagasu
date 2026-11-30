@@ -10,6 +10,9 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Quick search (Ctrl/⌘ + K): the list of pages and projects, loaded lazily into the dialog
+  get "palette" => "palettes#show", as: :palette
+
   # PWA: installable app + offline fallback (see app/views/pwa)
   get "manifest.json" => "rails/pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
   get "service-worker.js" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }

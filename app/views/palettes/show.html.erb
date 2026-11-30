@@ -1,0 +1,39 @@
+<%# The quick-search list: every row is a link; data-search is what the filter matches (lowercase). %>
+<%= turbo_frame_tag "palette_list" do %>
+  <% pages = [[t("palette.pages.projects"), projects_path, "fa-folder-open"],
+              [t("palette.pages.suppliers"), suppliers_path, "fa-magnifying-glass"],
+              [t("palette.pages.notifications"), notifications_path, "fa-bell"],
+              [t("palette.pages.account"), edit_user_registration_path, "fa-user-gear"]] %>
+  <% pages.insert(2, [t("palette.pages.approvals"), approvals_path, "fa-stamp"]) if current_user.approver? %>
+  <% pages.unshift([t("palette.pages.new_project"), new_project_path, "fa-plus"]) if policy(Project).create? %>
+
+  <div data-palette-section>
+    <h3 class="sg-palette-heading"><%= t("palette.go_to") %></h3>
+    <ul class="sg-palette-list">
+      <% pages.each do |label, path, icon_name| %>
+        <li>
+          <%= link_to path, class: "sg-palette-link", data: { palette_target: "item", search: label.downcase } do %>
+            <%= icon(icon_name) %> <%= label %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+
+  <% if @projects.any? %>
+    <div data-palette-section>
+      <h3 class="sg-palette-heading"><%= t("palette.projects") %></h3>
+      <ul class="sg-palette-list">
+        <% @projects.each do |project| %>
+          <li>
+            <%= link_to project_path(project), class: "sg-palette-link",
+                        data: { palette_target: "item", search: [project.title, project.client_name, project.erp_rfq].compact.join(" ").downcase } do %>
+              <%= icon("fa-file-signature") %> <%= project.title %>
+              <span class="sg-caption ms-auto"><%= t("projects.statuses.#{project.status}") %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+<% end %>

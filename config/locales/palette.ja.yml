@@ -1,0 +1,19 @@
+ja:
+  palette:
+    open: "検索"
+    close: "検索を閉じる"
+    shortcut: "Ctrl K"
+    title: "クイック検索"
+    placeholder: "プロジェクト、ページ、操作を探す…"
+    loading: "読み込み中…"
+    results: "%{count}件"
+    search_suppliers: "「%{query}」をサプライヤーから検索"
+    go_to: "移動"
+    projects: "プロジェクト"
+    pages:
+      new_project: "新規プロジェクト"
+      projects: "すべてのプロジェクト"
+      suppliers: "サプライヤー"
+      approvals: "承認"
+      notifications: "通知"
+      account: "アカウント"

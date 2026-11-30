@@ -30,6 +30,7 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
+          <%= render "shared/palette" %>
           <%# The bell: the count is replaced live by Notification#broadcast_count (Turbo Stream) %>
           <%= turbo_stream_from current_user, :notifications %>
           <%= link_to notifications_path, class: "btn btn-quiet btn-sm position-relative",
