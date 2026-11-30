@@ -15,6 +15,7 @@
   <%# Live messages are appended here for everyone on the page (see ProjectMessage) %>
   <%= turbo_stream_from @project, :project_messages %>
   <ol id="conversation_feed" class="sg-activity card card-body" role="log" aria-live="polite"
+      data-controller="conversation" data-conversation-read-url-value="<%= read_project_activity_path(@project) %>"
       aria-label="<%= t("project_activities.show.list_label") %>">
     <% @events.each do |event| %>
       <% if event.kind == :message %>

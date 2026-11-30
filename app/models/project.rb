@@ -75,6 +75,11 @@ class Project < ApplicationRecord
     item_groups.sum { |group| group.group_suppliers.count(&:selected?) }
   end
 
+  # Groups nobody was chosen for yet. Not a blocker (one supplier is enough to send), but worth a warning.
+  def groups_without_suppliers
+    item_groups.reject { |group| group.group_suppliers.any?(&:selected?) }
+  end
+
   # Background AI work in progress (see GroupItemsJob, SuggestSuppliersJob)
   def grouping_in_progress?
     ai_runs.grouping.in_progress.exists?

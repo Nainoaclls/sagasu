@@ -19,8 +19,8 @@ class RfqInvitationBuilderTest < ActiveSupport::TestCase
     item.update!(quantity: item.quantity + 999) # editing after approval must not leak
 
     builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier)
-    assert_includes builder.body, frozen_quantity.to_s
-    assert_not_includes builder.body, (frozen_quantity + 999).to_s
+    assert_includes builder.body, Item.format_quantity(frozen_quantity.to_s, locale: I18n.locale) # 50,000, not 50000.0
+    assert_not_includes builder.body, Item.format_quantity((frozen_quantity + 999).to_s, locale: I18n.locale)
   end
 
   test "only the supplier's own groups appear" do

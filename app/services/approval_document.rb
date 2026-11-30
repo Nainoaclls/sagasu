@@ -104,7 +104,10 @@ class ApprovalDocument
     if items.any?
       @pdf.text t("labels.materials"), size: 10, style: :bold, color: MUTED
       rows = [[t("columns.description"), t("columns.quantity"), t("columns.unit")]] +
-             items.map { |item| [item["description"], item["quantity"].presence || "—", item["unit"].presence || "—"] }
+             items.map do |item|
+               quantity = Item.format_quantity(item["quantity"], locale: @locale)
+               [item["description"], quantity || "—", item["unit"].presence || "—"]
+             end
       table(rows, header: true, column_widths: [@pdf.bounds.width - 190, 95, 95])
       @pdf.move_down 10
     end
