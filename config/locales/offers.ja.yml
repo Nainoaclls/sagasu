@@ -5,6 +5,7 @@ ja:
       awarded: "受注決定"
       award: "このサプライヤーに発注する"
       award_confirm: "%{name}に発注しますか？以前の決定は取り消されます。"
+      award_needs_price: "このサプライヤーに発注するには、提示価格を入力してください。"
     form:
       price: "提示価格"
       currency: "通貨"
@@ -24,6 +25,7 @@ ja:
     flash:
       saved: "%{name}の見積を保存しました。"
       awarded: "%{name}に発注を決定しました。"
+      needs_price: "発注を決定するには、見積に価格が必要です。"
   activerecord:
     errors:
       models:

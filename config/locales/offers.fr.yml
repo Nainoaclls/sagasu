@@ -5,6 +5,7 @@ fr:
       awarded: "Attribué"
       award: "Attribuer le marché à ce fournisseur"
       award_confirm: "Attribuer le marché à %{name} ? Cela remplace toute attribution précédente."
+      award_needs_price: "Indiquez le prix proposé pour pouvoir attribuer le marché à ce fournisseur."
     form:
       price: "Prix proposé"
       currency: "Devise"
@@ -24,6 +25,7 @@ fr:
     flash:
       saved: "Offre de %{name} enregistrée."
       awarded: "Marché attribué à %{name}."
+      needs_price: "Une offre doit avoir un prix avant que le marché puisse être attribué."
   activerecord:
     errors:
       models:

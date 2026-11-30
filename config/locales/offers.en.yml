@@ -5,6 +5,7 @@ en:
       awarded: "Awarded"
       award: "Award the contract to this supplier"
       award_confirm: "Award the contract to %{name}? This replaces any previous award."
+      award_needs_price: "Add the offered price to be able to award the contract to this supplier."
     form:
       price: "Offered price"
       currency: "Currency"
@@ -24,6 +25,7 @@ en:
     flash:
       saved: "Offer from %{name} saved."
       awarded: "Contract awarded to %{name}."
+      needs_price: "An offer needs a price before the contract can be awarded."
   activerecord:
     errors:
       models:

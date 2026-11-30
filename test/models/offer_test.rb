@@ -22,12 +22,21 @@ class OfferTest < ActiveSupport::TestCase
   test "award! is exclusive across the approval's offers" do
     other = create_supplier(name: "Second Mason")
     first_offer = @approval.offers.create!(supplier: @supplier, awarded: true)
-    second_offer = @approval.offers.create!(supplier: other)
+    second_offer = @approval.offers.create!(supplier: other, price: 450_000)
 
     second_offer.award!
 
     assert_not first_offer.reload.awarded?
     assert second_offer.reload.awarded?
+  end
+
+  test "an offer without a price cannot be awarded" do
+    offer = @approval.offers.create!(supplier: @supplier, comment: "Will quote next week")
+
+    assert_not offer.awardable?
+    assert_raises(ActiveRecord::RecordInvalid) { offer.award! }
+    assert_not offer.reload.awarded?
+    assert_nil offer.awarded_at
   end
 
   test "budget_share compares the offer to the project budget" do

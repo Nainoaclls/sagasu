@@ -3,10 +3,11 @@
 class OffersController < ApplicationController
   before_action :set_approval
 
+  # A second submit (double click, another tab) updates the supplier's offer instead of hitting the unique index
   def create
-    @offer = @approval.offers.build(supplier: snapshot_supplier(params[:offer][:supplier_id]),
-                                    **offer_params)
+    @offer = @approval.offers.find_or_initialize_by(supplier: snapshot_supplier(params.dig(:offer, :supplier_id)))
     authorize @offer
+    @offer.assign_attributes(offer_params)
     save_and_respond
   end
 
@@ -21,9 +22,14 @@ class OffersController < ApplicationController
   def award
     @offer = @approval.offers.find(params[:id])
     authorize @offer
-    @offer.award!
-    redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
-                notice: t("offers.flash.awarded", name: @offer.supplier.name), status: :see_other
+    if @offer.awardable?
+      @offer.award!
+      redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
+                  notice: t("offers.flash.awarded", name: @offer.supplier.name), status: :see_other
+    else
+      redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
+                  alert: t("offers.flash.needs_price"), status: :see_other
+    end
   end
 
   private

@@ -35,9 +35,13 @@
   <% end %>
 
   <% if offer.persisted? && !offer.awarded? %>
-    <%= button_to award_approval_offer_path(approval, offer), method: :patch, class: "btn btn-accent mt-2",
-                  form: { data: { turbo_confirm: t("offers.section.award_confirm", name: supplier.name) } } do %>
-      <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
+    <% if offer.awardable? %>
+      <%= button_to award_approval_offer_path(approval, offer), method: :patch, class: "btn btn-accent mt-2",
+                    form: { data: { turbo_confirm: t("offers.section.award_confirm", name: supplier.name) } } do %>
+        <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
+      <% end %>
+    <% else %>
+      <p class="small text-body-secondary mt-2 mb-0"><%= icon("fa-circle-info") %> <%= t("offers.section.award_needs_price") %></p>
     <% end %>
   <% end %>
 </section>

@@ -43,12 +43,48 @@ class OffersTest < ActionDispatch::IntegrationTest
   test "awarding is exclusive and only for the project owner" do
     approve!
     first = @approval.offers.create!(supplier: @supplier, awarded: true)
-    second = @approval.offers.create!(supplier: create_supplier(name: "Snapshot Mason"))
+    second = @approval.offers.create!(supplier: create_supplier(name: "Snapshot Mason"), price: 90_000)
     sign_in_as @buyer
 
     patch award_approval_offer_path(@approval, second)
     assert_not first.reload.awarded?
     assert second.reload.awarded?
+  end
+
+  test "awarding an offer that has no price is refused, and the page explains why" do
+    approve!
+    offer = @approval.offers.create!(supplier: @supplier, comment: "Quote follows")
+    sign_in_as @buyer
+
+    get approval_rfq_invitation_path(@approval, @supplier)
+    assert_select "form[action=?]", award_approval_offer_path(@approval, offer), 0
+    assert_select "p", text: /Add the offered price/
+
+    patch award_approval_offer_path(@approval, offer)
+    assert_redirected_to approval_rfq_invitation_path(@approval, @supplier)
+    assert_match(/needs a price/, flash[:alert])
+    assert_not offer.reload.awarded?
+  end
+
+  test "a second submit for the same supplier updates the offer instead of failing" do
+    approve!
+    sign_in_as @buyer
+
+    post approval_offers_path(@approval), params: { offer: { supplier_id: @supplier.id, price: 100 } }
+    assert_no_difference "Offer.count" do
+      post approval_offers_path(@approval), params: { offer: { supplier_id: @supplier.id, price: 120 } }
+    end
+    assert_equal 120, @approval.offers.find_by!(supplier: @supplier).price
+  end
+
+  test "a request without offer parameters is refused, not a server error" do
+    approve!
+    sign_in_as @buyer
+
+    assert_no_difference "Offer.count" do
+      post approval_offers_path(@approval)
+    end
+    assert_response :redirect
   end
 
   test "no offers before approval, and outsiders are kept out" do

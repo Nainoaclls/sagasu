@@ -12,9 +12,20 @@ class Offer < ApplicationRecord
   validates :comment, length: { maximum: 1000 }
   validate :document_is_pdf
 
-  # Awarding is exclusive: the partial unique index backs this up.
+  # An offer without a price is only a note: it cannot win the contract.
+  def awardable?
+    price.present?
+  end
+
+  # Awarding is exclusive: the partial unique index backs this up, the lock makes two awards at once wait
+  # for each other. Raises when the offer has no price (callers check awardable? to answer nicely).
   def award!
-    transaction do
+    unless awardable?
+      errors.add(:price, :blank)
+      raise ActiveRecord::RecordInvalid, self
+    end
+
+    approval.with_lock do
       approval.offers.where(awarded: true).where.not(id: id).update_all(awarded: false, awarded_at: nil)
       update!(awarded: true, awarded_at: Time.current)
     end
