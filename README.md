@@ -16,7 +16,7 @@ bin/rails db:create db:migrate db:seed
 bin/rails server
 ```
 
-Open http://localhost:3000. Demo accounts (password `sagasu123`):
+Open http://localhost:3000 (after a migration, restart the server). Demo accounts (password `sagasu123`):
 
 | Account | Role | What to show |
 |---|---|---|
@@ -38,8 +38,9 @@ OPENAI_API_KEY=sk-...
 Without a key, or if the API fails or times out, Sagasu falls back to its own local matching, so a demo never breaks.
 `SAGASU_AI_DISABLED=1` forces the local mode (tests and seeds use it). `SAGASU_AI_MODEL` overrides the model (default `gpt-4.1`).
 
-AI calls run in **background jobs** (`GroupItemsJob`, `SuggestSuppliersJob`): the page shows "Sagasu is searching…" and updates
-itself through Action Cable when the job is done. In development jobs run inside `bin/rails server` (async adapter).
+AI calls run in **background jobs** (`GroupItemsJob`, `SuggestSuppliersJob`, `ProjectBotJob`): the page shows "Sagasu is searching…"
+and updates itself through Action Cable when the job is done. Writing `@sagasu` in a project's Conversation asks the assistant
+about that project (it only sees what the participants see, never reviews or prices; without AI it posts a plain summary). In development jobs run inside `bin/rails server` (async adapter).
 In production (Heroku) run them inside Puma with Solid Queue: set `SOLID_QUEUE_IN_PUMA=true`.
 
 ## Tests and checks
@@ -52,7 +53,9 @@ bin/brakeman
 
 ## Documentation
 
-`docs/` holds the concept, user stories, routes, schema (`Sagasu_Schema_v3.1.xml` matches the database) and brand kit.
+`docs/` holds the concept, user stories, routes, schema and brand kit. `Sagasu_Routes.pdf` and `Sagasu_Schema_v3.1.xml` are the
+original design; `docs/Sagasu_Changes_since_v3.1.md` lists the routes, tables and behaviour added afterwards (approval circuit,
+notifications, Conversation and assistant, invitations, offers and award, quick search).
 
 ## Architecture
 
