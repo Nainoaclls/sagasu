@@ -1,0 +1,16 @@
+en:
+  offers:
+    reading:
+      summary: "Paste the supplier's reply"
+      label: "The supplier's e-mail or message"
+      placeholder: "Paste the reply here: Sagasu looks for the price, the lead time and the conditions."
+      button: "Read the reply"
+      reading: "Reading…"
+      privacy: "Only this text is read, nothing else about your project. Nothing is saved until you save the offer."
+      by_ai: "Read by Sagasu (AI)."
+      offline: "Read by Sagasu's plain reader (offline): it only finds amounts and durations."
+      check: "Check each field before saving. Filled in:"
+      found: "Sagasu filled in the offer from the reply. Check it, then save."
+      nothing: "I could not find a price or a lead time in this text. Fill the offer in by hand."
+      empty: "Paste the supplier's reply first."
+      needs_javascript: "Reading a reply needs JavaScript. Fill the offer in by hand."

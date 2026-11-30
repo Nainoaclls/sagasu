@@ -80,6 +80,7 @@ Rails.application.routes.draw do
     end
     # Received offers: the buyer records each supplier's answer, then awards the contract.
     resources :offers, only: %i[create update] do
+      collection { post :read } # a pasted reply is read to prefill the form (nothing saved)
       member do
         patch :award
         get :document # the attached quote, behind the policy (no public link)

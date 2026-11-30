@@ -8,6 +8,36 @@
     <% end %>
   </h2>
 
+  <%# Paste the supplier's reply and Sagasu proposes the fields below (AI, or a plain reader offline). Its own
+      form, before the offer form: forms cannot be nested. Nothing is saved until the buyer saves. %>
+  <% reading = local_assigns[:reading] %>
+  <details class="mb-3" <%= "open" if reading && !reading.found? %>>
+    <summary class="fw-bold"><%= icon("fa-wand-magic-sparkles") %> <%= t("offers.reading.summary") %></summary>
+    <%= form_with url: read_approval_offers_path(approval), method: :post, class: "mt-2" do |reader| %>
+      <%= reader.hidden_field :supplier_id, value: supplier.id %>
+      <%= reader.label :reply, t("offers.reading.label"), class: "form-label small" %>
+      <%= reader.text_area :reply, rows: 4, maxlength: Ai::OfferReader::MAX_TEXT, class: "form-control",
+                           placeholder: t("offers.reading.placeholder") %>
+      <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+        <%= reader.button class: "btn btn-accent btn-sm", data: { turbo_submits_with: t("offers.reading.reading") } do %>
+          <%= icon("fa-wand-magic-sparkles") %> <%= t("offers.reading.button") %>
+        <% end %>
+        <span class="small text-body-secondary"><%= t("offers.reading.privacy") %></span>
+      </div>
+    <% end %>
+  </details>
+
+  <% if reading&.found? %>
+    <div class="alert alert-info small" role="status">
+      <%= icon("fa-circle-info") %>
+      <strong><%= t(reading.status == :fallback ? "offers.reading.offline" : "offers.reading.by_ai") %></strong>
+      <%= t("offers.reading.check") %>
+      <%= [(t("offers.form.price") if reading.price), (t("offers.form.currency") if reading.currency),
+           (t("offers.form.lead_time_days") if reading.lead_time_days),
+           (t("offers.form.comment") if reading.conditions.present?)].compact.to_sentence %>
+    </div>
+  <% end %>
+
   <%= simple_form_for [approval, offer], html: { multipart: true } do |f| %>
     <%= f.hidden_field :supplier_id, value: supplier.id %>
     <div class="row g-3">
