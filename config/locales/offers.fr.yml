@@ -1,0 +1,29 @@
+fr:
+  offers:
+    section:
+      title: "Offre reçue"
+      awarded: "Attribué"
+      award: "Attribuer le marché à ce fournisseur"
+      award_confirm: "Attribuer le marché à %{name} ? Cela remplace toute attribution précédente."
+    form:
+      price: "Prix proposé"
+      currency: "Devise"
+      currency_blank: "Identique au budget du projet"
+      lead_time_days: "Délai (jours)"
+      comment: "Commentaire"
+      document: "Devis (PDF)"
+      document_hint: "Facultatif, PDF uniquement."
+      document_attached: "Fichier actuel : %{name} — choisissez-en un autre pour le remplacer."
+      save: "Enregistrer l'offre"
+    index:
+      price_to_confirm: "prix à confirmer"
+    flash:
+      saved: "Offre de %{name} enregistrée."
+      awarded: "Marché attribué à %{name}."
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            document:
+              pdf_only: "doit être un PDF"

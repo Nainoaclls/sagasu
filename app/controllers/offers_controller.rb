@@ -1,0 +1,69 @@
+# The buyer records what each invited supplier answered (price, lead time, PDF quote) and
+# awards the contract to one of them. Offers live next to the RFQ invitations of an approval.
+class OffersController < ApplicationController
+  before_action :set_approval
+
+  def create
+    @offer = @approval.offers.build(supplier: snapshot_supplier(params[:offer][:supplier_id]),
+                                    **offer_params)
+    authorize @offer
+    save_and_respond
+  end
+
+  def update
+    @offer = @approval.offers.find(params[:id])
+    authorize @offer
+    @offer.assign_attributes(offer_params)
+    save_and_respond
+  end
+
+  # The buyer awards the contract: one awarded offer per approval (Offer#award! is exclusive)
+  def award
+    @offer = @approval.offers.find(params[:id])
+    authorize @offer
+    @offer.award!
+    redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
+                notice: t("offers.flash.awarded", name: @offer.supplier.name), status: :see_other
+  end
+
+  private
+
+  def set_approval
+    @approval = Approval.find(params[:approval_id])
+  end
+
+  def offer_params
+    params.require(:offer).permit(:price, :currency, :lead_time_days, :comment, :document)
+  end
+
+  # Only suppliers on the frozen snapshot may receive an offer
+  def snapshot_supplier(supplier_id)
+    ids = @approval.snapshot_groups.flat_map { |group| Array(group["suppliers"]).map { |s| s["id"] } }
+    Supplier.where(id: ids).find(supplier_id)
+  end
+
+  def save_and_respond
+    if @offer.save
+      respond_to do |format|
+        format.turbo_stream { render turbo_stream: offer_stream }
+        format.html do
+          redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
+                      notice: t("offers.flash.saved", name: @offer.supplier.name), status: :see_other
+        end
+      end
+    else
+      respond_to do |format|
+        format.turbo_stream { render turbo_stream: offer_stream, status: :unprocessable_entity }
+        format.html do
+          redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
+                      alert: @offer.errors.full_messages.to_sentence, status: :see_other
+        end
+      end
+    end
+  end
+
+  def offer_stream
+    turbo_stream.replace("offer_section", partial: "offers/offer",
+                                          locals: { approval: @approval, offer: @offer, supplier: @offer.supplier })
+  end
+end

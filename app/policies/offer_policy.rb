@@ -1,0 +1,20 @@
+class OfferPolicy < ApplicationPolicy
+  # Offers are recorded by the buyer who owns the project, once the approval is approved.
+  def create?
+    owner_of_approved?
+  end
+
+  def update?
+    owner_of_approved?
+  end
+
+  def award?
+    owner_of_approved?
+  end
+
+  private
+
+  def owner_of_approved?
+    record.approval.approved? && record.approval.project.user_id == user.id
+  end
+end

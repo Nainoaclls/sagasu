@@ -1,0 +1,29 @@
+ja:
+  offers:
+    section:
+      title: "受領した見積"
+      awarded: "受注決定"
+      award: "このサプライヤーに発注する"
+      award_confirm: "%{name}に発注しますか？以前の決定は取り消されます。"
+    form:
+      price: "提示価格"
+      currency: "通貨"
+      currency_blank: "プロジェクトの予算と同じ"
+      lead_time_days: "納期（日数）"
+      comment: "コメント"
+      document: "見積書（PDF）"
+      document_hint: "任意、PDFのみ。"
+      document_attached: "現在のファイル: %{name} — 差し替える場合は別のファイルを選択。"
+      save: "見積を保存"
+    index:
+      price_to_confirm: "価格は要確認"
+    flash:
+      saved: "%{name}の見積を保存しました。"
+      awarded: "%{name}に発注を決定しました。"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            document:
+              pdf_only: "はPDFである必要があります"

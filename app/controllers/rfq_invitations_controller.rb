@@ -7,6 +7,7 @@ class RfqInvitationsController < ApplicationController
   def index
     authorize @approval, policy_class: RfqInvitationPolicy
     policy_scope(RfqInvitation).where(approval: @approval).load
+    @offers_by_supplier = @approval.offers.index_by(&:supplier_id)
     @invitations = snapshot_suppliers.map do |supplier|
       { supplier: supplier,
         invitation: invitation_for(supplier),
@@ -18,6 +19,7 @@ class RfqInvitationsController < ApplicationController
     load_supplier_and_invitation
     authorize @invitation, policy_class: RfqInvitationPolicy
     @builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier)
+    @offer = @approval.offers.find_or_initialize_by(supplier: @supplier)
   end
 
   # The buyer confirms they contacted the supplier (by email, phone, …)

@@ -1,0 +1,43 @@
+<%# The offer received from this supplier: record it, keep it up to date, award the contract.
+    approval = the approval, offer = a (maybe unpersisted) Offer, supplier = the supplier %>
+<section class="card card-body" id="offer_section" aria-labelledby="offer-title">
+  <h2 class="h5 mb-3" id="offer-title">
+    <%= icon("fa-file-invoice-dollar") %> <%= t("offers.section.title") %>
+    <% if offer.awarded? %>
+      <%= badge(:success, "fa-trophy", t("offers.section.awarded")) %>
+    <% end %>
+  </h2>
+
+  <%= simple_form_for [approval, offer], html: { multipart: true } do |f| %>
+    <%= f.hidden_field :supplier_id, value: supplier.id %>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <%= f.input :price, label: t("offers.form.price"), required: false, input_html: { min: 0, step: "0.01" } %>
+      </div>
+      <div class="col-md-4">
+        <%= f.input :currency, label: t("offers.form.currency"), collection: Project::CURRENCIES,
+                    include_blank: t("offers.form.currency_blank"), required: false %>
+      </div>
+      <div class="col-md-4">
+        <%= f.input :lead_time_days, label: t("offers.form.lead_time_days"), required: false,
+                    input_html: { min: 0, step: 1 } %>
+      </div>
+    </div>
+    <%= f.input :comment, as: :text, label: t("offers.form.comment"), required: false, input_html: { rows: 2, maxlength: 1000 } %>
+    <%= f.input :document, as: :file, label: t("offers.form.document"), required: false,
+                hint: (offer.document.attached? ? t("offers.form.document_attached", name: offer.document.filename) : t("offers.form.document_hint")),
+                input_html: { accept: "application/pdf" } %>
+    <div class="d-flex justify-content-end">
+      <%= f.button :button, class: "btn btn-primary" do %>
+        <%= icon("fa-floppy-disk") %> <%= t("offers.form.save") %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if offer.persisted? && !offer.awarded? %>
+    <%= button_to award_approval_offer_path(approval, offer), method: :patch, class: "btn btn-accent mt-2",
+                  form: { data: { turbo_confirm: t("offers.section.award_confirm", name: supplier.name) } } do %>
+      <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
+    <% end %>
+  <% end %>
+</section>
