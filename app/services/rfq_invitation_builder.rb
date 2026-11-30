@@ -43,7 +43,8 @@ class RfqInvitationBuilder
   def material_list
     groups.flat_map do |group|
       Array(group["items"]).map do |item|
-        "- #{item['description']} — #{[item['quantity'], item['unit']].compact_blank.join(' ')}"
+        quantity = Item.format_quantity(item["quantity"], locale: locale)
+        "- #{item['description']} — #{[quantity, item['unit']].compact_blank.join(' ')}"
       end
     end.join("\n")
   end

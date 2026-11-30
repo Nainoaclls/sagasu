@@ -26,6 +26,19 @@ class Item < ApplicationRecord
     project.items.create(fields.except("project_id"))
   end
 
+  # A quantity as people write it (50,000, not 50000.0), also for the string kept in a snapshot.
+  # Plain ASCII separators, so it is safe in a PDF (Helvetica) and in an e-mail.
+  def self.format_quantity(value, locale: I18n.locale)
+    return if value.blank?
+
+    number = BigDecimal(value.to_s)
+    number = number.to_i if number.frac.zero?
+    fr = locale.to_s == "fr"
+    ActiveSupport::NumberHelper.number_to_delimited(number, delimiter: fr ? " " : ",", separator: fr ? "," : ".")
+  rescue ArgumentError
+    value.to_s
+  end
+
   def quantity_label
     return I18n.t("items.quantity_to_confirm") if quantity.nil?
 

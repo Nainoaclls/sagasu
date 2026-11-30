@@ -26,7 +26,9 @@ Rails.application.routes.draw do
       collection { post :generate }                              # 5 (AI)
     end
     resources :approvals, only: [:create]                        # 12
-    resource :activity, only: [:show], controller: "project_activities" # traceability (AI runs, decisions)
+    resource :activity, only: [:show], controller: "project_activities" do # traceability (AI runs, decisions)
+      patch :read, on: :member # the page marks live messages as read while it is on screen
+    end
   end
 
   resources :items, only: %i[edit update destroy] do # 4, 6 (edit in place: edit swaps the row, row swaps it back)

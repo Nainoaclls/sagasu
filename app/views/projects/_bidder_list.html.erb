@@ -26,6 +26,14 @@
   <% if policy(project).submit? %>
     <hr class="sg-divider">
     <% if project.ready_for_approval? %>
+      <%# One supplier is enough to send, but groups left empty are worth a word before it goes %>
+      <% empty_groups = project.groups_without_suppliers %>
+      <% if empty_groups.any? %>
+        <div class="sg-checklist mb-3" role="status">
+          <p class="fw-bold small mb-1"><%= icon("fa-triangle-exclamation") %> <%= t("projects.bidder_list.empty_groups", count: empty_groups.size) %></p>
+          <p class="small mb-0"><%= empty_groups.map(&:title).to_sentence %></p>
+        </div>
+      <% end %>
       <%# :approval scope (no object): buyer_comment belongs to the project, not to the approval %>
       <%= simple_form_for :approval, url: project_approvals_path(project), html: { class: "sg-submit-form" } do |f| %>
         <h3 class="h6"><%= icon("fa-paper-plane") %> <%= t("projects.bidder_list.send_title") %></h3>

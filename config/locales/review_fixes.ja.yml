@@ -1,0 +1,5 @@
+ja:
+  projects:
+    bidder_list:
+      empty_groups:
+        other: "リストにサプライヤーがいないグループが%{count}件あります。このまま送信することも、先に選ぶこともできます。"

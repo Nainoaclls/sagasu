@@ -60,7 +60,7 @@ class OffersController < ApplicationController
   def save_and_respond
     if @offer.save
       respond_to do |format|
-        format.turbo_stream { render turbo_stream: offer_stream }
+        format.turbo_stream { render turbo_stream: [offer_stream, saved_toast] }
         format.html do
           redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
                       notice: t("offers.flash.saved", name: @offer.supplier.name), status: :see_other
@@ -75,6 +75,12 @@ class OffersController < ApplicationController
         end
       end
     end
+  end
+
+  # The form is replaced in place, so the confirmation has to come as a toast
+  def saved_toast
+    message = t("offers.flash.saved", name: @offer.supplier.name)
+    turbo_stream.append("toasts", partial: "shared/toast", locals: { type: :notice, message: message })
   end
 
   def offer_stream
