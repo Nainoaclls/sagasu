@@ -15,6 +15,7 @@ fr:
       suggestion: "%{actor} a demandé des suggestions de fournisseurs pour « %{group} »"
       suggestion_no_group: "%{actor} a demandé des suggestions de fournisseurs pour un groupe supprimé depuis"
       submitted: "%{actor} a envoyé la liste des soumissionnaires à %{approver} pour approbation"
+      step_approved: "%{actor} a approuvé son étape du circuit d'approbation"
       approved: "%{actor} a approuvé la liste des soumissionnaires"
       returned: "%{actor} a renvoyé la liste des soumissionnaires"
       invited: "%{actor} a contacté %{supplier} (invitation à l'appel d'offres)"

@@ -48,7 +48,9 @@ class ProjectActivityTest < ActionDispatch::IntegrationTest
   end
 
   test "a sent RFQ invitation shows up as an event" do
-    approval = @project.latest_approval # returned in setup; decide again to reach "approved"
+    # The setup approval was returned; resubmit and approve the fresh one.
+    @project.submit_for_approval!(approver: @approver)
+    approval = @project.latest_approval
     approval.decide!(decision: :approved)
     supplier = @project.selected_group_suppliers.first.supplier
     approval.rfq_invitations.create!(supplier: supplier).mark_sent!(by: @buyer)
@@ -61,6 +63,8 @@ class ProjectActivityTest < ActionDispatch::IntegrationTest
   end
 
   test "an awarded offer shows up as an event" do
+    # The setup approval was returned; resubmit and approve the fresh one.
+    @project.submit_for_approval!(approver: @approver)
     approval = @project.latest_approval
     approval.decide!(decision: :approved)
     supplier = @project.selected_group_suppliers.first.supplier

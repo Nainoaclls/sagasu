@@ -29,23 +29,37 @@ class ProjectTimeline
   end
 
   def approval_events
-    @project.approvals.includes(:approver).flat_map do |approval|
-      [submitted_event(approval), decision_event(approval)].compact
+    @project.approvals.includes(:approver, steps: :approver).flat_map do |approval|
+      [submitted_event(approval), *step_events(approval), decision_event(approval)].compact
     end
   end
 
   def submitted_event(approval)
     Event.new(kind: :submitted, at: approval.created_at, actor_name: @project.user.name,
-              approver_name: approval.approver.name, comment: approval.snapshot["buyer_comment"].presence)
+              approver_name: approval.approvers.map(&:name).to_sentence,
+              comment: approval.snapshot["buyer_comment"].presence)
+  end
+
+  # Each decided step of the circuit, so a parallel or sequential approval shows who decided when.
+  def step_events(approval)
+    approval.steps.select { |step| step.approved? && step.decided_at? }.map do |step|
+      Event.new(kind: :step_approved, at: step.decided_at, actor_name: step.approver.name)
+    end
   end
 
   def decision_event(approval)
     return unless approval.decided_at?
 
-    # A withdrawal is the buyer's act, a decision is the approver's
-    actor = approval.withdrawn? ? @project.user.name : approval.approver.name
+    # A withdrawal is the buyer's act; in a circuit the decision belongs to the approver who took it
+    actor = approval.withdrawn? ? @project.user.name : deciding_approver_name(approval)
     Event.new(kind: approval.status.to_sym, at: approval.decided_at, actor_name: actor,
               comment: approval.comment.presence)
+  end
+
+  def deciding_approver_name(approval)
+    decided = approval.steps.select(&:decided_at?)
+    step = approval.returned? ? decided.detect(&:returned?) : decided.max_by(&:decided_at)
+    step&.approver&.name || approval.approver.name
   end
 
   # RFQ invitations the buyer marked as sent (RfqInvitation carries no text, just the act)

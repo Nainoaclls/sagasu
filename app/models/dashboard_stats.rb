@@ -56,7 +56,7 @@ class DashboardStats
       next unless approval.decided_at?
 
       # A withdrawal is the buyer's act, a decision is the approver's
-      actor = approval.withdrawn? ? project.user.name : approval.approver.name
+      actor = approval.withdrawn? ? project.user.name : approval.deciding_approver.name
       list << Event.new(approval.status.to_sym, approval.decided_at, project, actor)
     end
     list

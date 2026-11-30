@@ -1,23 +1,30 @@
 class ApprovalsController < ApplicationController
-  # Story 13: the approver's queue
+  # Story 13: the approver's queue — what they can decide now, what waits its turn, what is decided
   def index
     authorize Approval
-    approvals = policy_scope(Approval).includes(project: %i[user items]).recent_first
-    @pending, @decided = approvals.partition(&:pending?)
+    approvals = policy_scope(Approval).includes(project: %i[user items], steps: :approver).recent_first
+    @pending, rest = approvals.partition do |approval|
+      approval.steps.any? { |step| step.pending? && step.approver_id == current_user.id }
+    end
+    @waiting, @decided = rest.partition(&:pending?)
   end
 
-  # Story 12: the buyer sends the bidder list for approval
+  # Story 12: the buyer sends the bidder list for approval, to one or several approvers
   def create
     @project = Project.find(params[:project_id])
-    approver = User.approver.find_by(id: params.dig(:approval, :approver_id))
-    authorize Approval.new(project: @project, approver: approver)
-    unless approver
+    # Sequential circuits decide in the order the buyer picked: keep it (where(id:) loses it).
+    ids = Array(params.dig(:approval, :approver_ids)).map(&:to_s)
+    approvers = User.approver.where(id: ids).sort_by { |user| ids.index(user.id.to_s) || ids.size }
+    authorize Approval.new(project: @project, approver: approvers.first)
+    if approvers.empty?
       return redirect_to(@project, alert: t("flashes.approvals.choose_approver"),
                                    status: :see_other)
     end
 
-    @project.submit_for_approval!(approver: approver, comment: params.dig(:approval, :buyer_comment))
-    redirect_to @project, notice: t("flashes.approvals.sent", name: approver.name), status: :see_other
+    @project.submit_for_approval!(approvers: approvers, circuit: params.dig(:approval, :circuit).presence,
+                                  comment: params.dig(:approval, :buyer_comment))
+    redirect_to @project, notice: t("flashes.approvals.sent", name: approvers.map(&:name).to_sentence),
+                          status: :see_other
   rescue ActiveRecord::RecordInvalid => e
     redirect_to @project, alert: e.record.errors.full_messages.to_sentence, status: :see_other
   end
@@ -54,19 +61,21 @@ class ApprovalsController < ApplicationController
       return redirect_to(@approval.project, alert: t("flashes.approvals.choose_decision"), status: :see_other)
     end
 
-    @approval.decide!(decision: decision, comment: params.dig(:approval, :comment))
-    redirect_to approvals_path, notice: decision_notice, status: :see_other
+    @approval.decide_step!(approver: current_user, decision: decision, comment: params.dig(:approval, :comment))
+    redirect_to approvals_path, notice: decision_notice(decision), status: :see_other
   rescue ActiveRecord::RecordInvalid => e
     redirect_to @approval.project, alert: e.record.errors.full_messages.to_sentence, status: :see_other
   end
 
   private
 
-  def decision_notice
-    if @approval.approved?
-      t("flashes.approvals.approved", title: @approval.project.title)
-    else
-      t("flashes.approvals.returned", title: @approval.project.title, buyer: @approval.project.user.name)
+  # The approver's own step is approved/returned; in a circuit the whole approval may still wait for others.
+  def decision_notice(decision)
+    unless decision == "approved"
+      return t("flashes.approvals.returned", title: @approval.project.title, buyer: @approval.project.user.name)
     end
+    return t("flashes.approvals.approved", title: @approval.project.title) if @approval.approved?
+
+    t("approval_circuit.flash.step_approved")
   end
 end

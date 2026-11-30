@@ -22,7 +22,7 @@
             <p>
               <%# the _html key escapes the interpolated names; link_to output stays as markup %>
               <%= t("todo.returned_html", project: link_to(item.project.title, project_path(item.project)),
-                                          approver: item.approval.approver.name) %>
+                                          approver: item.approval.deciding_approver.name) %>
               <% if item.approval.comment.present? %><span class="sg-caption d-block">“<%= item.approval.comment %>”</span><% end %>
             </p>
             <%= link_to t("todo.review"), project_path(item.project), class: "btn btn-accent btn-sm" %>

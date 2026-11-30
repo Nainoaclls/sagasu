@@ -14,6 +14,7 @@ class User < ApplicationRecord
                                  dependent: :nullify
   has_many :approvals_to_decide, class_name: "Approval", foreign_key: :approver_id,
                                  inverse_of: :approver, dependent: :restrict_with_error
+  has_many :approval_steps, foreign_key: :approver_id, inverse_of: :approver, dependent: :restrict_with_error
 
   validates :name, presence: true, length: { maximum: 80 }
 
@@ -25,7 +26,8 @@ class User < ApplicationRecord
     name.split.first(2).map { |part| part[0] }.join.upcase
   end
 
+  # The submissions waiting for this approver's own decision right now (their pending step).
   def pending_approvals_count
-    approver? ? approvals_to_decide.pending.count : 0
+    approver? ? approval_steps.pending.count : 0
   end
 end

@@ -23,7 +23,10 @@ class Project < ApplicationRecord
   # Projects a user may open: their own, and those they were asked to approve.
   scope :involving, lambda { |user|
     # An approver keeps access to what they decided on, but not to a submission the buyer withdrew
-    where(user: user).or(where(id: Approval.where(approver: user).where.not(status: "withdrawn").select(:project_id)))
+    live = Approval.where.not(status: "withdrawn")
+    where(user: user).or(where(id: live.where(approver: user).select(:project_id)))
+                     .or(where(id: ApprovalStep.where(approver_id: user.id)
+                                               .joins(:approval).merge(live).select("approvals.project_id")))
   }
   scope :recent_first, -> { order(updated_at: :desc) }
 
@@ -112,28 +115,52 @@ class Project < ApplicationRecord
     editable? && submission_blockers.empty?
   end
 
-  # Story 12: freeze the bidder list and hand it to an approver.
-  def submit_for_approval!(approver:, comment: nil)
+  # Story 12: freeze the bidder list and hand it to one or several approvers, in parallel or
+  # in sequence (circuit). Only the steps that can act right away are notified.
+  def submit_for_approval!(approver: nil, approvers: nil, circuit: "parallel", comment: nil)
+    approvers = Array(approvers.presence || approver)
     transaction do
       # Row lock: two clicks cannot create two pending approvals. Fresh associations for the checks.
       lock!
       [items, item_groups, approvals].each(&:reset)
       ensure_ready_for_approval!
+      ensure_valid_circuit!(approvers)
 
       update!(status: :pending_approval, buyer_comment: comment.presence || buyer_comment)
-      approval = approvals.create!(approver: approver, snapshot: build_snapshot)
-      Notification.notify!(user: approver, project: self, kind: :submitted, actor: user)
+      approval = approvals.create!(approver: approvers.first, circuit: circuit.presence || "parallel",
+                                   snapshot: build_snapshot)
+      create_circuit_steps(approval, approvers)
       approval
     end
   end
 
   private
 
+  # One step per approver: all pending at once in parallel, only the first in sequence.
+  def create_circuit_steps(approval, approvers)
+    approvers.each_with_index do |step_approver, position|
+      status = approval.parallel? || position.zero? ? :pending : :waiting
+      approval.steps.create!(approver: step_approver, position: position, status: status)
+    end
+    approval.steps.each do |step|
+      Notification.notify!(user: step.approver, project: self, kind: :submitted, actor: user) if step.pending?
+    end
+  end
+
   def ensure_ready_for_approval!
     return if ready_for_approval?
 
     errors.add(:base,
                submission_blockers.to_sentence.presence || I18n.t("projects.submission_blockers.cannot_submit"))
+    raise ActiveRecord::RecordInvalid, self
+  end
+
+  # A circuit needs at least one approver, all distinct, all with the approver role.
+  def ensure_valid_circuit!(approvers)
+    valid = approvers.present? && approvers.uniq.size == approvers.size && approvers.all?(&:approver?)
+    return if valid
+
+    errors.add(:base, :invalid_circuit)
     raise ActiveRecord::RecordInvalid, self
   end
 

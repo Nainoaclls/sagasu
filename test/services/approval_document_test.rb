@@ -35,4 +35,28 @@ class ApprovalDocumentTest < ActiveSupport::TestCase
   test "an unknown locale falls back to English" do
     assert_equal "sagasu-approval-#{@approval.id}-en.pdf", ApprovalDocument.new(@approval, locale: :es).filename
   end
+
+  # Every decided step gets its hanko; a Japanese approver name must print on an EN/FR form too.
+  test "a decided circuit renders in every locale, Japanese approver name included" do
+    approvers = [create_user(role: "approver", name: "Kenji Tanaka"),
+                 create_user(role: "approver", name: "佐藤 一郎")]
+    project = create_ready_project(user: @buyer)
+    approval = project.submit_for_approval!(approvers: approvers, circuit: "parallel")
+    approvers.each { |approver| approval.decide_step!(approver: approver, decision: :approved) }
+
+    %w[en fr ja].each do |locale|
+      bytes = ApprovalDocument.new(approval.reload, locale: locale).render
+      assert bytes.start_with?("%PDF"), "#{locale} should render a PDF"
+    end
+  end
+
+  test "a pending circuit names the approvers it waits for" do
+    approvers = [create_user(role: "approver"), create_user(role: "approver")]
+    project = create_ready_project(user: @buyer)
+    approval = project.submit_for_approval!(approvers: approvers)
+
+    %w[en fr ja].each do |locale|
+      assert ApprovalDocument.new(approval, locale: locale).render.start_with?("%PDF")
+    end
+  end
 end

@@ -8,25 +8,29 @@ class ApprovalPolicy < ApplicationPolicy
     ProjectPolicy.new(user, record.project).submit?
   end
 
-  # Only the assigned approver decides, and only once
+  # Only an approver whose step is pending decides, and only while the approval is pending
   def update?
-    record.approver_id == user.id && record.pending?
+    record.pending? && record.steps.pending.exists?(approver_id: user.id)
   end
 
-  # The buyer who sent it takes it back, as long as the approver has not decided
+  # The buyer who sent it takes it back, as long as the approval is still pending
   def withdraw?
     record.project.user_id == user.id && record.pending?
   end
 
-  # The approval form (PDF) belongs to the buyer who sent it and the assigned approver.
+  # The approval form (PDF) belongs to the buyer who sent it and the circuit's approvers.
   # A withdrawn submission has no decision to put on a form.
   def document?
-    !record.withdrawn? && (record.project.user_id == user.id || record.approver_id == user.id)
+    return false if record.withdrawn?
+    return true if record.project.user_id == user.id
+
+    record.steps.where(approver_id: user.id).exists? || record.approver_id == user.id
   end
 
   class Scope < ApplicationPolicy::Scope
+    # The approvals where the user has a step in the circuit.
     def resolve
-      scope.where(approver: user)
+      scope.where(id: ApprovalStep.where(approver_id: user.id).select(:approval_id))
     end
   end
 end

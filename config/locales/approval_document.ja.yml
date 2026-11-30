@@ -28,10 +28,9 @@ ja:
       manual: "手動選定"
     decision:
       heading: "決裁"
-      pending: "指定の承認者による決裁待ちです。"
+      pending: "%{names} の決裁待ちです。"
       approved: "承認"
       returned: "差し戻し"
-      seal: "承認"
     footer:
       generated_at: "出力日時 %{time}"
     link: "稟議書（PDF）"

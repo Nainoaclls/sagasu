@@ -1,0 +1,23 @@
+en:
+  approval_circuit:
+    form:
+      approvers_hint: "One or several approvers; in sequence, the order is the one you pick."
+      circuit_label: "Approval circuit"
+      parallel: "In parallel — everyone decides at once"
+      sequential: "In sequence — each approver hands over to the next"
+    queue:
+      waiting:
+        one: "1 submission waits for another approver before you."
+        other: "%{count} submissions wait for another approver before you."
+    flash:
+      step_approved: "Your approval is recorded. The submission still waits for the other approvers."
+    steps:
+      waiting: "Waiting for the previous approver"
+      pending: "To decide"
+      approved: "Approved"
+      returned: "Returned"
+      skipped: "Skipped"
+  errors:
+    messages:
+      invalid_circuit: "Choose at least one approver (distinct, with the approver role)."
+      not_your_turn: "This step is not waiting for your decision."

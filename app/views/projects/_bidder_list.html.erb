@@ -29,8 +29,12 @@
       <%# :approval scope (no object): buyer_comment belongs to the project, not to the approval %>
       <%= simple_form_for :approval, url: project_approvals_path(project), html: { class: "sg-submit-form" } do |f| %>
         <h3 class="h6"><%= icon("fa-paper-plane") %> <%= t("projects.bidder_list.send_title") %></h3>
-        <%= f.input :approver_id, label: t("projects.bidder_list.approver_label"), collection: approvers, label_method: :name, value_method: :id,
-                    prompt: t("projects.bidder_list.approver_prompt"), required: true %>
+        <%= f.input :approver_ids, label: t("projects.bidder_list.approver_label"), collection: approvers, label_method: :name, value_method: :id,
+                    required: true, input_html: { multiple: true, data: { controller: "tom-select" } },
+                    hint: t("approval_circuit.form.approvers_hint") %>
+        <%= f.input :circuit, as: :radio_buttons, label: t("approval_circuit.form.circuit_label"),
+                    collection: [["parallel", t("approval_circuit.form.parallel")], ["sequential", t("approval_circuit.form.sequential")]],
+                    label_method: :last, value_method: :first, checked: "parallel" %>
         <%= f.input :buyer_comment, as: :text, label: t("projects.bidder_list.comment_label"), required: false,
                     input_html: { rows: 3, maxlength: 1000, value: project.buyer_comment,
                                   placeholder: t("projects.bidder_list.comment_placeholder") } %>
@@ -58,7 +62,7 @@
       <% project.approvals.reverse_each do |approval| %>
         <li>
           <div class="d-flex justify-content-between align-items-center gap-2">
-            <span class="small fw-bold"><%= approval.approver.name %></span>
+            <span class="small fw-bold"><%= approval.approvers.map(&:name).to_sentence %></span>
             <%= approval_status_badge(approval) %>
           </div>
           <p class="sg-caption mb-1">
