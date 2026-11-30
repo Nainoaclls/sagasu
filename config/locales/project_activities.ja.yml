@@ -18,6 +18,7 @@ ja:
       approved: "%{actor}さんが入札先リストを承認しました"
       returned: "%{actor}さんが入札先リストを差し戻しました"
       invited: "%{actor}さんが%{supplier}に連絡しました（見積依頼）"
+      awarded: "%{actor}さんが%{supplier}に発注を決定しました"
     ai_status:
       running: "実行中"
       succeeded: "AIで完了"

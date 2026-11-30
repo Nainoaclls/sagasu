@@ -70,6 +70,36 @@
             <% end %>
           </tr>
           <tr>
+            <th scope="row"><%= t("offers.comparison.offer") %></th>
+            <% @comparison.columns.each do |column| %>
+              <td>
+                <% if column.offer %>
+                  <% if column.offer.price.present? %>
+                    <%= money(column.offer.price, column.offer.currency.presence || group.project.budget_currency) %>
+                    <% if column.offer.budget_share %>
+                      <span class="sg-caption d-block"><%= t("offers.comparison.budget_share", share: number_to_percentage(column.offer.budget_share * 100, precision: 0)) %></span>
+                    <% end %>
+                  <% else %>
+                    <%= compare_value(nil) %>
+                  <% end %>
+                  <% if @comparison.cheapest?(column) %><span class="d-block"><%= badge(:accent, "fa-arrow-down", t("offers.comparison.cheapest")) %></span><% end %>
+                  <% if column.offer.awarded? %><%= badge(:success, "fa-trophy", t("offers.section.awarded")) %><% end %>
+                <% else %>
+                  <span class="sg-caption">—</span>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+          <tr>
+            <th scope="row"><%= t("offers.comparison.offered_lead_time") %></th>
+            <% @comparison.columns.each do |column| %>
+              <td>
+                <%= compare_value(column.offer&.lead_time_days && t("suppliers.show.lead_time_days", count: column.offer.lead_time_days)) %>
+                <% if @comparison.fastest?(column) %><span class="d-block"><%= badge(:accent, "fa-bolt", t("offers.comparison.fastest")) %></span><% end %>
+              </td>
+            <% end %>
+          </tr>
+          <tr>
             <th scope="row"><%= t("suppliers.show.facts.certifications") %></th>
             <% @comparison.columns.each do |column| %><td><%= compare_value(column.supplier.certifications.join(", ").presence) %></td><% end %>
           </tr>

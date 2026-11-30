@@ -18,6 +18,7 @@ fr:
       approved: "%{actor} a approuvé la liste des soumissionnaires"
       returned: "%{actor} a renvoyé la liste des soumissionnaires"
       invited: "%{actor} a contacté %{supplier} (invitation à l'appel d'offres)"
+      awarded: "%{actor} a attribué le marché à %{supplier}"
     ai_status:
       running: "En cours"
       succeeded: "Réalisé par l'IA"

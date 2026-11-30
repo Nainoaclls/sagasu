@@ -1,0 +1,39 @@
+fr:
+  offers:
+    section:
+      title: "Offre reçue"
+      awarded: "Attribué"
+      award: "Attribuer le marché à ce fournisseur"
+      award_confirm: "Attribuer le marché à %{name} ? Cela remplace toute attribution précédente."
+      award_needs_price: "Indiquez le prix proposé pour pouvoir attribuer le marché à ce fournisseur."
+    form:
+      price: "Prix proposé"
+      currency: "Devise"
+      currency_blank: "Identique au budget du projet"
+      lead_time_days: "Délai (jours)"
+      comment: "Commentaire"
+      document: "Devis (PDF)"
+      document_hint: "Facultatif, PDF uniquement, 10 Mo au maximum."
+      document_open: "Ouvrir le devis (PDF)"
+      document_attached: "Fichier actuel : %{name} — choisissez-en un autre pour le remplacer."
+      save: "Enregistrer l'offre"
+    index:
+      price_to_confirm: "prix à confirmer"
+    comparison:
+      offer: "Offre reçue"
+      budget_share: "%{share} du budget du projet"
+      offered_lead_time: "Délai proposé"
+      cheapest: "Prix le plus bas"
+      fastest: "Délai le plus court"
+    flash:
+      saved: "Offre de %{name} enregistrée."
+      awarded: "Marché attribué à %{name}."
+      needs_price: "Une offre doit avoir un prix avant que le marché puisse être attribué."
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            document:
+              pdf_only: "doit être un PDF"
+              too_big: "ne doit pas dépasser 10 Mo"

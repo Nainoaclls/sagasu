@@ -20,6 +20,43 @@ class SupplierComparisonTest < ActionDispatch::IntegrationTest
     sign_in_as @buyer
   end
 
+  test "received offers show next to the budget once the bidder list is approved" do
+    @project.items.update_all(item_group_id: @group.id)
+    @project.update!(budget_amount: 1_000_000, budget_currency: "JPY")
+    @project.submit_for_approval!(approver: @approver)
+    approval = @project.latest_approval
+    approval.decide!(decision: :approved)
+    approval.offers.create!(supplier: @good, price: 250_000, currency: "JPY", lead_time_days: 5)
+
+    get item_group_comparison_path(@group)
+
+    assert_response :success
+    assert_select "td", text: /250,000/
+    assert_select "td", text: /25% of the project budget/
+    assert_select "td", text: /5 days/
+  end
+
+  test "the lowest price and the shortest lead time are marked, only when there is something to compare" do
+    @project.items.update_all(item_group_id: @group.id)
+    @project.update!(budget_amount: 1_000_000, budget_currency: "JPY")
+    @project.submit_for_approval!(approver: @approver)
+    approval = @project.latest_approval
+    approval.decide!(decision: :approved)
+    approval.offers.create!(supplier: @good, price: 250_000, currency: "JPY", lead_time_days: 9)
+
+    get item_group_comparison_path(@group)
+    assert_select ".badge", text: /Lowest price/, count: 0 # a single offer is not a comparison
+    assert_select ".badge", text: /Shortest lead time/, count: 0
+
+    approval.offers.create!(supplier: @far, price: 300_000, currency: "JPY", lead_time_days: 4)
+    approval.offers.create!(supplier: @bare, price: 100, currency: "USD", lead_time_days: 12) # other currency
+    get item_group_comparison_path(@group)
+
+    assert_select ".badge", text: /Lowest price/, count: 1
+    assert_select "td", text: /250,000.*Lowest price/m
+    assert_select "td", text: /4 days.*Shortest lead time/m
+  end
+
   test "the table lists the candidates but not declined suggestions" do
     get item_group_comparison_path(@group)
 

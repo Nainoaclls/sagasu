@@ -2,6 +2,7 @@ class Approval < ApplicationRecord
   belongs_to :project
   belongs_to :approver, class_name: "User", inverse_of: :approvals_to_decide
   has_many :rfq_invitations, dependent: :destroy
+  has_many :offers, dependent: :destroy
 
   # withdrawn: the buyer took the submission back before the approver decided
   enum :status, { pending: "pending", approved: "approved", returned: "returned", withdrawn: "withdrawn" },

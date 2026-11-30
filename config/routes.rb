@@ -67,5 +67,12 @@ Rails.application.routes.draw do
     resources :rfq_invitations, only: %i[index show] do
       member { patch :mark_sent }
     end
+    # Received offers: the buyer records each supplier's answer, then awards the contract.
+    resources :offers, only: %i[create update] do
+      member do
+        patch :award
+        get :document # the attached quote, behind the policy (no public link)
+      end
+    end
   end
 end
