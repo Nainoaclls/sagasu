@@ -24,6 +24,11 @@ class SupplierComparison
     columns.size >= 2
   end
 
+  # The candidates that can be put on the map
+  def mappable_suppliers
+    columns.map(&:supplier).select { |supplier| supplier.latitude.present? && supplier.longitude.present? }
+  end
+
   # The best received price, and the shortest offered lead time, among the candidates. Needs two offers to
   # mean anything; prices only count in the project's currency; a tie marks every supplier tied.
   def cheapest?(column)

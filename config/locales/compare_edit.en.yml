@@ -1,0 +1,12 @@
+en:
+  compare_edit:
+    add_title: "Add a supplier to compare"
+    search_label: "Search suppliers to add to this comparison"
+    search_placeholder: "Search by name, city or material…"
+    remove: "Remove"
+    remove_label: "Remove %{name} from the comparison"
+    remove_confirm: "Remove %{name} from the comparison? It also leaves the bidder list."
+  flashes:
+    group_suppliers:
+      added_to_comparison: "%{name} added to the comparison of “%{title}”. Add it to the list when you decide."
+      left_comparison: "%{name} removed from the comparison of “%{title}”."

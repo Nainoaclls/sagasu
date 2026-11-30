@@ -1,0 +1,4 @@
+<%# After adding, removing or listing a supplier from the comparison page: replace the comparison %>
+<%= turbo_stream.replace "comparison", partial: "supplier_comparisons/comparison",
+                         locals: { comparison: @comparison, can_edit: @can_edit } %>
+<%= render "shared/stream_toasts" %>

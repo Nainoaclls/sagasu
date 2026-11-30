@@ -1,0 +1,12 @@
+ja:
+  compare_edit:
+    add_title: "比較するサプライヤーを追加"
+    search_label: "この比較に追加するサプライヤーを検索"
+    search_placeholder: "名前、市区町村、資材で検索…"
+    remove: "外す"
+    remove_label: "%{name}を比較から外す"
+    remove_confirm: "%{name}を比較から外しますか？入札者リストからも外れます。"
+  flashes:
+    group_suppliers:
+      added_to_comparison: "%{name}を「%{title}」の比較に追加しました。決まったら入札者リストに追加してください。"
+      left_comparison: "%{name}を「%{title}」の比較から外しました。"

@@ -1,0 +1,12 @@
+fr:
+  compare_edit:
+    add_title: "Ajouter un fournisseur à comparer"
+    search_label: "Chercher des fournisseurs à ajouter à cette comparaison"
+    search_placeholder: "Chercher par nom, ville ou matériau…"
+    remove: "Retirer"
+    remove_label: "Retirer %{name} de la comparaison"
+    remove_confirm: "Retirer %{name} de la comparaison ? Il quitte aussi la liste de soumissionnaires."
+  flashes:
+    group_suppliers:
+      added_to_comparison: "%{name} ajouté à la comparaison de « %{title} ». Ajoutez-le à la liste quand vous aurez décidé."
+      left_comparison: "%{name} retiré de la comparaison de « %{title} »."
