@@ -1,0 +1,27 @@
+ja:
+  purchase_order:
+    title: "発注書"
+    link: "発注書（PDF）"
+    labels:
+      project: "プロジェクト"
+      rfq: "RFQ"
+      rfq_value: "承認 #%{id}（%{date}）"
+      buyer: "購買担当"
+      issued_on: "発行日"
+      supplier: "サプライヤー"
+      supplier_name: "会社名"
+      address: "住所"
+      contact: "連絡先"
+      terms: "条件"
+      price: "価格"
+      lead_time: "提案リードタイム"
+      lead_time_value: "%{count}日"
+      awarded_on: "選定日"
+      conditions: "オファーの条件"
+      buyer_approval: "購買担当の承認"
+    columns:
+      description: "品目"
+      quantity: "数量"
+      unit: "単位"
+    footer:
+      generated_at: "出力日時 %{time}"

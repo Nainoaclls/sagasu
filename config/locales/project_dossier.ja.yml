@@ -1,0 +1,50 @@
+ja:
+  project_dossier:
+    title: "プロジェクト・ドシエ"
+    link: "全ドシエ（PDF）"
+    prices_hidden: "このコピーには受領した見積が含まれていません。見積と価格はプロジェクトのオーナーのみが閲覧できます。"
+    labels:
+      client: "発注者"
+      area: "納入エリア"
+      budget: "予算"
+      buyer: "購買担当"
+      generated_on: "出力日"
+    status:
+      draft: "下書き"
+      pending_approval: "承認申請中"
+      approved: "承認済み"
+      returned: "差し戻し"
+    approval:
+      heading: "承認"
+      bidder_list: "申請時の入札先リスト"
+      circuit:
+        parallel: "並行フロー"
+        sequential: "順次フロー"
+      status:
+        pending: "判断待ち"
+        approved: "承認済み"
+        returned: "差し戻し"
+        withdrawn: "取り下げ"
+      steps:
+        waiting: "前の承認者を待機中"
+        pending: "判断待ち"
+        approved: "承認"
+        returned: "差し戻し"
+        skipped: "スキップ"
+    offers:
+      heading: "受領オファー"
+      awarded: "選定"
+      lead_time_value: "%{count}日"
+      columns:
+        supplier: "サプライヤー"
+        price: "価格"
+        currency: "通貨"
+        lead_time: "リードタイム"
+        status: "ステータス"
+        conditions: "条件"
+    timeline:
+      heading: "タイムライン"
+    messages:
+      heading: "やり取り"
+    footer:
+      generated_at: "出力日時 %{time}"

@@ -22,6 +22,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # The purchase order of the awarded offer, only once there actually is one
+  def purchase_order?
+    owner_of_approved? && record.awarded?
+  end
+
   private
 
   def owner_of_approved?

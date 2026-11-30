@@ -93,4 +93,14 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  # Purchase order of the awarded offer (PDF), owner only (OfferPolicy#purchase_order?)
+  resources :approvals, only: [] do
+    member { get :purchase_order }
+  end
+
+  # The full project dossier (PDF), same audience as the Conversation (ProjectPolicy#activity?)
+  resources :projects, only: [] do
+    member { get :dossier }
+  end
 end
