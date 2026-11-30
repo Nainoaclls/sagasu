@@ -6,6 +6,7 @@ class ProjectsController < ApplicationController
     @projects = policy_scope(Project).includes(:user, :items, item_groups: :group_suppliers,
                                                               approvals: :approver).recent_first
     @stats = DashboardStats.new(@projects)
+    @todo = TodoList.new(current_user, @projects)
   end
 
   # Stories 4 to 14 happen on this page: the bidder list workspace

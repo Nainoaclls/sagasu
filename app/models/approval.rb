@@ -5,6 +5,7 @@ class Approval < ApplicationRecord
   has_many :steps, -> { in_order }, class_name: "ApprovalStep", dependent: :destroy, inverse_of: :approval
   has_many :approvers, through: :steps
   has_many :rfq_invitations, dependent: :destroy
+  has_many :offers, dependent: :destroy
 
   # withdrawn: the buyer took the submission back before the approver decided
   enum :status, { pending: "pending", approved: "approved", returned: "returned", withdrawn: "withdrawn" },

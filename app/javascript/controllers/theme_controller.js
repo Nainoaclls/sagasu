@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // The inline script in the layout head paints the first frame; this controller handles
 // toggles and keeps the button state and <meta name="theme-color"> in sync.
 export default class extends Controller {
-  static targets = ["icon"]
+  static targets = ["icon", "label"]
   static values = { toDark: String, toLight: String }
 
   connect() {
@@ -43,7 +43,10 @@ export default class extends Controller {
     const dark = this.current === "dark"
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121E25" : "#326273")
     this.element.setAttribute("aria-pressed", String(dark))
-    this.element.setAttribute("aria-label", dark ? this.toLightValue : this.toDarkValue)
+    const label = dark ? this.toLightValue : this.toDarkValue
+    // A button with visible text (account menu) shows the label; an icon-only one gets an aria-label
+    if (this.hasLabelTarget) this.labelTarget.textContent = label
+    else this.element.setAttribute("aria-label", label)
     if (this.hasIconTarget) this.iconTarget.className = `fa-solid ${dark ? "fa-sun" : "fa-moon"}`
   }
 }

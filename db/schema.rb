@@ -14,6 +14,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
   create_table "ai_runs", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.bigint "user_id", null: false
@@ -119,6 +147,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "offers", force: :cascade do |t|
+    t.bigint "approval_id", null: false
+    t.bigint "supplier_id", null: false
+    t.decimal "price", precision: 14, scale: 2
+    t.string "currency"
+    t.integer "lead_time_days"
+    t.text "comment"
+    t.boolean "awarded", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "awarded_at"
+    t.index ["approval_id", "supplier_id"], name: "index_offers_on_approval_id_and_supplier_id", unique: true
+    t.index ["approval_id"], name: "index_offers_on_approval_id"
+    t.index ["approval_id"], name: "index_offers_on_awarded_approval", unique: true, where: "awarded"
+    t.index ["supplier_id"], name: "index_offers_on_supplier_id"
+  end
+
   create_table "project_messages", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.bigint "user_id", null: false
@@ -219,6 +264,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
     t.index ["role"], name: "index_users_on_role"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_runs", "item_groups", on_delete: :nullify
   add_foreign_key "ai_runs", "projects"
   add_foreign_key "ai_runs", "users"
@@ -235,6 +282,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021716) do
   add_foreign_key "notifications", "projects", on_delete: :cascade
   add_foreign_key "notifications", "users"
   add_foreign_key "notifications", "users", column: "actor_id", on_delete: :nullify
+  add_foreign_key "offers", "approvals"
+  add_foreign_key "offers", "suppliers"
   add_foreign_key "project_messages", "projects"
   add_foreign_key "project_messages", "users"
   add_foreign_key "projects", "users"

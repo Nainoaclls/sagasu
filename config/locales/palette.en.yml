@@ -1,0 +1,19 @@
+en:
+  palette:
+    open: "Search"
+    close: "Close the search"
+    shortcut: "Ctrl K"
+    title: "Quick search"
+    placeholder: "Find a project, a page or an action…"
+    loading: "Loading…"
+    results: "%{count} results"
+    search_suppliers: "Search suppliers for “%{query}”"
+    go_to: "Go to"
+    projects: "Projects"
+    pages:
+      new_project: "New project"
+      projects: "All projects"
+      suppliers: "Suppliers"
+      approvals: "Approvals"
+      notifications: "Notifications"
+      account: "Account"

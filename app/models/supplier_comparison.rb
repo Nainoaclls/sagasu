@@ -3,7 +3,7 @@
 # verified ones feed the rating. Missing data stays "to confirm", never a zero.
 class SupplierComparison
   Column = Struct.new(:link, :supplier, :delivers, :verified_average, :verified_count, :unverified_count,
-                      keyword_init: true)
+                      :offer, keyword_init: true)
 
   attr_reader :item_group
 
@@ -24,7 +24,34 @@ class SupplierComparison
     columns.size >= 2
   end
 
+  # The best received price, and the shortest offered lead time, among the candidates. Needs two offers to
+  # mean anything; prices only count in the project's currency; a tie marks every supplier tied.
+  def cheapest?(column)
+    price = price_in_project_currency(column)
+    price.present? && prices.size >= 2 && price == prices.min
+  end
+
+  def fastest?(column)
+    days = column.offer&.lead_time_days
+    days.present? && lead_times.size >= 2 && days == lead_times.min
+  end
+
   private
+
+  def prices
+    @prices ||= columns.filter_map { |column| price_in_project_currency(column) }
+  end
+
+  def lead_times
+    @lead_times ||= columns.filter_map { |column| column.offer&.lead_time_days }
+  end
+
+  def price_in_project_currency(column)
+    offer = column.offer
+    return unless offer&.price.present?
+
+    offer.price if offer.currency.blank? || offer.currency == item_group.project.budget_currency
+  end
 
   def candidates
     item_group.ordered_group_suppliers.reject(&:rejected_suggestion?)
@@ -36,7 +63,13 @@ class SupplierComparison
     verified = reviews.select(&:verified?)
     Column.new(link: link, supplier: supplier, delivers: delivery_to_area(supplier), verified_count: verified.size,
                verified_average: (verified.sum(&:rating) / verified.size.to_f if verified.any?),
-               unverified_count: reviews.count(&:unverified?))
+               unverified_count: reviews.count(&:unverified?), offer: offers_by_supplier[supplier.id])
+  end
+
+  # The real offers received after approval (see OffersController), when there are any
+  def offers_by_supplier
+    @offers_by_supplier ||=
+      item_group.project.approvals.approved.last&.offers&.index_by(&:supplier_id) || {}
   end
 
   # true / false, or nil when the project or the supplier does not say where they deliver

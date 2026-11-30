@@ -1,0 +1,42 @@
+<%# Quick search for signed-in users: a button in the bar and Ctrl/⌘ + K open a dialog (palette_controller.js).
+    The list of pages and projects loads lazily from PalettesController the first time it opens. %>
+<div data-controller="palette" data-action="keydown@window->palette#shortcut"
+     data-palette-count-template-value="<%= t("palette.results", count: "__COUNT__") %>"
+     data-palette-supplier-template-value="<%= t("palette.search_suppliers", query: "__QUERY__") %>">
+  <button type="button" class="btn btn-quiet btn-sm d-inline-flex align-items-center gap-2" data-action="palette#open"
+          aria-label="<%= t("palette.open") %>" aria-keyshortcuts="Control+K Meta+K">
+    <%= icon("fa-magnifying-glass") %>
+    <span class="d-none d-xl-inline"><%= t("palette.open") %></span>
+    <kbd class="d-none d-xl-inline sg-kbd"><%= t("palette.shortcut") %></kbd>
+  </button>
+
+  <dialog class="sg-palette" data-palette-target="dialog" aria-label="<%= t("palette.title") %>"
+          data-action="click->palette#backdrop keydown->palette#navigate">
+    <div class="sg-palette-field">
+      <%= icon("fa-magnifying-glass") %>
+      <input type="search" class="form-control" data-palette-target="input" data-action="input->palette#filter"
+             placeholder="<%= t("palette.placeholder") %>" aria-label="<%= t("palette.placeholder") %>" autocomplete="off">
+      <button type="button" class="btn btn-quiet btn-sm" data-action="palette#close" aria-label="<%= t("palette.close") %>">
+        <%= icon("fa-xmark") %>
+      </button>
+    </div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-palette-target="status"></p>
+
+    <div class="sg-palette-body">
+      <turbo-frame id="palette_list" src="<%= palette_path %>" loading="lazy" data-palette-target="frame">
+        <p class="sg-caption px-3"><%= t("palette.loading") %></p>
+      </turbo-frame>
+      <%# Shown only while something is typed: hands the text over to the suppliers search %>
+      <div data-palette-section>
+        <ul class="sg-palette-list">
+          <li hidden>
+            <a href="<%= suppliers_path %>" class="sg-palette-link" data-base-href="<%= suppliers_path %>"
+               data-supplier-search data-palette-target="item">
+              <%= icon("fa-magnifying-glass") %> <span data-label></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+</div>

@@ -1,0 +1,39 @@
+en:
+  offers:
+    section:
+      title: "Received offer"
+      awarded: "Awarded"
+      award: "Award the contract to this supplier"
+      award_confirm: "Award the contract to %{name}? This replaces any previous award."
+      award_needs_price: "Add the offered price to be able to award the contract to this supplier."
+    form:
+      price: "Offered price"
+      currency: "Currency"
+      currency_blank: "Same as the project budget"
+      lead_time_days: "Lead time (days)"
+      comment: "Comment"
+      document: "Quote (PDF)"
+      document_hint: "Optional, PDF only, 10 MB at most."
+      document_open: "Open the quote (PDF)"
+      document_attached: "Current file: %{name} — choose another to replace it."
+      save: "Save the offer"
+    index:
+      price_to_confirm: "price to confirm"
+    comparison:
+      offer: "Received offer"
+      budget_share: "%{share} of the project budget"
+      offered_lead_time: "Offered lead time"
+      cheapest: "Lowest price"
+      fastest: "Shortest lead time"
+    flash:
+      saved: "Offer from %{name} saved."
+      awarded: "Contract awarded to %{name}."
+      needs_price: "An offer needs a price before the contract can be awarded."
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            document:
+              pdf_only: "must be a PDF"
+              too_big: "must be 10 MB or less"

@@ -30,6 +30,7 @@
         </ul>
 
         <div class="d-flex align-items-center gap-3">
+          <%= render "shared/palette" %>
           <%# The bell: the count is replaced live by Notification#broadcast_count (Turbo Stream) %>
           <%= turbo_stream_from current_user, :notifications %>
           <%= link_to notifications_path, class: "btn btn-quiet btn-sm position-relative",
@@ -38,8 +39,6 @@
             <span class="visually-hidden"><%= t("notifications.bell") %></span>
             <%= render "notifications/count", count: current_user.notifications.unread.count %>
           <% end %>
-          <%= render "shared/locale_switcher" %>
-          <%= render "shared/theme_toggle" %>
           <% if current_user.buyer? %>
             <%= link_to new_project_path, class: "btn btn-primary btn-sm d-none d-lg-inline-flex",
                 data: { controller: "ripple", action: "click->ripple#burst" } do %>
@@ -61,6 +60,13 @@
               </li>
               <li><hr class="dropdown-divider"></li>
               <li><%= link_to edit_user_registration_path, class: "dropdown-item" do %><%= icon("fa-user-gear") %> <%= t("shared.navbar.account") %><% end %></li>
+              <%# Preferences live here, not in the bar: language, then light/dark %>
+              <li><hr class="dropdown-divider"></li>
+              <li><h3 class="dropdown-header"><%= icon("fa-globe") %> <%= t("shared.locale_switcher.label") %></h3></li>
+              <%= render "shared/locale_items", class_name: "ps-4" %>
+              <li><hr class="dropdown-divider"></li>
+              <li><%= render "shared/theme_item" %></li>
+              <li><hr class="dropdown-divider"></li>
               <li>
                 <%= button_to destroy_user_session_path, method: :delete, class: "dropdown-item", form: { data: { turbo: false } } do %>
                   <%= icon("fa-arrow-right-from-bracket") %> <%= t("shared.navbar.log_out") %>

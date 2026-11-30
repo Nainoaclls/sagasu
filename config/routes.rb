@@ -10,13 +10,18 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Quick search (Ctrl/⌘ + K): the list of pages and projects, loaded lazily into the dialog
+  get "palette" => "palettes#show", as: :palette
+
   # PWA: installable app + offline fallback (see app/views/pwa)
   get "manifest.json" => "rails/pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
   get "service-worker.js" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
 
   resources :projects do # 3 (edit, destroy and duplicate: manage a project's details)
     member { post :duplicate }
-    resources :items, only: [:create]                            # 4
+    resources :items, only: [:create] do                         # 4
+      collection { post :restore }                               # undo of a removed material
+    end
     resources :item_groups, only: [:create] do                   # 6 (manual group)
       collection { post :generate }                              # 5 (AI)
     end
@@ -64,6 +69,13 @@ Rails.application.routes.draw do
   resources :approvals, only: [] do
     resources :rfq_invitations, only: %i[index show] do
       member { patch :mark_sent }
+    end
+    # Received offers: the buyer records each supplier's answer, then awards the contract.
+    resources :offers, only: %i[create update] do
+      member do
+        patch :award
+        get :document # the attached quote, behind the policy (no public link)
+      end
     end
   end
 end

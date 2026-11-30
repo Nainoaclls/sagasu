@@ -7,6 +7,7 @@ class RfqInvitationsController < ApplicationController
   def index
     authorize @approval, policy_class: RfqInvitationPolicy
     policy_scope(RfqInvitation).where(approval: @approval).load
+    @offers_by_supplier = @approval.offers.index_by(&:supplier_id)
     @invitations = snapshot_suppliers.map do |supplier|
       { supplier: supplier,
         invitation: invitation_for(supplier),
@@ -17,7 +18,11 @@ class RfqInvitationsController < ApplicationController
   def show
     load_supplier_and_invitation
     authorize @invitation, policy_class: RfqInvitationPolicy
-    @builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier)
+    # The text is written in the supplier's language unless the buyer picks another one
+    @language = params[:lang].presence_in(RfqInvitationBuilder::LANGUAGES) ||
+                RfqInvitationBuilder.default_language(@supplier)
+    @builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier, locale: @language)
+    @offer = @approval.offers.find_or_initialize_by(supplier: @supplier)
   end
 
   # The buyer confirms they contacted the supplier (by email, phone, …)
