@@ -1,12 +1,13 @@
 fr:
   project_activities:
     show:
-      link: "Activité"
-      title: "Activité · %{project}"
+      link: "Conversation"
+      link_count: "Conversation (%{count})"
+      title: "Conversation · %{project}"
       back: "Retour à %{project}"
-      heading: "Activité du projet"
-      lead: "Tout ce qui s'est passé sur ce projet, du plus récent au plus ancien. Les appels à l'IA indiquent ce qui a tourné et comment cela s'est terminé, jamais les prompts."
-      list_label: "Historique du projet"
+      heading: "Conversation du projet"
+      lead: "Ce qui s'est passé sur ce projet et ce qui s'en est dit, du plus ancien au plus récent. Les appels à l'IA indiquent ce qui a tourné et comment cela s'est terminé, jamais les prompts."
+      list_label: "Historique et messages du projet"
       model: "Modèle : %{model}"
     events:
       created: "%{actor} a créé le projet"

@@ -15,7 +15,7 @@ class ProjectActivityTest < ActionDispatch::IntegrationTest
     @project.pending_approval_record.decide!(decision: :returned, comment: "Add a second mason")
   end
 
-  test "the owner sees every kind of event, newest first, without prompts or outputs" do
+  test "the owner sees every kind of event, oldest first, without prompts or outputs" do
     sign_in_as @buyer
 
     get project_activity_path(@project)
@@ -28,7 +28,23 @@ class ProjectActivityTest < ActionDispatch::IntegrationTest
     assert_select ".sg-activity-item", text: /sent the bidder list to Kenji Approver.*Please check the bricks/m
     assert_select ".sg-activity-item", text: /Kenji Approver returned.*Add a second mason/m
     assert_no_match(/SECRET/, response.body)
-    assert_operator response.body.index("returned the bidder list"), :<, response.body.index("created the project")
+    assert_operator response.body.index("created the project"), :<, response.body.index("returned the bidder list")
+  end
+
+  test "messages sit among the events in order, with the composer below" do
+    @project.project_messages.create!(user: @approver, body: "Please add a second mason")
+    @project.project_messages.create!(user: @buyer, body: "Done, will resubmit")
+    sign_in_as @buyer
+
+    get project_activity_path(@project)
+
+    assert_select "#conversation_feed li", 7
+    assert_select "#conversation_feed li", text: /Kenji Approver.*Please add a second mason/m
+    body = response.body
+    assert_operator body.index("returned the bidder list"), :<, body.index("Please add a second mason")
+    assert_operator body.index("Please add a second mason"), :<, body.index("Done, will resubmit")
+    assert_select "#composer form[action=?]", project_project_messages_path(@project)
+    assert_select "turbo-cable-stream-source", minimum: 1
   end
 
   test "a sent RFQ invitation shows up as an event" do
@@ -65,20 +81,24 @@ class ProjectActivityTest < ActionDispatch::IntegrationTest
 
     get locale_path("fr")
     get project_activity_path(@project)
-    assert_select "h1", "Activité du projet"
+    assert_select "h1", "Conversation du projet"
     assert_select ".sg-activity-item", text: /a créé le projet/
 
     get locale_path("ja")
     get project_activity_path(@project)
-    assert_select "h1", "プロジェクトのアクティビティ"
+    assert_select "h1", "プロジェクトのやり取り"
     assert_select ".sg-activity-item", text: /プロジェクトを作成しました/
   end
 
-  test "the project page links to the activity" do
+  test "the project page links to the conversation, with the message count once there are some" do
     sign_in_as @buyer
 
     get project_path(@project)
+    assert_select "a[href=?]", project_activity_path(@project), text: /Conversation(?! \()/
 
-    assert_select "a[href=?]", project_activity_path(@project)
+    @project.project_messages.create!(user: @buyer, body: "Hello")
+    get project_path(@project)
+    assert_select "a[href=?]", project_activity_path(@project), text: /Conversation \(1\)/
+    assert_select "#thread", 0
   end
 end
