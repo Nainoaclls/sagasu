@@ -31,15 +31,25 @@ class ProjectTimeline
   end
 
   def approval_events
-    @project.approvals.includes(:approver, steps: :approver).flat_map do |approval|
-      [submitted_event(approval), *step_events(approval), decision_event(approval)].compact
+    @project.approvals.includes(:approver, steps: %i[approver delegated_from]).flat_map do |approval|
+      [submitted_event(approval), *delegation_events(approval), *step_events(approval),
+       decision_event(approval)].compact
     end
   end
 
+  # Sent to the approvers the buyer chose: a step handed over since still names who it was sent to
   def submitted_event(approval)
+    originals = approval.steps.map { |step| (step.delegated_from || step.approver).name }
     Event.new(kind: :submitted, at: approval.created_at, actor_name: @project.user.name,
-              approver_name: approval.approvers.map(&:name).to_sentence,
-              comment: approval.snapshot["buyer_comment"].presence)
+              approver_name: originals.to_sentence, comment: approval.snapshot["buyer_comment"].presence)
+  end
+
+  # An approver handed their decision to a colleague
+  def delegation_events(approval)
+    approval.steps.select(&:delegated_at?).map do |step|
+      Event.new(kind: :delegated, at: step.delegated_at, actor_name: step.delegated_from.name,
+                approver_name: step.approver.name)
+    end
   end
 
   # Each decided step of the circuit, so a parallel or sequential approval shows who decided when.

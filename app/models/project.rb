@@ -130,7 +130,7 @@ class Project < ApplicationRecord
 
   # Story 12: freeze the bidder list and hand it to one or several approvers, in parallel or
   # in sequence (circuit). Only the steps that can act right away are notified.
-  def submit_for_approval!(approver: nil, approvers: nil, circuit: "parallel", comment: nil)
+  def submit_for_approval!(approver: nil, approvers: nil, circuit: "parallel", comment: nil, due_on: nil)
     approvers = Array(approvers.presence || approver)
     transaction do
       # Row lock: two clicks cannot create two pending approvals. Fresh associations for the checks.
@@ -141,7 +141,7 @@ class Project < ApplicationRecord
 
       update!(status: :pending_approval, buyer_comment: comment.presence || buyer_comment)
       approval = approvals.create!(approver: approvers.first, circuit: circuit.presence || "parallel",
-                                   snapshot: build_snapshot)
+                                   snapshot: build_snapshot, decision_due_on: due_on)
       create_circuit_steps(approval, approvers)
       approval
     end

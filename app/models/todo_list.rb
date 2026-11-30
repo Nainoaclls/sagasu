@@ -5,9 +5,9 @@
 class TodoList
   LIMIT = 5
 
-  # kind: :returned, :late, :invitations or :draft. step: ProjectNextAction::Step (drafts). approval: the one
-  # that matters (the returned decision, the approved bidder list). sent/total: invitations progress
-  # (total is also the number of late suppliers for :late).
+  # kind: :returned, :decision_late, :late, :invitations or :draft. step: ProjectNextAction::Step (drafts).
+  # approval: the one that matters (the returned decision, the approved bidder list). sent/total: invitations
+  # progress (total is also the number of late suppliers for :late, the days overdue for :decision_late).
   Item = Struct.new(:kind, :project, :step, :approval, :sent, :total, keyword_init: true)
 
   # projects: the user's visible projects, newest activity first, with items, groups, suppliers and approvals loaded
@@ -17,7 +17,7 @@ class TodoList
   end
 
   def items
-    @items ||= @user.buyer? ? (returned_items + invitation_items + draft_items).first(LIMIT) : []
+    @items ||= @user.buyer? ? (returned_items + decision_items + invitation_items + draft_items).first(LIMIT) : []
   end
 
   def approvals_waiting
@@ -33,6 +33,16 @@ class TodoList
   def returned_items
     @projects.select(&:returned?).map do |project|
       Item.new(kind: :returned, project: project, approval: project.latest_approval)
+    end
+  end
+
+  # Submissions still waiting past the date the buyer wanted a decision by (total = days overdue)
+  def decision_items
+    @projects.select(&:pending_approval?).filter_map do |project|
+      approval = project.latest_approval
+      next unless approval&.decision_overdue?
+
+      Item.new(kind: :decision_late, project: project, approval: approval, total: approval.overdue_days)
     end
   end
 

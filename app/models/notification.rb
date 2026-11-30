@@ -7,8 +7,10 @@ class Notification < ApplicationRecord
   belongs_to :actor, class_name: "User", optional: true
 
   # message: something new in the project conversation (a person's message, or Sagasu's answer when actor is nil)
+  # reminder: the buyer nudges an approver whose decision is awaited
+  # delegated: an approver handed their decision to a colleague (the buyer is told)
   enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
-                message: "message" }, validate: true
+                message: "message", reminder: "reminder", delegated: "delegated" }, validate: true
 
   scope :unread, -> { where(read_at: nil) }
   scope :recent_first, -> { order(created_at: :desc) }

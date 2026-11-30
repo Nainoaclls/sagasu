@@ -43,6 +43,8 @@
         <%= f.input :circuit, as: :radio_buttons, label: t("approval_circuit.form.circuit_label"),
                     collection: [["parallel", t("approval_circuit.form.parallel")], ["sequential", t("approval_circuit.form.sequential")]],
                     label_method: :last, value_method: :first, checked: "parallel" %>
+        <%= f.input :decision_due_on, as: :date, html5: true, required: false, label: t("decision_deadline.form_label"),
+                    hint: t("decision_deadline.form_hint"), input_html: { min: Date.current } %>
         <%= f.input :buyer_comment, as: :text, label: t("projects.bidder_list.comment_label"), required: false,
                     input_html: { rows: 3, maxlength: 1000, value: project.buyer_comment,
                                   placeholder: t("projects.bidder_list.comment_placeholder") } %>

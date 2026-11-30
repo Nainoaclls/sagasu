@@ -1,0 +1,40 @@
+fr:
+  decision_deadline:
+    form_label: "Décision souhaitée avant le"
+    form_hint: "Facultatif. Les approbateurs la voient, et vous êtes prévenu quand elle est dépassée."
+    wanted_by: "Décision souhaitée avant le %{date}"
+    overdue:
+      one: "1 jour de retard"
+      other: "%{count} jours de retard"
+    remind: "Relancer %{names}"
+    reminded_ago: "Approbateurs relancés il y a %{time}. Vous pourrez les relancer demain."
+    delegate:
+      summary: "Confier cette décision à un collègue"
+      label: "Collègue"
+      button: "Confier"
+      confirm: "Confier cette décision ? Le collègue décidera, et vous ne verrez plus cette liste de soumissionnaires."
+      hint: "Une décision ne peut être confiée qu'une fois : le collègue décide."
+    flash:
+      reminded: "Relance envoyée à %{names}."
+      too_soon: "Les approbateurs ont déjà été relancés dans les dernières 24 heures."
+      delegated: "Confié à %{name}."
+  project_activities:
+    events:
+      delegated: "%{actor} a confié la décision à %{approver}"
+  errors:
+    messages:
+      cannot_delegate: "Cette décision ne peut pas être confiée à ce collègue (déjà confiée, ou déjà dans le circuit)."
+  todo:
+    open_project: "Ouvrir le projet"
+    decision_late_html: "%{project} attend toujours %{names}."
+  notifications:
+    messages:
+      reminder: "%{actor} vous rappelle de décider sur « %{project} »"
+      delegated: "%{actor} a confié la décision sur « %{project} » à un collègue"
+  activerecord:
+    errors:
+      models:
+        approval:
+          attributes:
+            decision_due_on:
+              past: "ne peut pas être dans le passé"

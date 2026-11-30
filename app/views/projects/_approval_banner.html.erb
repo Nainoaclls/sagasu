@@ -10,6 +10,22 @@
       <strong><%= t("projects.approval_banner.waiting", name: latest.waiting_for_names) %></strong>
       <p><%= t("projects.approval_banner.waiting_text", time: time_ago_in_words(latest.created_at)) %></p>
       <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf) do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
+      <% if latest.decision_due_on %>
+        <p class="small mb-0 mt-1">
+          <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(latest.decision_due_on, format: :long)) %>
+          <% if latest.decision_overdue? %><%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: latest.overdue_days)) %><% end %>
+        </p>
+      <% end %>
+      <% if policy(latest).remind? %>
+        <% if latest.remindable? %>
+          <%= button_to remind_approval_path(latest), method: :post, class: "btn btn-outline-primary btn-sm mt-2 me-2",
+                        form_class: "d-inline" do %>
+            <%= icon("fa-bell") %> <%= t("decision_deadline.remind", names: latest.waiting_for_names) %>
+          <% end %>
+        <% else %>
+          <p class="small mb-0 mt-1"><%= icon("fa-bell") %> <%= t("decision_deadline.reminded_ago", time: time_ago_in_words(latest.reminded_at)) %></p>
+        <% end %>
+      <% end %>
       <% if policy(latest).withdraw? %>
         <%= button_to withdraw_approval_path(latest), method: :patch, class: "btn btn-outline-primary btn-sm mt-2",
                       form: { data: { turbo_confirm: t("submission_withdrawal.confirm", name: latest.approver_names) } } do %>

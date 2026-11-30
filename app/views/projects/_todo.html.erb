@@ -26,6 +26,14 @@
               <% if item.approval.comment.present? %><span class="sg-caption d-block">“<%= item.approval.comment %>”</span><% end %>
             </p>
             <%= link_to t("todo.review"), project_path(item.project), class: "btn btn-accent btn-sm" %>
+          <% when :decision_late %>
+            <span class="sg-activity-icon is-submitted"><%= icon("fa-hourglass-half") %></span>
+            <p>
+              <%= t("todo.decision_late_html", project: link_to(item.project.title, project_path(item.project)),
+                                               names: item.approval.waiting_for_names) %>
+              <span class="sg-caption d-block"><%= t("decision_deadline.overdue", count: item.total) %></span>
+            </p>
+            <%= link_to t("todo.open_project"), project_path(item.project), class: "btn btn-accent btn-sm" %>
           <% when :late %>
             <span class="sg-activity-icon is-returned"><%= icon("fa-clock") %></span>
             <p>

@@ -9,11 +9,34 @@
               suppliers: t("approvals.decision.suppliers", count: approval.snapshot_supplier_count),
               groups: t("approvals.decision.groups", count: approval.snapshot_groups.size)) %>
       </p>
+      <% if approval.decision_due_on %>
+        <p class="mb-0 small">
+          <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(approval.decision_due_on, format: :long)) %>
+          <% if approval.decision_overdue? %><%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: approval.overdue_days)) %><% end %>
+        </p>
+      <% end %>
       <% if approval.snapshot["buyer_comment"].present? %>
         <p class="sg-buyer-comment"><%= icon("fa-comment") %> “<%= approval.snapshot["buyer_comment"] %>”</p>
       <% end %>
     </div>
   </div>
+
+  <%# Not the right person, or away: hand the decision to a colleague (once; the colleague then decides) %>
+  <% if policy(approval).delegate? && (colleagues = approval.delegation_candidates).any? %>
+    <details class="mb-3">
+      <summary class="fw-bold small"><%= icon("fa-people-arrows") %> <%= t("decision_deadline.delegate.summary") %></summary>
+      <%= form_with url: delegate_approval_path(approval), method: :patch, class: "d-flex flex-wrap align-items-end gap-2 mt-2",
+                    data: { turbo_confirm: t("decision_deadline.delegate.confirm") } do |d| %>
+        <div>
+          <%= d.label :delegate_to, t("decision_deadline.delegate.label"), class: "form-label small mb-1" %>
+          <%= d.select :delegate_to, colleagues.map { |colleague| [colleague.name, colleague.id] },
+                       { include_blank: false }, class: "form-select form-select-sm" %>
+        </div>
+        <%= d.button t("decision_deadline.delegate.button"), class: "btn btn-outline-primary btn-sm" %>
+      <% end %>
+      <p class="small text-body-secondary mt-1 mb-0"><%= t("decision_deadline.delegate.hint") %></p>
+    </details>
+  <% end %>
 
   <%= simple_form_for approval, html: { class: "sg-decision-form" } do |f| %>
     <%= f.input :comment, as: :text, label: t("approvals.decision.comment_label"), required: false,
