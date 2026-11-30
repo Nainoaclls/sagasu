@@ -15,6 +15,7 @@ ja:
       suggestion: "%{actor}さんが「%{group}」のサプライヤー提案を依頼しました"
       suggestion_no_group: "%{actor}さんが、その後削除されたグループのサプライヤー提案を依頼しました"
       submitted: "%{actor}さんが入札先リストを承認のため%{approver}さんに送信しました"
+      step_approved: "%{actor}さんが承認フローの自分のステップを承認しました"
       approved: "%{actor}さんが入札先リストを承認しました"
       returned: "%{actor}さんが入札先リストを差し戻しました"
       invited: "%{actor}さんが%{supplier}に連絡しました（見積依頼）"

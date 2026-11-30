@@ -15,6 +15,7 @@ en:
       suggestion: "%{actor} asked for supplier suggestions for “%{group}”"
       suggestion_no_group: "%{actor} asked for supplier suggestions for a group that has since been removed"
       submitted: "%{actor} sent the bidder list to %{approver} for approval"
+      step_approved: "%{actor} approved their step of the approval circuit"
       approved: "%{actor} approved the bidder list"
       returned: "%{actor} returned the bidder list"
       invited: "%{actor} contacted %{supplier} (RFQ invitation)"

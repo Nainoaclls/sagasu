@@ -12,7 +12,9 @@ class ApprovalsController < ApplicationController
   # Story 12: the buyer sends the bidder list for approval, to one or several approvers
   def create
     @project = Project.find(params[:project_id])
-    approvers = User.approver.where(id: Array(params.dig(:approval, :approver_ids)))
+    # Sequential circuits decide in the order the buyer picked: keep it (where(id:) loses it).
+    ids = Array(params.dig(:approval, :approver_ids)).map(&:to_s)
+    approvers = User.approver.where(id: ids).sort_by { |user| ids.index(user.id.to_s) || ids.size }
     authorize Approval.new(project: @project, approver: approvers.first)
     if approvers.empty?
       return redirect_to(@project, alert: t("flashes.approvals.choose_approver"),

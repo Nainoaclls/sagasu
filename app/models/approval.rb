@@ -31,7 +31,7 @@ class Approval < ApplicationRecord
 
       step.update!(status: decision, comment: comment, decided_at: Time.current)
       if step.returned?
-        steps.waiting.update_all(status: "skipped", updated_at: Time.current)
+        steps.where(status: %w[pending waiting]).update_all(status: "skipped", updated_at: Time.current)
         update!(status: :returned, comment: comment, decided_at: Time.current)
         project.update!(status: :returned)
         Notification.notify!(user: project.user, project: project, kind: :returned, actor: approver)
