@@ -2,7 +2,7 @@ en:
   notifications:
     bell: "Notifications"
     title: "Notifications"
-    lead: "What happened on your projects: submissions waiting for you, decisions and withdrawals."
+    lead: "What happened on your projects: submissions waiting for you, decisions, withdrawals and new messages."
     list_label: "Notifications, newest first"
     mark_all_read: "Mark all as read"
     new: "New"
@@ -13,6 +13,8 @@ en:
       approved: "%{actor} approved “%{project}”"
       returned: "%{actor} returned “%{project}” with a comment"
       withdrawn: "%{actor} withdrew “%{project}”"
+      message: "%{actor} wrote in the conversation of “%{project}”"
+      message_bot: "Sagasu answered your question on “%{project}”"
     flashes:
       all_read: "All notifications marked as read."
     mailer:

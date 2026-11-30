@@ -15,6 +15,7 @@ class ProjectMessage < ApplicationRecord
 
   # Live: every new message is appended to the conversation of everyone viewing it.
   after_create_commit -> { broadcast_append_to [project, :project_messages], target: "conversation_feed" }
+  after_create_commit :notify_participants
   after_create_commit :ask_sagasu, if: :for_sagasu?
 
   # Bots never summon the bot: only a person's message with @sagasu in it
@@ -32,6 +33,18 @@ class ProjectMessage < ApplicationRecord
   end
 
   private
+
+  # The others hear about a person's message; Sagasu's answer goes to whoever asked (they may have left)
+  def notify_participants
+    if bot?
+      asker = ai_run&.user
+      Notification.notify_message!(user: asker, project: project, actor: nil) if asker
+    else
+      project.conversation_participants.each do |participant|
+        Notification.notify_message!(user: participant, project: project, actor: user)
+      end
+    end
+  end
 
   # The answer comes from a background job (AI with a local fallback); the run records the call
   def ask_sagasu
