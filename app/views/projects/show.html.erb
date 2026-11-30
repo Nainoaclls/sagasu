@@ -8,15 +8,29 @@
     <%= link_to projects_path, class: "small" do %><%= icon("fa-arrow-left") %> <%= t("projects.show.all_projects") %><% end %>
     <div class="d-flex flex-wrap align-items-center gap-3 small">
       <%= link_to project_activity_path(@project) do %><%= icon("fa-clock-rotate-left") %> <%= t("project_activities.show.link") %><% end %>
-      <% if policy(@project).edit? %>
-        <%= link_to edit_project_path(@project) do %><%= icon("fa-pen") %> <%= t("project_management.actions.edit") %><% end %>
-      <% end %>
-      <% if policy(@project).duplicate? %>
-        <%= button_to duplicate_project_path(@project), method: :post, class: "btn btn-link btn-sm p-0 align-baseline" do %><%= icon("fa-copy") %> <%= t("project_management.actions.duplicate") %><% end %>
-      <% end %>
-      <% if policy(@project).destroy? %>
-        <%= button_to project_path(@project), method: :delete, class: "btn btn-link btn-sm p-0 align-baseline text-danger",
-                      form: { data: { turbo_confirm: t("project_management.actions.delete_confirm", title: @project.title) } } do %><%= icon("fa-trash") %> <%= t("project_management.actions.delete") %><% end %>
+      <%# Rare actions live in one menu; the daily ones (activity, next step) stay in view %>
+      <% if policy(@project).edit? || policy(@project).duplicate? || policy(@project).destroy? %>
+        <div class="dropdown">
+          <button class="btn btn-quiet btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                  aria-label="<%= t("projects.show.more_actions") %>">
+            <%= icon("fa-ellipsis") %> <span class="d-none d-sm-inline"><%= t("projects.show.more_actions") %></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <% if policy(@project).edit? %>
+              <li><%= link_to edit_project_path(@project), class: "dropdown-item" do %><%= icon("fa-pen") %> <%= t("project_management.actions.edit") %><% end %></li>
+            <% end %>
+            <% if policy(@project).duplicate? %>
+              <li><%= button_to duplicate_project_path(@project), method: :post, class: "dropdown-item" do %><%= icon("fa-copy") %> <%= t("project_management.actions.duplicate") %><% end %></li>
+            <% end %>
+            <% if policy(@project).destroy? %>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <%= button_to project_path(@project), method: :delete, class: "dropdown-item text-danger",
+                              form: { data: { turbo_confirm: t("project_management.actions.delete_confirm", title: @project.title) } } do %><%= icon("fa-trash") %> <%= t("project_management.actions.delete") %><% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
       <% end %>
     </div>
   </nav>
@@ -44,6 +58,7 @@
 
   <%= render "projects/stepper", project: @project %>
 
+  <%= render "projects/next_action", project: @project %>
   <%= render "projects/approval_banner", project: @project, pending_approval: @pending_approval %>
   <%= render "projects/rfq_invitations", project: @project %>
 

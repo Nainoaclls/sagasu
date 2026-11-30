@@ -1,0 +1,32 @@
+fr:
+  projects:
+    show:
+      more_actions: "Plus"
+  next_action:
+    eyebrow: "Prochaine étape"
+    working: "En cours…"
+    add_materials:
+      title: "Ajoutez vos matériaux"
+      text: "Collez la liste du client ou ajoutez les lignes une à une."
+      button: "Ajouter des matériaux"
+    grouping:
+      title: "L'IA regroupe vos matériaux"
+      text: "Cela prend quelques secondes ; la page se met à jour toute seule."
+    group:
+      title: "Regroupez vos matériaux"
+      text: "Laissez l'IA les ranger en groupes d'achat. Vous pourrez modifier les groupes ensuite."
+      button: "Grouper avec l'IA"
+    ungrouped:
+      title: "Placez les matériaux restants"
+      text:
+        one: "1 matériau n'est pas encore dans un groupe."
+        other: "%{count} matériaux ne sont pas encore dans un groupe."
+      button: "Voir les matériaux"
+    pick_suppliers:
+      title: "Choisissez vos fournisseurs"
+      text: "Ouvrez un groupe et sélectionnez les fournisseurs à consulter."
+      button: "Aller aux groupes"
+    send:
+      title: "Envoyez pour approbation"
+      text: "Tout est prêt : choisissez un approbateur et envoyez la liste de soumissionnaires."
+      button: "Aller à la liste de soumissionnaires"
