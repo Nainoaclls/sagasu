@@ -1,7 +1,10 @@
 # The buyer records what each invited supplier answered (price, lead time, PDF quote) and
 # awards the contract to one of them. Offers live next to the RFQ invitations of an approval.
 class OffersController < ApplicationController
+  include AiRateLimit
+
   before_action :set_approval
+  limit_ai_requests only: :read # each reading may cost an AI call
 
   # A second submit (double click, another tab) updates the supplier's offer instead of hitting the unique index
   def create
@@ -16,6 +19,23 @@ class OffersController < ApplicationController
     authorize @offer
     @offer.assign_attributes(offer_params)
     save_and_respond
+  end
+
+  # The buyer pastes the supplier's reply: Sagasu proposes price, currency, lead time and conditions in the
+  # form (AI, or a plain reader without it). Nothing is saved: the buyer checks the fields, then saves.
+  def read
+    @offer = @approval.offers.find_or_initialize_by(supplier: snapshot_supplier(params[:supplier_id]))
+    authorize @offer
+
+    text = params[:reply].to_s.strip
+    return respond_unread(t("offers.reading.empty")) if text.blank?
+
+    reading = Ai::OfferReader.new(project: @approval.project, user: current_user, text: text).call
+    prefill(@offer, reading)
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: [offer_stream(reading: reading), reading_toast(reading)] }
+      format.html { respond_unread(t("offers.reading.needs_javascript")) }
+    end
   end
 
   # The buyer awards the contract: one awarded offer per approval (Offer#award! is exclusive)
@@ -83,8 +103,37 @@ class OffersController < ApplicationController
     turbo_stream.append("toasts", partial: "shared/toast", locals: { type: :notice, message: message })
   end
 
-  def offer_stream
+  def offer_stream(reading: nil)
     turbo_stream.replace("offer_section", partial: "offers/offer",
-                                          locals: { approval: @approval, offer: @offer, supplier: @offer.supplier })
+                                          locals: { approval: @approval, offer: @offer, supplier: @offer.supplier,
+                                                    reading: reading })
+  end
+
+  # What was read goes into the form, never into the database; the buyer's own note is kept
+  def prefill(offer, reading)
+    offer.price = reading.price if reading.price
+    offer.currency = reading.currency if reading.currency
+    offer.lead_time_days = reading.lead_time_days if reading.lead_time_days
+    return if reading.conditions.blank? || offer.comment.to_s.include?(reading.conditions)
+
+    offer.comment = [offer.comment, reading.conditions].compact_blank.join("\n").first(1000)
+  end
+
+  def reading_toast(reading)
+    key = reading.found? ? "offers.reading.found" : "offers.reading.nothing"
+    turbo_stream.append("toasts", partial: "shared/toast",
+                                  locals: { type: reading.found? ? :notice : :alert, message: t(key) })
+  end
+
+  def respond_unread(message)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.append("toasts", partial: "shared/toast",
+                                                           locals: { type: :alert, message: message })
+      end
+      format.html do
+        redirect_to approval_rfq_invitation_path(@approval, @offer.supplier), alert: message, status: :see_other
+      end
+    end
   end
 end

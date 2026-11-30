@@ -1,0 +1,16 @@
+fr:
+  offers:
+    reading:
+      summary: "Coller la réponse du fournisseur"
+      label: "L'e-mail ou le message du fournisseur"
+      placeholder: "Collez la réponse ici : Sagasu cherche le prix, le délai et les conditions."
+      button: "Lire la réponse"
+      reading: "Lecture…"
+      privacy: "Seul ce texte est lu, rien d'autre sur votre projet. Rien n'est enregistré avant que vous enregistriez l'offre."
+      by_ai: "Lu par Sagasu (IA)."
+      offline: "Lu par le lecteur simple de Sagasu (hors ligne) : il ne repère que des montants et des durées."
+      check: "Vérifiez chaque champ avant d'enregistrer. Remplis :"
+      found: "Sagasu a rempli l'offre à partir de la réponse. Vérifiez, puis enregistrez."
+      nothing: "Je n'ai trouvé ni prix ni délai dans ce texte. Remplissez l'offre à la main."
+      empty: "Collez d'abord la réponse du fournisseur."
+      needs_javascript: "La lecture d'une réponse demande JavaScript. Remplissez l'offre à la main."

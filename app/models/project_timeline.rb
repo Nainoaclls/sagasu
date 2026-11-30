@@ -22,8 +22,9 @@ class ProjectTimeline
   end
 
   def ai_events
-    # Conversation runs are left out: Sagasu's answer is in the feed itself
-    @project.ai_runs.where.not(kind: "conversation").includes(:user, :item_group).map do |run|
+    # Conversation runs are left out (Sagasu's answer is in the feed itself), and so are readings of a
+    # supplier's reply: they only prefill a form the buyer checks, and the reply may carry prices
+    @project.ai_runs.where.not(kind: %w[conversation offer_reading]).includes(:user, :item_group).map do |run|
       Event.new(kind: run.grouping? ? :grouping : :suggestion, at: run.created_at, actor_name: run.user.name,
                 group_title: run.item_group&.title, ai_status: run.status, model: run.model)
     end

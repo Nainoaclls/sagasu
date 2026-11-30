@@ -17,6 +17,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Having a pasted reply read to prefill the form (nothing is saved)
+  def read?
+    owner_of_approved?
+  end
+
   private
 
   def owner_of_approved?
