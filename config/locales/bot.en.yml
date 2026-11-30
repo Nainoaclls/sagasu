@@ -1,0 +1,13 @@
+en:
+  bot:
+    hint: "Tip: start a message with @sagasu to ask the assistant about this project."
+    badge_ai: "AI"
+    badge_offline: "Offline summary"
+    failed: "Sorry, I could not answer this time. Please try again in a moment."
+    local:
+      intro: "I cannot reach the AI at the moment, so here is a plain summary of the project."
+      counts: "Materials: %{materials}, groups: %{groups}, suppliers on the bidder list: %{suppliers}."
+      status: "Status: %{status}."
+      next: "Next step: %{step}."
+      waiting: "The bidder list is waiting for %{names}."
+      hint: "Ask me again later for a precise answer."

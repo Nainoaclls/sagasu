@@ -6,8 +6,11 @@ class AiRun < ApplicationRecord
   belongs_to :user
   belongs_to :item_group, optional: true
   has_many :group_suppliers, dependent: :nullify
+  has_many :project_messages, dependent: :nullify # the bot's answers keep their text if the run goes
 
-  enum :kind, { grouping: "grouping", supplier_suggestion: "supplier_suggestion" }, validate: true
+  # conversation: Sagasu answering a question asked with @sagasu in the project conversation
+  enum :kind, { grouping: "grouping", supplier_suggestion: "supplier_suggestion", conversation: "conversation" },
+       validate: true
   # running: queued or in progress in a background job; succeeded: the model answered;
   # fallback: Sagasu's local matching was used instead; failed: nothing usable
   enum :status, { running: "running", succeeded: "succeeded", fallback: "fallback", failed: "failed" },

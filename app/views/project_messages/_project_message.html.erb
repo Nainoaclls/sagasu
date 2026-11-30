@@ -1,9 +1,18 @@
 <%# One message in the conversation, shaped like the other feed items (also what a live message renders).
-    project_message = a ProjectMessage %>
+    project_message = a ProjectMessage; a bot one is Sagasu's answer, marked as such and by how it was written %>
 <li class="sg-activity-item" id="<%= dom_id(project_message) %>">
-  <span class="sg-activity-icon is-message"><%= icon("fa-comment-dots") %></span>
+  <span class="sg-activity-icon is-message"><%= icon(project_message.bot? ? "fa-robot" : "fa-comment-dots") %></span>
   <div>
-    <p><strong><%= project_message.user.name %></strong></p>
+    <p>
+      <strong><%= project_message.author_name %></strong>
+      <% if project_message.bot? %>
+        <% if project_message.ai_run&.fallback? %>
+          <%= badge(:neutral, "fa-robot", t("bot.badge_offline")) %>
+        <% else %>
+          <%= badge(:accent, "fa-wand-magic-sparkles", t("bot.badge_ai")) %>
+        <% end %>
+      <% end %>
+    </p>
     <%= simple_format(project_message.body, {}, wrapper_tag: "p") %>
     <time class="sg-caption d-block" datetime="<%= project_message.created_at.iso8601 %>"><%= l(project_message.created_at, format: :long) %></time>
   </div>

@@ -22,7 +22,8 @@ class ProjectTimeline
   end
 
   def ai_events
-    @project.ai_runs.includes(:user, :item_group).map do |run|
+    # Conversation runs are left out: Sagasu's answer is in the feed itself
+    @project.ai_runs.where.not(kind: "conversation").includes(:user, :item_group).map do |run|
       Event.new(kind: run.grouping? ? :grouping : :suggestion, at: run.created_at, actor_name: run.user.name,
                 group_title: run.item_group&.title, ai_status: run.status, model: run.model)
     end
@@ -81,7 +82,7 @@ class ProjectTimeline
 
   def message_events
     @project.project_messages.includes(:user).map do |message|
-      Event.new(kind: :message, at: message.created_at, actor_name: message.user.name, message: message)
+      Event.new(kind: :message, at: message.created_at, actor_name: message.author_name, message: message)
     end
   end
 end
