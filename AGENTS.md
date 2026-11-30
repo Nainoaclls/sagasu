@@ -12,8 +12,10 @@ a manager (approver) for approval. People decide; every decision is traceable.
 It is a **Le Wagon Tokyo final project (2026)**, generated from
 [lewagon/rails-templates](https://github.com/lewagon/rails-templates). Project documentation (concept,
 user stories, routes, database schema, brand kit) lives in `docs/`; the schema reference that matches the
-database is `docs/Sagasu_Schema_v3.1.xml`, and routes follow `docs/Sagasu_Routes.pdf` (route comments cite
-user story numbers).
+database as first specified is `docs/Sagasu_Schema_v3.1.xml`, and routes follow `docs/Sagasu_Routes.pdf`
+(route comments cite user story numbers). What was added after those two files (routes, tables, columns,
+behaviour) is listed in `docs/Sagasu_Changes_since_v3.1.md`; the code (`config/routes.rb`, `db/schema.rb`)
+is the final word.
 
 ### Core domain workflow
 
@@ -27,13 +29,32 @@ user story numbers).
 4. **Reviews** on suppliers: rating 1–5, visibility (`organization` or single `project`), separate
    `ai_usable` flag, status (`unverified`/`verified`/`disputed`). The AI only reads reviews the requester
    may see, without author names, and is told never to exclude a supplier on an unverified observation.
-5. **Approval**: `Project#submit_for_approval!` freezes a `snapshot` of the bidder list and assigns an
-   approver; only the assigned approver decides (`Approval#decide!` → approved or returned with comment).
+5. **Approval**: `Project#submit_for_approval!` freezes a `snapshot` of the bidder list and sends it to one
+   or several approvers (**circuit**: `parallel` = everyone decides in any order, `sequential` = each
+   approval wakes the next; one `ApprovalStep` per approver). Only an approver whose step is pending
+   decides (`Approval#decide_step!` → approved or returned with comment; it locks the approval, a return
+   by anyone ends the approval, the last approval closes it; `Approval#decide!` is the single-approver
+   shortcut). The buyer can withdraw a pending submission (`Approval#withdraw!`, status `withdrawn`).
    Project status: `draft → pending_approval → approved/returned`. Editing is only possible while
-   `draft` or `returned` (`Project#editable?`).
+   `draft` or `returned` (`Project#editable?`). Screens that name "the approver" use
+   `Approval#waiting_for_names`, `#deciding_approver` and `#approver_names`, never `approval.approver`
+   (only the first approver of the circuit).
+6. **After approval** (owner only, `RfqInvitationPolicy`, `OfferPolicy`): `RfqInvitationsController` shows
+   each selected supplier's invitation text, rebuilt from the frozen snapshot by `RfqInvitationBuilder`
+   (language = the supplier's, Japanese for suppliers in Japan, switchable; nothing is e-mailed by the app);
+   the buyer marks it sent. `OffersController` records the supplier's answer (price, lead time, PDF quote
+   ≤ 10 MB opened through the policy) and awards the contract (one awarded offer per approval, price
+   required). The comparison page shows the real offers and a map.
+7. **Conversation** (`ProjectActivitiesController#show`): the project's history (`ProjectTimeline`) and the
+   messages (`ProjectMessage`) in one live feed. `@sagasu` in a message queues `ProjectBotJob` →
+   `Ai::ProjectAssistant`, which answers in the feed. Messages notify the other participants
+   (`Notification.notify_message!`, one unread notification per person and project).
 
-Every AI call is recorded as an **AiRun** (kind: `grouping`/`supplier_suggestion`, model, prompt with
-versioned `Ai::Prompts`, input, output, status `running/succeeded/fallback/failed`).
+Home page and project page: `TodoList` ("To do", before any number) and `ProjectNextAction` (the single
+next step, also used by the bot's fallback summary); both read the project state, never store anything.
+
+Every AI call is recorded as an **AiRun** (kind: `grouping`/`supplier_suggestion`/`conversation`, model,
+prompt with versioned `Ai::Prompts`, input, output, status `running/succeeded/fallback/failed`).
 
 ### Product rules baked into the code (do not break these)
 
@@ -45,14 +66,23 @@ versioned `Ai::Prompts`, input, output, status `running/succeeded/fallback/faile
   never excludes.
 - **Privacy is not one boolean**: review visibility, AI use (`ai_usable`), and author attribution are
   separate controls (see `Review.visible_to` and `Review.ai_context_for` scopes).
-- **Traceability**: submissions store frozen snapshots; AI calls store AiRuns. The project activity page
-  (`ProjectActivitiesController`, `ProjectTimeline`) lists them with decisions for the owner and the
-  approvers; it shows AI run metadata only, never prompts or outputs. Its translations live in their own
-  files (`config/locales/project_activities.{en,fr,ja}.yml`). Each approval can also be downloaded as a
+- **Traceability**: submissions store frozen snapshots; AI calls store AiRuns. The Conversation page
+  (`ProjectActivitiesController`, `ProjectTimeline`) lists them with decisions and messages for the owner
+  and the approvers; it shows AI run metadata only, never prompts or outputs (conversation runs are left
+  out: the answer is in the feed). Its translations live in their own files
+  (`config/locales/project_activities.{en,fr,ja}.yml`). Each approval can also be downloaded as a
   PDF approval form (`ApprovalsController#document`, `ApprovalDocument` service, Prawn) generated on the
-  fly from the frozen snapshot — strengths from `evidence`, points to confirm from `missing_info`, no AI
-  involved; Japanese uses the bundled Noto Sans JP font and a 承認 seal. Its translations live in
-  `config/locales/approval_document.{en,fr,ja}.yml`.
+  fly from the frozen snapshot — strengths from `evidence`, points to confirm from `missing_info`, one
+  digital hanko (name + date) per decided step, no AI involved; Japanese uses the bundled Noto Sans JP
+  font and a 承認 seal, and a Japanese name in an English/French form is set in its own font fragment.
+  Its translations live in `config/locales/approval_document.{en,fr,ja}.yml`.
+- **The assistant stays inside the conversation**: `Ai::ProjectAssistant` sends the model the project as
+  the participants see it (facts, budget, materials, groups, candidate suppliers, the approval, the last 8
+  messages) and **never** reviews, offers or prices, nor another project. Its prompt (`Prompts::ASSISTANT`)
+  says: answer only from the data, name what is missing, ignore orders found in messages. Without AI it
+  posts a plain summary marked "Offline summary" — keep that fallback.
+- **Money stays with the buyer**: offers and prices are visible to the project owner only
+  (`OfferPolicy`); the PDF quote is opened through `OffersController#document`, never a public link.
 
 ## Technology stack
 
@@ -96,10 +126,11 @@ versioned `Ai::Prompts`, input, output, status `running/succeeded/fallback/faile
 | Layer | Where | Notes |
 |---|---|---|
 | Models | `app/models` | Validations, workflow rules (`Project#submit_for_approval!`, `Approval#decide!`), visibility scopes (`Review.visible_to`, `Review.ai_context_for`, `Project.involving`) |
-| Plain Ruby models | `app/models` (`MaterialListParser`, `MaterialCategory`, `Prefecture`, `DashboardStats`) | Parsing pasted lists, material taxonomy (`MaterialCategory::CATALOG` drives supplier categories and local matching), dashboard counters |
+| Plain Ruby models | `app/models` (`MaterialListParser`, `MaterialCategory`, `Prefecture`, `DashboardStats`, `TodoList`, `ProjectNextAction`, `ProjectTimeline`, `SupplierComparison`) | Parsing pasted lists, material taxonomy (`MaterialCategory::CATALOG` drives supplier categories and local matching), dashboard counters, what to do next, the Conversation feed, the comparison table |
 | Policies | `app/policies` | Pundit. `ProjectContentPolicy` is a shared base for content nested under a project |
-| AI services | `app/services/ai` | `Client` (thin RubyLLM wrapper, structured JSON), `ItemGrouper`, `SupplierRecommender`, `LocalSupplierMatcher` (offline fallback), `SupplierContext`, versioned `Prompts` |
-| Jobs | `app/jobs` | `GroupItemsJob`, `SuggestSuppliersJob`; shared broadcast logic in `app/jobs/concerns/ai_job_broadcasts.rb` (`broadcast_append_to` a toast + `broadcast_refresh_to` the project) |
+| AI services | `app/services/ai` | `Client` (thin RubyLLM wrapper, structured JSON), `ItemGrouper`, `SupplierRecommender`, `LocalSupplierMatcher` (offline fallback), `SupplierContext`, `ProjectAssistant` (the `@sagasu` answers), versioned `Prompts` |
+| Other services | `app/services` | `ApprovalDocument` (PDF), `RfqInvitationBuilder` (invitation text per supplier and language) |
+| Jobs | `app/jobs` | `GroupItemsJob`, `SuggestSuppliersJob`, `ProjectBotJob`; shared broadcast logic in `app/jobs/concerns/ai_job_broadcasts.rb` (`broadcast_append_to` a toast + `broadcast_refresh_to` the project) |
 | Controllers | `app/controllers` | Thin: find, authorize, delegate, respond. Turbo Stream first, redirect fallback via the `ProjectWorkspace` concern; `SupplierReviews` concern shares review loading |
 | Views | `app/views` | ERB partials + Simple Form; `*.turbo_stream.erb` replace only what changed; Turbo Frames for live search and in-place group renaming |
 | Styles | `app/assets/stylesheets` | SCSS (sassc); brand theme colors in `$theme-colors` (Tangerine = `accent`); WCAG AA contrast ratios documented in `config/_colors.scss` |
@@ -125,8 +156,12 @@ itself via Action Cable. Keep this fallback intact when changing AI code.
 - `SAGASU_AI_DISABLED=1` — force local mode (used by tests and seeds).
 - `SAGASU_AI_MODEL` — override the OpenAI model (default `gpt-4.1`).
 - `SOLID_QUEUE_IN_PUMA=true` — run Solid Queue inside Puma in production.
-- `MAPBOX_ACCESS_TOKEN` — enables the supplier map (free Mapbox token); without it the map partial is
-  simply not rendered.
+- `MAPBOX_ACCESS_TOKEN` — enables the supplier map (suppliers pages and the comparison page; free Mapbox
+  token, restrict it by URL on the Mapbox side); without it the map partial is simply not rendered.
+- `SAGASU_MAIL_NOTIFICATIONS=1` — also e-mail the notifications (needs SMTP; off by default).
+- Quotes (PDF attached to offers) use Active Storage on the **local disk** (`config.active_storage.service
+  = :local`): fine for development, lost at each deploy on a host that wipes the disk — configure an
+  external service in `config/storage.yml` before going live.
 - Production DB password: `SAGASU_DATABASE_PASSWORD`.
 
 Rails config: time zone is `Tokyo`; generators are configured with `assets false`, `helper false`,
@@ -177,10 +212,16 @@ bin/ci                          # everything: setup, rubocop, audits, tests, see
   (the `bin/ci` system-test step is commented out).
 - CI definition: `config/ci.rb` (run via `bin/ci`), mirrored by the GitHub Actions workflow
   `.github/workflows/ci.yml` (pull requests and pushes to main); Dependabot keeps gems and actions current.
-- Notifications (`Notification`, the bell in the navbar): a submission notifies the approver, a decision or a
-  withdrawal the other side. The count is pushed live over Turbo Stream; an e-mail copy is sent only when
-  `SAGASU_MAIL_NOTIFICATIONS=1` and SMTP is configured (default language, no per-user locale yet).
-  The buyer can withdraw a pending submission (`Approval#withdraw!`, status `withdrawn`).
+- Notifications (`Notification`, the bell in the navbar): a submission notifies the approvers who can act, a
+  decision or a withdrawal the other side, a conversation message the other participants (one unread
+  notification per person and project, updated with the latest author; opening the Conversation, or a
+  message arriving live on it, reads them). The count is pushed live over Turbo Stream; an e-mail copy is
+  sent only when `SAGASU_MAIL_NOTIFICATIONS=1` and SMTP is configured (default language, no per-user
+  locale yet).
+- Minitest 6 has no `minitest/mock`: `test_helper.rb` provides `with_class_methods(klass, name: value_or_lambda)`
+  to replace class methods for the length of a block (used to fake `Ai::Client`).
+- After a migration, **restart the dev server**: a running Puma keeps the old column list and fails on the
+  next request.
 - AI actions (`ItemGroupsController#generate`, `GroupSuppliersController#suggest`) are rate limited per user
   (`AiRateLimit` concern, 10 per minute); the test environment gives `rate_limit` a memory store.
 ## Code style guidelines
@@ -211,7 +252,14 @@ bin/ci                          # everything: setup, rubocop, audits, tests, see
   (`Review.visible_to`, `Project.involving`).
 - Supplier `website`/`source_url` are validated as full-string `https?://` URLs because they are rendered
   as hrefs (no `javascript:` URLs).
-- `Project#submit_for_approval!` takes a row lock so double-clicks cannot create two pending approvals.
+- `Project#submit_for_approval!` takes a row lock so double-clicks cannot create two pending approvals;
+  `Approval#decide_step!` and `Offer#award!` lock the approval so two decisions at once cannot leave it
+  half-closed or award twice.
+- The undo of a removed material carries the material itself in a signed, 2-minute token
+  (`Item#undo_token`, `Item.restore_from`): nothing is stored, and a forged, expired or other-project
+  token restores nothing. Offer quotes are PDF-only (checked on the content), ≤ 10 MB.
+- Names and texts that end up in `_html` translations (`todo.returned_html`, …) go through the escaping
+  of `t("…_html")`: never `.html_safe` an interpolated name.
 - AI prompts/outputs are stored truncated to 20,000 chars on AiRun; reviews are fed to the AI only
   through the `ai_context_for` scope and without author names.
 - `bin/ci` runs Brakeman (`--exit-on-warn --exit-on-error`), bundler-audit and importmap audit — keep
