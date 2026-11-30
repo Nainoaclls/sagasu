@@ -20,6 +20,22 @@ class SupplierComparisonTest < ActionDispatch::IntegrationTest
     sign_in_as @buyer
   end
 
+  test "received offers show next to the budget once the bidder list is approved" do
+    @project.items.update_all(item_group_id: @group.id)
+    @project.update!(budget_amount: 1_000_000, budget_currency: "JPY")
+    @project.submit_for_approval!(approver: @approver)
+    approval = @project.latest_approval
+    approval.decide!(decision: :approved)
+    approval.offers.create!(supplier: @good, price: 250_000, currency: "JPY", lead_time_days: 5)
+
+    get item_group_comparison_path(@group)
+
+    assert_response :success
+    assert_select "td", text: /250,000/
+    assert_select "td", text: /25% of the project budget/
+    assert_select "td", text: /5 days/
+  end
+
   test "the table lists the candidates but not declined suggestions" do
     get item_group_comparison_path(@group)
 

@@ -3,7 +3,7 @@
 # verified ones feed the rating. Missing data stays "to confirm", never a zero.
 class SupplierComparison
   Column = Struct.new(:link, :supplier, :delivers, :verified_average, :verified_count, :unverified_count,
-                      keyword_init: true)
+                      :offer, keyword_init: true)
 
   attr_reader :item_group
 
@@ -36,7 +36,13 @@ class SupplierComparison
     verified = reviews.select(&:verified?)
     Column.new(link: link, supplier: supplier, delivers: delivery_to_area(supplier), verified_count: verified.size,
                verified_average: (verified.sum(&:rating) / verified.size.to_f if verified.any?),
-               unverified_count: reviews.count(&:unverified?))
+               unverified_count: reviews.count(&:unverified?), offer: offers_by_supplier[supplier.id])
+  end
+
+  # The real offers received after approval (see OffersController), when there are any
+  def offers_by_supplier
+    @offers_by_supplier ||=
+      item_group.project.approvals.approved.last&.offers&.index_by(&:supplier_id) || {}
   end
 
   # true / false, or nil when the project or the supplier does not say where they deliver

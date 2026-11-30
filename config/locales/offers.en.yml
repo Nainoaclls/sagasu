@@ -17,6 +17,10 @@ en:
       save: "Save the offer"
     index:
       price_to_confirm: "price to confirm"
+    comparison:
+      offer: "Received offer"
+      budget_share: "%{share} of the project budget"
+      offered_lead_time: "Offered lead time"
     flash:
       saved: "Offer from %{name} saved."
       awarded: "Contract awarded to %{name}."

@@ -17,6 +17,10 @@ fr:
       save: "Enregistrer l'offre"
     index:
       price_to_confirm: "prix à confirmer"
+    comparison:
+      offer: "Offre reçue"
+      budget_share: "%{share} du budget du projet"
+      offered_lead_time: "Délai proposé"
     flash:
       saved: "Offre de %{name} enregistrée."
       awarded: "Marché attribué à %{name}."

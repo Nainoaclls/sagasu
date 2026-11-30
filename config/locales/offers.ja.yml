@@ -17,6 +17,10 @@ ja:
       save: "見積を保存"
     index:
       price_to_confirm: "価格は要確認"
+    comparison:
+      offer: "受領した見積"
+      budget_share: "プロジェクト予算の%{share}"
+      offered_lead_time: "提示納期"
     flash:
       saved: "%{name}の見積を保存しました。"
       awarded: "%{name}に発注を決定しました。"
