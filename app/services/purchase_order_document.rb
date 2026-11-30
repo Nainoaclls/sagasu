@@ -134,7 +134,7 @@ class PurchaseOrderDocument
     rows = [
       [t("labels.price"), price_line],
       [t("labels.lead_time"), lead_time_line],
-      [t("labels.awarded_on"), I18n.l(@offer.awarded_at.to_date)]
+      [t("labels.awarded_on"), I18n.l((@offer.awarded_at || @offer.updated_at).to_date)]
     ]
     labeled_table(rows)
     if @offer.comment.present?

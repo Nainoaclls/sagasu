@@ -98,4 +98,9 @@ Rails.application.routes.draw do
   resources :approvals, only: [] do
     member { get :purchase_order }
   end
+
+  # The full project dossier (PDF), same audience as the Conversation (ProjectPolicy#activity?)
+  resources :projects, only: [] do
+    member { get :dossier }
+  end
 end

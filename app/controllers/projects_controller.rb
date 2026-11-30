@@ -15,6 +15,17 @@ class ProjectsController < ApplicationController
     authorize @project
   end
 
+  # The full dossier (PDF): same audience as the Conversation; prices only for the project owner.
+  def dossier
+    @project = Project.find(params[:id])
+    authorize @project, :activity?
+
+    dossier = ProjectDossier.new(@project, include_prices: @project.user_id == current_user.id,
+                                           locale: I18n.locale)
+    send_data dossier.render, filename: dossier.filename,
+                              type: "application/pdf", disposition: "inline"
+  end
+
   def new
     @project = current_user.projects.new(budget_currency: "JPY")
     authorize @project
