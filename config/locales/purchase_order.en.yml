@@ -1,0 +1,29 @@
+en:
+  purchase_order:
+    title: "Purchase Order"
+    link: "Purchase order (PDF)"
+    labels:
+      project: "Project"
+      rfq: "RFQ"
+      rfq_value: "Approval #%{id} of %{date}"
+      buyer: "Buyer"
+      issued_on: "Issued on"
+      supplier: "Supplier"
+      supplier_name: "Name"
+      address: "Address"
+      contact: "Contact"
+      terms: "Terms"
+      price: "Price"
+      lead_time: "Proposed lead time"
+      lead_time_value:
+        one: "%{count} day"
+        other: "%{count} days"
+      awarded_on: "Awarded on"
+      conditions: "Offer conditions"
+      buyer_approval: "Buyer's approval"
+    columns:
+      description: "Description"
+      quantity: "Qty"
+      unit: "Unit"
+    footer:
+      generated_at: "Generated on %{time}"

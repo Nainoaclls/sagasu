@@ -93,4 +93,9 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  # Purchase order of the awarded offer (PDF), owner only (OfferPolicy#purchase_order?)
+  resources :approvals, only: [] do
+    member { get :purchase_order }
+  end
 end

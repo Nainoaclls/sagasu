@@ -8,6 +8,14 @@
     <% end %>
   </h2>
 
+  <% if offer.awarded? %>
+    <p class="mb-3">
+      <%= link_to purchase_order_approval_path(approval, format: :pdf), class: "btn btn-primary btn-sm" do %>
+        <%= icon("fa-file-pdf") %> <%= t("purchase_order.link") %>
+      <% end %>
+    </p>
+  <% end %>
+
   <%# Paste the supplier's reply and Sagasu proposes the fields below (AI, or a plain reader offline). Its own
       form, before the offer form: forms cannot be nested. Nothing is saved until the buyer saves. %>
   <% reading = local_assigns[:reading] %>

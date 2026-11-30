@@ -82,6 +82,17 @@ class ApprovalsController < ApplicationController
     end
   end
 
+  # Purchase order (PDF) of the awarded offer, owner only, generated on the fly (no AI)
+  def purchase_order
+    @approval = Approval.find(params[:id])
+    @offer = @approval.offers.find_by(awarded: true) || @approval.offers.build
+    authorize @offer, :purchase_order?
+
+    document = PurchaseOrderDocument.new(@offer, locale: I18n.locale)
+    send_data document.render, filename: document.filename,
+                               type: "application/pdf", disposition: "inline"
+  end
+
   # Story 14: approve, or return with a comment
   def update
     @approval = Approval.find(params[:id])
