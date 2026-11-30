@@ -70,7 +70,7 @@ module ApplicationHelper
   ACTIVITY_ICONS = {
     created: "fa-folder-plus", submitted: "fa-paper-plane",
     approved: "fa-circle-check", returned: "fa-rotate-left", withdrawn: "fa-ban",
-    invited: "fa-envelope-open-text",
+    invited: "fa-envelope-open-text", awarded: "fa-trophy",
     grouping: "fa-layer-group", suggestion: "fa-wand-magic-sparkles"
   }.freeze
 

@@ -15,8 +15,8 @@ class Offer < ApplicationRecord
   # Awarding is exclusive: the partial unique index backs this up.
   def award!
     transaction do
-      approval.offers.where(awarded: true).where.not(id: id).update_all(awarded: false)
-      update!(awarded: true)
+      approval.offers.where(awarded: true).where.not(id: id).update_all(awarded: false, awarded_at: nil)
+      update!(awarded: true, awarded_at: Time.current)
     end
   end
 

@@ -10,7 +10,7 @@ class ProjectTimeline
   end
 
   def events
-    (creation_events + ai_events + approval_events + invitation_events).sort_by(&:at).reverse
+    (creation_events + ai_events + approval_events + invitation_events + award_events).sort_by(&:at).reverse
   end
 
   private
@@ -52,6 +52,14 @@ class ProjectTimeline
                  .where(approval: @project.approvals).map do |invitation|
       Event.new(kind: :invited, at: invitation.sent_at, actor_name: invitation.user&.name,
                 supplier_name: invitation.supplier.name)
+    end
+  end
+
+  # The awarded offer is the buyer's decision, so the buyer is the actor
+  def award_events
+    Offer.where(awarded: true, approval: @project.approvals).includes(:supplier).map do |offer|
+      Event.new(kind: :awarded, at: offer.awarded_at || offer.updated_at,
+                actor_name: @project.user.name, supplier_name: offer.supplier.name)
     end
   end
 end

@@ -44,6 +44,19 @@ class ProjectActivityTest < ActionDispatch::IntegrationTest
     assert_select ".sg-activity-item", text: /Aiko Buyer contacted #{supplier.name}/
   end
 
+  test "an awarded offer shows up as an event" do
+    approval = @project.latest_approval
+    approval.decide!(decision: :approved)
+    supplier = @project.selected_group_suppliers.first.supplier
+    approval.offers.create!(supplier: supplier, price: 100).award!
+    sign_in_as @buyer
+
+    get project_activity_path(@project)
+
+    assert_response :success
+    assert_select ".sg-activity-item", text: /Aiko Buyer awarded the contract to #{supplier.name}/
+  end
+
   test "the assigned approver can see it" do
     sign_in_as @approver
 

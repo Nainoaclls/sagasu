@@ -17,6 +17,7 @@ en:
       approved: "%{actor} approved the bidder list"
       returned: "%{actor} returned the bidder list"
       invited: "%{actor} contacted %{supplier} (RFQ invitation)"
+      awarded: "%{actor} awarded the contract to %{supplier}"
     ai_status:
       running: "In progress"
       succeeded: "Done by AI"
