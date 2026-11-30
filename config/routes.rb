@@ -64,6 +64,7 @@ Rails.application.routes.draw do
       get :document   # the frozen snapshot as a downloadable approval form (PDF)
       patch :withdraw # the buyer takes a pending submission back
       post :remind    # the buyer nudges the approvers whose decision is awaited (at most once a day)
+      patch :delegate # the approver whose turn it is hands the decision to a colleague
     end
   end
 

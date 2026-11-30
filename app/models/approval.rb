@@ -75,6 +75,30 @@ class Approval < ApplicationRecord
     end
   end
 
+  # The colleagues an approver could hand a decision to: approvers who are not in the circuit yet
+  def delegation_candidates
+    User.approver.where.not(id: steps.map(&:approver_id)).order(:name)
+  end
+
+  # An approver whose turn it is hands their decision over to a colleague who is not in the circuit yet.
+  # The step stays where it is (same position, still pending); the colleague must decide, the buyer is told,
+  # and the circuit keeps who it came from. A decision is handed over once: the colleague decides.
+  # Raises RecordInvalid when the colleague cannot take it.
+  def delegate_step!(from:, to:)
+    with_lock do
+      step = steps.find_by!(approver: from, status: :pending)
+      unless step.delegated_from_id.nil? && to&.approver? && steps.none? { |other| other.approver_id == to.id }
+        step.errors.add(:base, :cannot_delegate)
+        raise ActiveRecord::RecordInvalid, step
+      end
+
+      step.update!(approver: to, delegated_from: from, delegated_at: Time.current)
+      update!(approver: to) if step.position.zero? # the "first approver" pointer follows the first step
+      Notification.notify!(user: to, project: project, kind: :submitted, actor: project.user)
+      Notification.notify!(user: project.user, project: project, kind: :delegated, actor: from)
+    end
+  end
+
   # The buyer takes the submission back while it is still pending: the project is a draft again and the
   # approvers no longer see it. False when every approver already decided in the meantime.
   def withdraw!

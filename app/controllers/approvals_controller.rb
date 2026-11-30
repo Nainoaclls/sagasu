@@ -57,6 +57,19 @@ class ApprovalsController < ApplicationController
                                type: "application/pdf", disposition: "inline"
   end
 
+  # The approver whose turn it is hands their decision to a colleague (see Approval#delegate_step!)
+  def delegate
+    @approval = Approval.find(params[:id])
+    authorize @approval
+
+    colleague = User.approver.find_by(id: params[:delegate_to])
+    @approval.delegate_step!(from: current_user, to: colleague)
+    # The project is no longer the delegator's to open: back to their queue
+    redirect_to approvals_path, notice: t("decision_deadline.flash.delegated", name: colleague.name), status: :see_other
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @approval.project, alert: e.record.errors.full_messages.to_sentence, status: :see_other
+  end
+
   # The buyer takes a pending submission back to keep editing it
   def withdraw
     @approval = Approval.find(params[:id])

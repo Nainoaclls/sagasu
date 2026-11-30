@@ -13,6 +13,11 @@ class ApprovalPolicy < ApplicationPolicy
     record.pending? && record.steps.pending.exists?(approver_id: user.id)
   end
 
+  # Only the approver whose turn it is hands their decision over, and only once (the colleague decides)
+  def delegate?
+    record.pending? && record.steps.pending.exists?(approver_id: user.id, delegated_from_id: nil)
+  end
+
   # The buyer who sent it takes it back, as long as the approval is still pending
   def withdraw?
     record.project.user_id == user.id && record.pending?

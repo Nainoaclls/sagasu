@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_061000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,10 +68,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_060000) do
     t.datetime "decided_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "delegated_from_id"
+    t.datetime "delegated_at"
     t.index ["approval_id", "approver_id"], name: "index_approval_steps_on_approval_id_and_approver_id", unique: true
     t.index ["approval_id", "position"], name: "index_approval_steps_on_approval_id_and_position"
     t.index ["approval_id"], name: "index_approval_steps_on_approval_id"
     t.index ["approver_id"], name: "index_approval_steps_on_approver_id"
+    t.index ["delegated_from_id"], name: "index_approval_steps_on_delegated_from_id"
   end
 
   create_table "approvals", force: :cascade do |t|
@@ -279,6 +282,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_060000) do
   add_foreign_key "ai_runs", "users"
   add_foreign_key "approval_steps", "approvals"
   add_foreign_key "approval_steps", "users", column: "approver_id"
+  add_foreign_key "approval_steps", "users", column: "delegated_from_id"
   add_foreign_key "approvals", "projects"
   add_foreign_key "approvals", "users", column: "approver_id"
   add_foreign_key "group_suppliers", "ai_runs", on_delete: :nullify

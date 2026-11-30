@@ -5,6 +5,7 @@
 class ApprovalStep < ApplicationRecord
   belongs_to :approval
   belongs_to :approver, class_name: "User"
+  belongs_to :delegated_from, class_name: "User", optional: true # who handed this step over, if anyone
 
   enum :status, { waiting: "waiting", pending: "pending", approved: "approved",
                   returned: "returned", skipped: "skipped" }, default: :pending, validate: true
