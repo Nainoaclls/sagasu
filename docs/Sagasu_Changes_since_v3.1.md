@@ -21,7 +21,10 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `GET /approvals/:id/document` | `approvals#document` | The approval form as a PDF, one hanko per decided step |
 | `PATCH /approvals/:id/withdraw` | `approvals#withdraw` | The buyer takes a pending submission back |
 | `GET /approvals/:id/rfq_invitations`, `…/:id`, `PATCH …/:id/mark_sent` | `rfq_invitations` | Contact each supplier of an approved bidder list (text in the supplier's language) |
+| `PATCH /approvals/:id/rfq_invitations/due`, `PATCH …/:id/decline`, `…/:id/reopen`, `…/:id/remind` | `rfq_invitations` | Follow the answers up: the answer date, decline / reopen a supplier, note a reminder sent |
 | `POST/PATCH /approvals/:id/offers`, `PATCH …/:id/award`, `GET …/:id/document` | `offers` | Record a supplier's offer (price, lead time, PDF quote), award the contract, open the quote |
+| `POST /approvals/:id/offers/read` | `offers#read` | Read a pasted supplier reply and prefill the offer form (nothing saved) |
+| `DELETE /group_suppliers/:id` | `group_suppliers#destroy` | Leave a comparison (off the list and out of the candidates) |
 | `GET/POST/PATCH /suppliers/new`, `create`, `edit`, `update` | `suppliers` | Buyers keep the supplier records |
 | `PATCH /reviews/:id` | `reviews#update` | An approver verifies or disputes an observation |
 
@@ -30,13 +33,13 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | Table | Columns / notes |
 |---|---|
 | `approval_steps` | `approval_id`, `approver_id`, `position`, `status` (`waiting`/`pending`/`approved`/`returned`/`skipped`), `comment`, `decided_at`. One per approver of a submission; unique per approval and approver |
-| `approvals` | `circuit` (`parallel`/`sequential`); `status` gained `withdrawn`. `approver_id` stays as the first approver of the circuit |
+| `approvals` | `circuit` (`parallel`/`sequential`); `status` gained `withdrawn`; `rfq_due_on` (the date suppliers are asked to answer by). `approver_id` stays as the first approver of the circuit |
 | `notifications` | `user_id`, `project_id`, `actor_id` (nullable), `kind` (`submitted`/`approved`/`returned`/`withdrawn`/`message`), `read_at` |
 | `project_messages` | `project_id`, `user_id` (null for Sagasu's answers), `body`, `bot`, `ai_run_id` |
-| `rfq_invitations` | `approval_id`, `supplier_id`, `user_id`, `sent_at`. Only the "sent" flag is stored; the text is rebuilt from the frozen snapshot |
+| `rfq_invitations` | `approval_id`, `supplier_id`, `user_id`, `sent_at`, `reminded_at`, `declined_at`. Only what the buyer did is stored; the text is rebuilt from the frozen snapshot, and where a supplier stands (waiting, late, answered…) is computed (`RfqTracking`) |
 | `offers` | `approval_id`, `supplier_id`, `price`, `currency`, `lead_time_days`, `comment`, `awarded`, `awarded_at`. Unique per approval and supplier; at most one awarded per approval (partial index) |
 | `suppliers` | `contact_name`, `email`, `phone` |
-| `ai_runs` | `kind` gained `conversation` (Sagasu answering in the Conversation) |
+| `ai_runs` | `kind` gained `conversation` (Sagasu answering in the Conversation) and `offer_reading` (a pasted supplier reply read to prefill an offer) |
 | `active_storage_*` | The PDF quote attached to an offer (local disk: see the deployment note in `AGENTS.md`) |
 
 ## Behaviour added
@@ -52,4 +55,9 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
   project as the participants see it: no reviews, no offers or prices, no other project.
 - **After approval**: RFQ invitations in the supplier's language (`RfqInvitationBuilder`), received offers
   with a PDF quote, award of the contract, comparison with the real offers and a map.
+- **Following the suppliers' answers up**: where each supplier stands (not contacted, waiting, late, answered,
+  declined), an answer date, reminders in the supplier's language, a To do row for late suppliers.
+- **Reading a reply**: paste a supplier's e-mail and `Ai::OfferReader` proposes price, currency, lead time and
+  conditions in the offer form (AI, or a plain reader offline); nothing is saved until the buyer saves.
+- **Editing a comparison**: bring a supplier in (as a candidate) or take one out from the comparison page.
 - **Quick search** (Ctrl/⌘ + K), account menu with language and theme, undo for removing a material.
