@@ -3,7 +3,7 @@
 class NotificationMailer < ApplicationMailer
   def notification
     @notification = params[:notification]
-    @message = I18n.t("notifications.messages.#{@notification.kind}",
+    @message = I18n.t("notifications.messages.#{@notification.message_key}",
                       actor: @notification.actor&.name || I18n.t("notifications.someone"),
                       project: @notification.project.title)
     mail to: @notification.user.email, subject: @message

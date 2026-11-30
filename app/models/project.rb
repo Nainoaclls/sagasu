@@ -88,6 +88,14 @@ class Project < ApplicationRecord
     approvals.last
   end
 
+  # Everyone in the conversation: the owner and the approvers of every approval that was not withdrawn
+  # (the same people Project.involving lets in)
+  def conversation_participants
+    live = approvals.reject(&:withdrawn?)
+    ids = live.flat_map { |approval| approval.steps.map(&:approver_id) + [approval.approver_id] }
+    User.where(id: [user_id, *ids].uniq)
+  end
+
   def pending_approval_record
     approvals.pending.last
   end

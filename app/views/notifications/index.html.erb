@@ -21,7 +21,7 @@
           <span class="sg-activity-icon is-<%= notification.kind %>"><%= icon(activity_icon(notification.kind.to_sym)) %></span>
           <div>
             <p>
-              <%= link_to t("notifications.messages.#{notification.kind}", actor: notification.actor&.name || t("notifications.someone"),
+              <%= link_to t("notifications.messages.#{notification.message_key}", actor: notification.actor&.name || t("notifications.someone"),
                             project: notification.project.title), notification_path(notification) %>
               <% unless notification.read? %><span class="badge rounded-pill text-bg-accent"><%= t("notifications.new") %></span><% end %>
             </p>

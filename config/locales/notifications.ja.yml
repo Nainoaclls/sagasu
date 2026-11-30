@@ -2,7 +2,7 @@ ja:
   notifications:
     bell: "通知"
     title: "通知"
-    lead: "プロジェクトで起きたこと：承認待ちの送信、判断、取り下げ。"
+    lead: "プロジェクトで起きたこと：承認待ちの送信、判断、取り下げ、新しいメッセージ。"
     list_label: "通知（新しい順）"
     mark_all_read: "すべて既読にする"
     new: "新着"
@@ -13,6 +13,8 @@ ja:
       approved: "%{actor}さんが「%{project}」を承認しました"
       returned: "%{actor}さんが「%{project}」をコメント付きで差し戻しました"
       withdrawn: "%{actor}さんが「%{project}」を取り下げました"
+      message: "%{actor}さんが「%{project}」のやり取りに書き込みました"
+      message_bot: "Sagasuが「%{project}」でのご質問に回答しました"
     flashes:
       all_read: "すべての通知を既読にしました。"
     mailer:

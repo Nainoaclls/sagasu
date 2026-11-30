@@ -6,8 +6,9 @@ class Notification < ApplicationRecord
   belongs_to :project
   belongs_to :actor, class_name: "User", optional: true
 
-  enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn" },
-       validate: true
+  # message: something new in the project conversation (a person's message, or Sagasu's answer when actor is nil)
+  enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
+                message: "message" }, validate: true
 
   scope :unread, -> { where(read_at: nil) }
   scope :recent_first, -> { order(created_at: :desc) }
@@ -20,6 +21,24 @@ class Notification < ApplicationRecord
     return if user == actor
 
     create!(user: user, project: project, kind: kind, actor: actor)
+  end
+
+  # Conversation messages come in bursts: one unread notification per person and project, kept up to date
+  # with the latest author and moved to the top, instead of one line (and one e-mail) per message.
+  def self.notify_message!(user:, project:, actor:)
+    return if user == actor
+
+    existing = user.notifications.unread.message.find_by(project: project)
+    if existing
+      existing.update!(actor: actor, created_at: Time.current)
+    else
+      create!(user: user, project: project, kind: :message, actor: actor)
+    end
+  end
+
+  # The notifications text to use: Sagasu's own answer has no author
+  def message_key
+    message? && actor.nil? ? "message_bot" : kind
   end
 
   # The number on the bell, pushed to every open page of this user.
