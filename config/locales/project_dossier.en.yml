@@ -1,0 +1,52 @@
+en:
+  project_dossier:
+    title: "Project Dossier"
+    link: "Full dossier (PDF)"
+    prices_hidden: "This copy leaves out the offer amounts: prices are visible to the project owner only."
+    labels:
+      client: "Client"
+      area: "Delivery area"
+      budget: "Budget"
+      buyer: "Buyer"
+      generated_on: "Generated on"
+    status:
+      draft: "DRAFT"
+      pending_approval: "PENDING APPROVAL"
+      approved: "APPROVED"
+      returned: "RETURNED"
+    approval:
+      heading: "Approval"
+      bidder_list: "Bidder list as submitted"
+      circuit:
+        parallel: "Parallel circuit"
+        sequential: "Sequential circuit"
+      status:
+        pending: "pending"
+        approved: "approved"
+        returned: "returned"
+        withdrawn: "withdrawn"
+      steps:
+        waiting: "waiting for the previous approver"
+        pending: "to decide"
+        approved: "approved"
+        returned: "returned"
+        skipped: "skipped"
+    offers:
+      heading: "Received offers"
+      awarded: "AWARDED"
+      lead_time_value:
+        one: "%{count} day"
+        other: "%{count} days"
+      columns:
+        supplier: "Supplier"
+        price: "Price"
+        currency: "Currency"
+        lead_time: "Lead time"
+        status: "Status"
+        conditions: "Conditions"
+    timeline:
+      heading: "Timeline"
+    messages:
+      heading: "Conversation"
+    footer:
+      generated_at: "Generated on %{time}"

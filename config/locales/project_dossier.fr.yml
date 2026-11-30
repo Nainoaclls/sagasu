@@ -1,0 +1,52 @@
+fr:
+  project_dossier:
+    title: "Dossier du projet"
+    link: "Dossier complet (PDF)"
+    prices_hidden: "Cette copie ne montre pas les montants des offres : les prix sont réservés au propriétaire du projet."
+    labels:
+      client: "Client"
+      area: "Zone de livraison"
+      budget: "Budget"
+      buyer: "Acheteur"
+      generated_on: "Généré le"
+    status:
+      draft: "BROUILLON"
+      pending_approval: "EN APPROBATION"
+      approved: "APPROUVÉ"
+      returned: "RENVOYÉ"
+    approval:
+      heading: "Approbation"
+      bidder_list: "Liste de soumissionnaires telle qu'envoyée"
+      circuit:
+        parallel: "Circuit parallèle"
+        sequential: "Circuit séquentiel"
+      status:
+        pending: "en attente"
+        approved: "approuvée"
+        returned: "renvoyée"
+        withdrawn: "retirée"
+      steps:
+        waiting: "attend l'approbateur précédent"
+        pending: "à décider"
+        approved: "approuvé"
+        returned: "renvoyé"
+        skipped: "sauté"
+    offers:
+      heading: "Offres reçues"
+      awarded: "ATTRIBUÉE"
+      lead_time_value:
+        one: "%{count} jour"
+        other: "%{count} jours"
+      columns:
+        supplier: "Fournisseur"
+        price: "Prix"
+        currency: "Devise"
+        lead_time: "Délai"
+        status: "Statut"
+        conditions: "Conditions"
+    timeline:
+      heading: "Chronologie"
+    messages:
+      heading: "Conversation"
+    footer:
+      generated_at: "Généré le %{time}"

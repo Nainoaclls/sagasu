@@ -87,4 +87,9 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  # The full project dossier (PDF), same audience as the Conversation (ProjectPolicy#activity?)
+  resources :projects, only: [] do
+    member { get :dossier }
+  end
 end

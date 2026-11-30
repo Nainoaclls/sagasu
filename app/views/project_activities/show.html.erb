@@ -10,6 +10,11 @@
       <h1><%= t("project_activities.show.heading") %></h1>
       <p><%= t("project_activities.show.lead") %></p>
     </div>
+    <p class="mb-0">
+      <%= link_to dossier_project_path(@project, format: :pdf), class: "btn btn-quiet btn-sm" do %>
+        <%= icon("fa-file-pdf") %> <%= t("project_dossier.link") %>
+      <% end %>
+    </p>
   </header>
 
   <%# Live messages are appended here for everyone on the page (see ProjectMessage) %>
