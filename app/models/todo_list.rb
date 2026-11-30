@@ -5,8 +5,9 @@
 class TodoList
   LIMIT = 5
 
-  # kind: :returned, :invitations or :draft. step: ProjectNextAction::Step (drafts). approval: the one
-  # that matters (the returned decision, the approved bidder list). sent/total: invitations progress.
+  # kind: :returned, :late, :invitations or :draft. step: ProjectNextAction::Step (drafts). approval: the one
+  # that matters (the returned decision, the approved bidder list). sent/total: invitations progress
+  # (total is also the number of late suppliers for :late).
   Item = Struct.new(:kind, :project, :step, :approval, :sent, :total, keyword_init: true)
 
   # projects: the user's visible projects, newest activity first, with items, groups, suppliers and approvals loaded
@@ -35,11 +36,14 @@ class TodoList
     end
   end
 
-  # Approved bidder lists whose suppliers have not all been contacted yet
+  # Approved bidder lists: first the suppliers late in answering (reminders), else those not all contacted yet
   def invitation_items
     @projects.select(&:approved?).filter_map do |project|
       approval = project.approvals.select(&:approved?).last
       next unless approval
+
+      late = RfqTracking.new(approval).late_count
+      next Item.new(kind: :late, project: project, approval: approval, total: late) if late.positive?
 
       total = approval.snapshot_supplier_count
       sent = approval.rfq_invitations.sent.count

@@ -14,8 +14,30 @@ class RfqInvitation < ApplicationRecord
     sent_at.present?
   end
 
+  def declined?
+    declined_at.present?
+  end
+
+  def reminded?
+    reminded_at.present?
+  end
+
   # The buyer confirms they contacted the supplier; a second click is a no-op.
   def mark_sent!(by:)
     update!(sent_at: sent_at || Time.current, user: user || by)
+  end
+
+  # The supplier said no (or the buyer drops them); reopening takes it back
+  def decline!(by:)
+    update!(declined_at: declined_at || Time.current, user: user || by)
+  end
+
+  def reopen!
+    update!(declined_at: nil)
+  end
+
+  # A reminder went out: each one moves the date, the history stays in the buyer's mailbox
+  def remind!(by:)
+    update!(reminded_at: Time.current, user: user || by)
   end
 end

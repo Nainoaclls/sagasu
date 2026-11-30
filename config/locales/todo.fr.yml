@@ -12,3 +12,8 @@ fr:
     returned_html: "%{project} a été renvoyé par %{approver}."
     invitations_html: "Invitez les fournisseurs de %{project}."
     invitations_progress: "%{sent} invitation(s) envoyée(s) sur %{total}"
+    send_reminders: "Envoyer les relances"
+    late_html: "Des fournisseurs de %{project} n'ont pas répondu."
+    late_count:
+      one: "1 fournisseur est en retard."
+      other: "%{count} fournisseurs sont en retard."

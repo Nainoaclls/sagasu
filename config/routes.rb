@@ -70,7 +70,13 @@ Rails.application.routes.draw do
   # snapshot (mailto / copy / link to the approval PDF) and marks it sent — nothing is emailed.
   resources :approvals, only: [] do
     resources :rfq_invitations, only: %i[index show] do
-      member { patch :mark_sent }
+      collection { patch :due } # the date suppliers are asked to answer by
+      member do
+        patch :mark_sent
+        patch :decline # the supplier said no; reopen takes it back
+        patch :reopen
+        patch :remind  # a reminder went out
+      end
     end
     # Received offers: the buyer records each supplier's answer, then awards the contract.
     resources :offers, only: %i[create update] do

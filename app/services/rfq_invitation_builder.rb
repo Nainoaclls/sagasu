@@ -61,6 +61,19 @@ class RfqInvitationBuilder
                                    project_title: project_title, material_list: list, buyer_name: buyer_name)
   end
 
+  # The follow-up for a supplier who has not answered: same language rules as the invitation
+  def reminder_subject
+    I18n.t("rfq_invitations.reminder_subject", locale: locale, rfq_reference: rfq_reference,
+                                               project_title: project_title)
+  end
+
+  def reminder_body(due_on: nil)
+    key = due_on ? "reminder_body_due" : "reminder_body"
+    I18n.t("rfq_invitations.#{key}", locale: locale, supplier_name: supplier.name, rfq_reference: rfq_reference,
+                                     project_title: project_title, buyer_name: buyer_name,
+                                     due_date: (I18n.l(due_on, format: :long, locale: locale) if due_on))
+  end
+
   private
 
   attr_reader :approval, :supplier

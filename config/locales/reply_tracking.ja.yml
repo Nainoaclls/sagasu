@@ -1,0 +1,57 @@
+ja:
+  reply_tracking:
+    states:
+      replied: "回答済み"
+      late: "期限超過"
+      waiting: "回答待ち"
+      declined: "辞退"
+      not_sent: "未連絡"
+    summary:
+      title: "サプライヤーの状況"
+      late_hint:
+        other: "期限までに回答のないサプライヤーが%{count}社あります。各社の画面から催促を送れます。"
+    due:
+      label: "回答期限"
+      save: "期限を保存"
+    reminded_ago: "%{time}前に催促"
+    reminder:
+      title: "このサプライヤーに催促する"
+      due: "回答期限：%{date}"
+      no_due: "回答期限が未設定のため、送信から7日で期限超過となります。"
+      mark: "催促を送信した"
+    actions:
+      decline: "辞退にする"
+      reopen: "再開する"
+    flash:
+      bad_date: "本日以降の日付を選んでください。"
+      due_set: "サプライヤーの回答期限は%{date}です。"
+      due_cleared: "回答期限を解除しました。"
+      declined: "%{name}を辞退にしました。"
+      reopened: "%{name}を回答待ちの対象に戻しました。"
+      reminded: "%{name}への催促を記録しました。"
+  rfq_invitations:
+    reminder_subject: "【再送】見積依頼 %{rfq_reference} — %{project_title}"
+    reminder_body: |
+      %{supplier_name} 御中
+
+      先日お送りした見積依頼につきまして、まだご回答を頂戴できておりません。
+
+      参照番号: %{rfq_reference}
+      案件名: %{project_title}
+
+      お手数ですが、お見積金額と納期を至急ご返信いただけますでしょうか。ご参加が難しい場合は、その旨だけでもお知らせください。
+
+      よろしくお願いいたします。
+      %{buyer_name}
+    reminder_body_due: |
+      %{supplier_name} 御中
+
+      先日お送りした見積依頼につきまして、まだご回答を頂戴できておりません。
+
+      参照番号: %{rfq_reference}
+      案件名: %{project_title}
+
+      お手数ですが、お見積金額と納期を%{due_date}までにご返信いただけますでしょうか。ご参加が難しい場合は、その旨だけでもお知らせください。
+
+      よろしくお願いいたします。
+      %{buyer_name}

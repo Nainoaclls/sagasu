@@ -12,3 +12,8 @@ en:
     returned_html: "%{project} was returned by %{approver}."
     invitations_html: "Invite the suppliers of %{project}."
     invitations_progress: "%{sent} of %{total} invitations sent"
+    send_reminders: "Send reminders"
+    late_html: "Suppliers of %{project} have not answered."
+    late_count:
+      one: "1 supplier is late."
+      other: "%{count} suppliers are late."

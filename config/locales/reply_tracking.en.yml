@@ -1,0 +1,58 @@
+en:
+  reply_tracking:
+    states:
+      replied: "Answered"
+      late: "Late"
+      waiting: "Waiting"
+      declined: "Declined"
+      not_sent: "Not contacted"
+    summary:
+      title: "Where the suppliers stand"
+      late_hint:
+        one: "1 supplier has not answered in time: open it to send a reminder."
+        other: "%{count} suppliers have not answered in time: open each one to send a reminder."
+    due:
+      label: "Answer by"
+      save: "Save the date"
+    reminded_ago: "reminded %{time} ago"
+    reminder:
+      title: "Remind this supplier"
+      due: "Answer expected by %{date}."
+      no_due: "No answer date set: a supplier counts as late after 7 days."
+      mark: "I sent the reminder"
+    actions:
+      decline: "Mark as declined"
+      reopen: "Reopen"
+    flash:
+      bad_date: "Choose a date from today on."
+      due_set: "Suppliers are asked to answer by %{date}."
+      due_cleared: "No answer date any more."
+      declined: "%{name} marked as declined."
+      reopened: "%{name} is back among the suppliers to hear from."
+      reminded: "Reminder to %{name} noted."
+  rfq_invitations:
+    reminder_subject: "Reminder: request for quotation %{rfq_reference} — %{project_title}"
+    reminder_body: |
+      Hello %{supplier_name},
+
+      We have not received your answer to our request for quotation yet.
+
+      Reference: %{rfq_reference}
+      Project: %{project_title}
+
+      Could you send your price and lead time as soon as possible? If you cannot take part, a short note is enough.
+
+      Best regards,
+      %{buyer_name}
+    reminder_body_due: |
+      Hello %{supplier_name},
+
+      We have not received your answer to our request for quotation yet.
+
+      Reference: %{rfq_reference}
+      Project: %{project_title}
+
+      Could you send your price and lead time by %{due_date}? If you cannot take part, a short note is enough.
+
+      Best regards,
+      %{buyer_name}

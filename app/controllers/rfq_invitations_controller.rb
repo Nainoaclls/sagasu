@@ -1,5 +1,6 @@
 # After approval, the buyer contacts each selected supplier from the frozen snapshot.
-# The text is rebuilt on the fly (RfqInvitationBuilder); only the "sent" flag is stored.
+# The text is rebuilt on the fly (RfqInvitationBuilder); only what the buyer did is stored (sent, reminded,
+# declined) and the date suppliers are asked to answer by. Where each supplier stands is RfqTracking.
 # Nothing is emailed by the app: the buyer uses the mailto link or copies the text.
 class RfqInvitationsController < ApplicationController
   before_action :set_approval
@@ -8,11 +9,7 @@ class RfqInvitationsController < ApplicationController
     authorize @approval, policy_class: RfqInvitationPolicy
     policy_scope(RfqInvitation).where(approval: @approval).load
     @offers_by_supplier = @approval.offers.index_by(&:supplier_id)
-    @invitations = snapshot_suppliers.map do |supplier|
-      { supplier: supplier,
-        invitation: invitation_for(supplier),
-        builder: RfqInvitationBuilder.new(approval: @approval, supplier: supplier) }
-    end
+    @tracking = RfqTracking.new(@approval)
   end
 
   def show
@@ -23,6 +20,7 @@ class RfqInvitationsController < ApplicationController
                 RfqInvitationBuilder.default_language(@supplier)
     @builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier, locale: @language)
     @offer = @approval.offers.find_or_initialize_by(supplier: @supplier)
+    @state = RfqTracking.new(@approval).rows.find { |row| row.supplier.id == @supplier.id }&.state
   end
 
   # The buyer confirms they contacted the supplier (by email, phone, …)
@@ -36,10 +34,57 @@ class RfqInvitationsController < ApplicationController
                 notice: t("rfq_invitations.flash.sent", name: @supplier.name), status: :see_other
   end
 
+  # The date by which suppliers are asked to answer (empty = none); not in the past
+  def due
+    authorize @approval, :due?, policy_class: RfqInvitationPolicy
+    date = parse_date(params[:rfq_due_on])
+    if params[:rfq_due_on].present? && (date.nil? || date < Date.current)
+      return redirect_to(approval_rfq_invitations_path(@approval), alert: t("reply_tracking.flash.bad_date"),
+                                                                   status: :see_other)
+    end
+
+    @approval.update!(rfq_due_on: date)
+    redirect_to approval_rfq_invitations_path(@approval),
+                notice: t(date ? "reply_tracking.flash.due_set" : "reply_tracking.flash.due_cleared",
+                          date: (l(date, format: :long) if date)), status: :see_other
+  end
+
+  # The supplier said no: out of the "waiting" list; reopen takes it back
+  def decline
+    update_invitation(:decline?, "reply_tracking.flash.declined") { |invitation| invitation.decline!(by: current_user) }
+  end
+
+  def reopen
+    update_invitation(:reopen?, "reply_tracking.flash.reopened", &:reopen!)
+  end
+
+  # A reminder went out (the buyer sent it from their own mailbox)
+  def remind
+    update_invitation(:remind?, "reply_tracking.flash.reminded", to: :show) do |invitation|
+      invitation.remind!(by: current_user)
+    end
+  end
+
   private
 
   def set_approval
     @approval = Approval.find(params[:approval_id])
+  end
+
+  def update_invitation(query, notice_key, to: :index)
+    load_supplier_and_invitation
+    authorize @invitation, query, policy_class: RfqInvitationPolicy
+
+    @invitation.save! if @invitation.new_record?
+    yield @invitation
+    target = to == :show ? approval_rfq_invitation_path(@approval, @supplier) : approval_rfq_invitations_path(@approval)
+    redirect_to target, notice: t(notice_key, name: @supplier.name), status: :see_other
+  end
+
+  def parse_date(value)
+    Date.iso8601(value.to_s) if value.present?
+  rescue ArgumentError
+    nil
   end
 
   # Suppliers on the frozen snapshot, in group order
