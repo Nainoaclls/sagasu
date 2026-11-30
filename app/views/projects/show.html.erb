@@ -7,8 +7,10 @@
   <nav aria-label="Breadcrumb" class="mb-3 d-flex justify-content-between flex-wrap gap-2">
     <%= link_to projects_path, class: "small" do %><%= icon("fa-arrow-left") %> <%= t("projects.show.all_projects") %><% end %>
     <div class="d-flex flex-wrap align-items-center gap-3 small">
-      <%= link_to project_activity_path(@project) do %><%= icon("fa-clock-rotate-left") %> <%= t("project_activities.show.link") %><% end %>
-      <%# Rare actions live in one menu; the daily ones (activity, next step) stay in view %>
+      <% messages = @project.project_messages.size %>
+      <%= link_to project_activity_path(@project) do %><%= icon("fa-comments") %>
+        <%= messages.positive? ? t("project_activities.show.link_count", count: messages) : t("project_activities.show.link") %><% end %>
+      <%# Rare actions live in one menu; the daily ones (conversation, next step) stay in view %>
       <% if policy(@project).edit? || policy(@project).duplicate? || policy(@project).destroy? %>
         <div class="dropdown">
           <button class="btn btn-quiet btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"
@@ -72,6 +74,4 @@
       <%= render "projects/bidder_list", project: @project, approvers: @approvers %>
     </aside>
   </div>
-
-  <%= render "projects/thread", project: @project %>
 </div>

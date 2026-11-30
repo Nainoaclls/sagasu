@@ -12,8 +12,15 @@
     </div>
   </header>
 
-  <ol class="sg-activity card card-body" aria-label="<%= t("project_activities.show.list_label") %>">
+  <%# Live messages are appended here for everyone on the page (see ProjectMessage) %>
+  <%= turbo_stream_from @project, :project_messages %>
+  <ol id="conversation_feed" class="sg-activity card card-body" role="log" aria-live="polite"
+      aria-label="<%= t("project_activities.show.list_label") %>">
     <% @events.each do |event| %>
+      <% if event.kind == :message %>
+        <%= render "project_messages/project_message", project_message: event.message %>
+        <% next %>
+      <% end %>
       <li class="sg-activity-item">
         <span class="sg-activity-icon is-<%= event.kind %>"><%= icon(activity_icon(event.kind)) %></span>
         <div>
@@ -37,4 +44,8 @@
       </li>
     <% end %>
   </ol>
+
+  <section id="composer" class="card card-body mt-3">
+    <%= render "projects/thread_form", project: @project, message: @project.project_messages.build %>
+  </section>
 </div>

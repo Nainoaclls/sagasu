@@ -1,4 +1,4 @@
-# The project thread: the buyer and the approvers discuss a project. Text only, no bots.
+# The project conversation: the buyer and the approvers discuss a project. Text only, no bots.
 class ProjectMessagesController < ApplicationController
   # Chat bursts are cheap but noisy: a few messages per minute per user.
   rate_limit to: 10, within: 1.minute, only: :create,
@@ -14,13 +14,14 @@ class ProjectMessagesController < ApplicationController
     if @message.save
       respond_to do |format|
         format.turbo_stream { render turbo_stream: form_stream(@project.project_messages.build) }
-        format.html { redirect_to @project, anchor: "thread", status: :see_other }
+        format.html { redirect_to project_activity_path(@project, anchor: "composer"), status: :see_other }
       end
     else
       respond_to do |format|
         format.turbo_stream { render turbo_stream: form_stream(@message), status: :unprocessable_entity }
         format.html do
-          redirect_to @project, anchor: "thread", alert: @message.errors.full_messages.to_sentence, status: :see_other
+          redirect_to project_activity_path(@project, anchor: "composer"),
+                      alert: @message.errors.full_messages.to_sentence, status: :see_other
         end
       end
     end
