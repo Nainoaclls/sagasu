@@ -23,7 +23,7 @@
     <p class="visually-hidden" role="status" aria-live="polite" data-palette-target="status"></p>
 
     <div class="sg-palette-body">
-      <turbo-frame id="palette_list" src="<%= palette_path %>" loading="lazy">
+      <turbo-frame id="palette_list" src="<%= palette_path %>" loading="lazy" data-palette-target="frame">
         <p class="sg-caption px-3"><%= t("palette.loading") %></p>
       </turbo-frame>
       <%# Shown only while something is typed: hands the text over to the suppliers search %>

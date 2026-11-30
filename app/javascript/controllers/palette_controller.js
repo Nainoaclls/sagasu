@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // (lazy Turbo Frame), the filtering happens here. Everything is a plain link, so Enter, arrows and
 // Esc are the only keys to handle; without JavaScript the bar's links still reach every page.
 export default class extends Controller {
-  static targets = ["dialog", "input", "item", "status"]
+  static targets = ["dialog", "input", "item", "status", "frame"]
   static values = { countTemplate: String, supplierTemplate: String }
 
   shortcut(event) {
@@ -17,6 +17,8 @@ export default class extends Controller {
 
   open() {
     if (!this.dialogTarget.open) this.dialogTarget.showModal()
+    // Load the list now rather than waiting for the frame's own visibility check (lazy loading)
+    if (this.hasFrameTarget && this.frameTarget.getAttribute("loading") === "lazy") this.frameTarget.loading = "eager"
     this.inputTarget.focus()
     this.inputTarget.select()
     this.filter()
