@@ -1,0 +1,13 @@
+ja:
+  todo:
+    title: "やること"
+    empty: "すべて完了しています。"
+    review: "確認する"
+    continue: "続ける"
+    open_queue: "承認待ちを開く"
+    send_invitations: "招待を送る"
+    approvals:
+      other: "承認待ちの入札先リストが%{count}件あります。"
+    returned_html: "%{project}は%{approver}さんに差し戻されました。"
+    invitations_html: "%{project}のサプライヤーに連絡しましょう。"
+    invitations_progress: "%{total}社中%{sent}社に送信済み"

@@ -21,7 +21,7 @@ class ProjectNextAction
 
     ungrouped = @project.ungrouped_items.size
     return Step.new(key: :ungrouped, target: "materials", remaining: ungrouped) if ungrouped.positive?
-    return Step.new(key: :pick_suppliers, target: "groups") if @project.selected_suppliers_count.zero?
+    return Step.new(key: :pick_suppliers, target: "groups") if @project.selected_suppliers_size.zero?
 
     Step.new(key: :send, target: "bidder_list")
   end
