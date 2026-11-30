@@ -57,6 +57,30 @@ class SupplierComparisonTest < ActionDispatch::IntegrationTest
     assert_select "td", text: /4 days.*Shortest lead time/m
   end
 
+  test "the candidates with coordinates appear on a map, when a Mapbox token is set" do
+    @good.update!(latitude: 35.6667, longitude: 139.8167)
+    @far.update!(latitude: 43.06, longitude: 141.35)
+    @declined.update!(latitude: 34.69, longitude: 135.5) # declined: not a candidate, not on the map
+
+    previous = ENV["MAPBOX_ACCESS_TOKEN"]
+    begin
+      ENV["MAPBOX_ACCESS_TOKEN"] = "test-token"
+      get item_group_comparison_path(@group)
+      assert_select "[data-controller='map'][data-map-token-value='test-token']"
+      markers = css_select("[data-controller='map']").first["data-map-markers-value"]
+      assert_includes markers, "Kanto Bricks"
+      assert_includes markers, "Hokkaido Clay"
+      assert_not_includes markers, "Declined Co"
+      assert_not_includes markers, "Bare Bones" # no coordinates
+
+      ENV["MAPBOX_ACCESS_TOKEN"] = nil
+      get item_group_comparison_path(@group)
+      assert_select "[data-controller='map']", false
+    ensure
+      ENV["MAPBOX_ACCESS_TOKEN"] = previous
+    end
+  end
+
   test "the table lists the candidates but not declined suggestions" do
     get item_group_comparison_path(@group)
 

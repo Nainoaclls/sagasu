@@ -14,6 +14,7 @@
   </header>
 
   <% if @comparison.comparable? %>
+    <%= render "suppliers/map", suppliers: @map_suppliers, title: t("supplier_comparison.map_title") %>
     <div class="card table-responsive">
       <table class="table align-top mb-0">
         <caption class="visually-hidden"><%= t("supplier_comparison.caption", group: group.title) %></caption>
