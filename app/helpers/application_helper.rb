@@ -71,7 +71,7 @@ module ApplicationHelper
     created: "fa-folder-plus", submitted: "fa-paper-plane",
     approved: "fa-circle-check", returned: "fa-rotate-left", withdrawn: "fa-ban",
     step_approved: "fa-check",
-    invited: "fa-envelope-open-text", awarded: "fa-trophy", message: "fa-comment-dots",
+    invited: "fa-envelope-open-text", awarded: "fa-trophy", message: "fa-comment-dots", reminder: "fa-bell",
     grouping: "fa-layer-group", suggestion: "fa-wand-magic-sparkles"
   }.freeze
 

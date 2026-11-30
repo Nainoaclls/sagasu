@@ -9,6 +9,12 @@
               suppliers: t("approvals.decision.suppliers", count: approval.snapshot_supplier_count),
               groups: t("approvals.decision.groups", count: approval.snapshot_groups.size)) %>
       </p>
+      <% if approval.decision_due_on %>
+        <p class="mb-0 small">
+          <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(approval.decision_due_on, format: :long)) %>
+          <% if approval.decision_overdue? %><%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: approval.overdue_days)) %><% end %>
+        </p>
+      <% end %>
       <% if approval.snapshot["buyer_comment"].present? %>
         <p class="sg-buyer-comment"><%= icon("fa-comment") %> “<%= approval.snapshot["buyer_comment"] %>”</p>
       <% end %>

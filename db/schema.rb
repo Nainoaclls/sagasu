@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_050500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_060000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -85,6 +85,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_050500) do
     t.datetime "updated_at", null: false
     t.string "circuit", default: "parallel", null: false
     t.date "rfq_due_on"
+    t.date "decision_due_on"
+    t.datetime "reminded_at"
     t.index ["approver_id", "status"], name: "index_approvals_on_approver_id_and_status"
     t.index ["approver_id"], name: "index_approvals_on_approver_id"
     t.index ["project_id"], name: "index_approvals_on_project_id"

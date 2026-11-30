@@ -7,6 +7,9 @@ class ApprovalsController < ApplicationController
       approval.steps.any? { |step| step.pending? && step.approver_id == current_user.id }
     end
     @waiting, @decided = rest.partition(&:pending?)
+    # Most urgent first: the earliest date wanted, then the oldest request
+    no_date = Date.new(9999, 12, 31)
+    @pending = @pending.sort_by { |approval| [approval.decision_due_on || no_date, approval.created_at] }
   end
 
   # Story 12: the buyer sends the bidder list for approval, to one or several approvers
@@ -21,12 +24,27 @@ class ApprovalsController < ApplicationController
                                    status: :see_other)
     end
 
+    due_on = parse_date(params.dig(:approval, :decision_due_on))
     @project.submit_for_approval!(approvers: approvers, circuit: params.dig(:approval, :circuit).presence,
-                                  comment: params.dig(:approval, :buyer_comment))
+                                  comment: params.dig(:approval, :buyer_comment), due_on: due_on)
     redirect_to @project, notice: t("flashes.approvals.sent", name: approvers.map(&:name).to_sentence),
                           status: :see_other
   rescue ActiveRecord::RecordInvalid => e
     redirect_to @project, alert: e.record.errors.full_messages.to_sentence, status: :see_other
+  end
+
+  # The buyer nudges the approvers whose decision is awaited: a notification each, once a day at most
+  def remind
+    @approval = Approval.find(params[:id])
+    authorize @approval
+
+    if @approval.remindable?
+      @approval.remind!(by: current_user)
+      redirect_to @approval.project, notice: t("decision_deadline.flash.reminded", names: @approval.waiting_for_names),
+                                     status: :see_other
+    else
+      redirect_to @approval.project, alert: t("decision_deadline.flash.too_soon"), status: :see_other
+    end
   end
 
   # The approval form as a PDF, generated on demand from the frozen snapshot (no AI involved)
@@ -68,6 +86,13 @@ class ApprovalsController < ApplicationController
   end
 
   private
+
+  # An empty or unreadable date means "no date wanted"
+  def parse_date(value)
+    Date.iso8601(value.to_s) if value.present?
+  rescue ArgumentError
+    nil
+  end
 
   # The approver's own step is approved/returned; in a circuit the whole approval may still wait for others.
   def decision_notice(decision)

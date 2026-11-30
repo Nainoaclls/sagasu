@@ -18,6 +18,11 @@ class ApprovalPolicy < ApplicationPolicy
     record.project.user_id == user.id && record.pending?
   end
 
+  # The buyer who sent it reminds the approvers whose decision is awaited
+  def remind?
+    withdraw?
+  end
+
   # The approval form (PDF) belongs to the buyer who sent it and the circuit's approvers.
   # A withdrawn submission has no decision to put on a form.
   def document?

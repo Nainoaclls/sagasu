@@ -1,0 +1,26 @@
+en:
+  decision_deadline:
+    form_label: "Decision wanted by"
+    form_hint: "Optional. The approvers see it, and you are told when it passes."
+    wanted_by: "Decision wanted by %{date}"
+    overdue:
+      one: "1 day overdue"
+      other: "%{count} days overdue"
+    remind: "Remind %{names}"
+    reminded_ago: "Approvers reminded %{time} ago. You can remind them again tomorrow."
+    flash:
+      reminded: "Reminder sent to %{names}."
+      too_soon: "The approvers were already reminded in the last 24 hours."
+  todo:
+    open_project: "Open the project"
+    decision_late_html: "%{project} is still waiting for %{names}."
+  notifications:
+    messages:
+      reminder: "%{actor} reminds you to decide on “%{project}”"
+  activerecord:
+    errors:
+      models:
+        approval:
+          attributes:
+            decision_due_on:
+              past: "cannot be in the past"

@@ -16,8 +16,35 @@ class Approval < ApplicationRecord
   validates :comment, presence: { message: :required_to_return }, if: :returned?
   validate :approver_has_approver_role
   validate :single_pending_approval, on: :create
+  validate :decision_due_on_not_past, on: :create
 
   scope :recent_first, -> { order(created_at: :desc) }
+
+  # The buyer may nudge the approvers who can act now, but not more than once a day
+  REMINDER_INTERVAL = 1.day
+
+  # Past the date the buyer asked a decision by (nothing is late without a date)
+  def decision_overdue?
+    pending? && decision_due_on.present? && Date.current > decision_due_on
+  end
+
+  def overdue_days
+    (Date.current - decision_due_on).to_i if decision_overdue?
+  end
+
+  def remindable?
+    pending? && (reminded_at.nil? || reminded_at < REMINDER_INTERVAL.ago)
+  end
+
+  # A "reminder" notification to each approver whose step is pending (the others are not waited for yet)
+  def remind!(by:)
+    with_lock do
+      actionable_steps.each do |step|
+        Notification.notify!(user: step.approver, project: project, kind: :reminder, actor: by)
+      end
+      update!(reminded_at: Time.current)
+    end
+  end
 
   # Story 14 (single-approver shortcut): decide the step of the approval's first approver.
   def decide!(decision:, comment: nil)
@@ -110,6 +137,10 @@ class Approval < ApplicationRecord
 
   def approver_has_approver_role
     errors.add(:approver, :approver_role) unless approver&.approver?
+  end
+
+  def decision_due_on_not_past
+    errors.add(:decision_due_on, :past) if decision_due_on && decision_due_on < Date.current
   end
 
   def single_pending_approval

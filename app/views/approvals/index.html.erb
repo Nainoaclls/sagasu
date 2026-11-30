@@ -29,6 +29,14 @@
                 <li><%= t("approvals.index.suppliers_html", count: approval.snapshot_supplier_count) %></li>
                 <li><%= t("approvals.index.materials_html", count: approval.project.items.size) %></li>
               </ul>
+              <% if approval.decision_due_on %>
+                <p class="small mb-2">
+                  <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(approval.decision_due_on, format: :long)) %>
+                  <% if approval.decision_overdue? %>
+                    <%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: approval.overdue_days)) %>
+                  <% end %>
+                </p>
+              <% end %>
               <% if approval.snapshot["buyer_comment"].present? %>
                 <p class="sg-buyer-comment small"><%= icon("fa-comment") %> “<%= approval.snapshot["buyer_comment"] %>”</p>
               <% end %>

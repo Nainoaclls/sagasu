@@ -1,0 +1,26 @@
+fr:
+  decision_deadline:
+    form_label: "Décision souhaitée avant le"
+    form_hint: "Facultatif. Les approbateurs la voient, et vous êtes prévenu quand elle est dépassée."
+    wanted_by: "Décision souhaitée avant le %{date}"
+    overdue:
+      one: "1 jour de retard"
+      other: "%{count} jours de retard"
+    remind: "Relancer %{names}"
+    reminded_ago: "Approbateurs relancés il y a %{time}. Vous pourrez les relancer demain."
+    flash:
+      reminded: "Relance envoyée à %{names}."
+      too_soon: "Les approbateurs ont déjà été relancés dans les dernières 24 heures."
+  todo:
+    open_project: "Ouvrir le projet"
+    decision_late_html: "%{project} attend toujours %{names}."
+  notifications:
+    messages:
+      reminder: "%{actor} vous rappelle de décider sur « %{project} »"
+  activerecord:
+    errors:
+      models:
+        approval:
+          attributes:
+            decision_due_on:
+              past: "ne peut pas être dans le passé"

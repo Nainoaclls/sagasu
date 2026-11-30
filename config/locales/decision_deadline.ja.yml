@@ -1,0 +1,25 @@
+ja:
+  decision_deadline:
+    form_label: "判断の希望日"
+    form_hint: "任意。承認者に表示され、期限を過ぎるとお知らせします。"
+    wanted_by: "判断の希望日：%{date}"
+    overdue:
+      other: "%{count}日超過"
+    remind: "%{names}に催促する"
+    reminded_ago: "承認者に%{time}前に催促しました。明日もう一度催促できます。"
+    flash:
+      reminded: "%{names}に催促を送りました。"
+      too_soon: "承認者には直近24時間以内にすでに催促しています。"
+  todo:
+    open_project: "プロジェクトを開く"
+    decision_late_html: "%{project}は%{names}さんの判断をまだ待っています。"
+  notifications:
+    messages:
+      reminder: "%{actor}さんが「%{project}」の判断をお願いしています"
+  activerecord:
+    errors:
+      models:
+        approval:
+          attributes:
+            decision_due_on:
+              past: "は過去の日付にできません"
