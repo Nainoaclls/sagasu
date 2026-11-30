@@ -1,0 +1,29 @@
+fr:
+  purchase_order:
+    title: "Bon de commande"
+    link: "Bon de commande (PDF)"
+    labels:
+      project: "Projet"
+      rfq: "RFQ"
+      rfq_value: "Approbation n°%{id} du %{date}"
+      buyer: "Acheteur"
+      issued_on: "Édité le"
+      supplier: "Fournisseur"
+      supplier_name: "Nom"
+      address: "Adresse"
+      contact: "Contact"
+      terms: "Conditions"
+      price: "Prix"
+      lead_time: "Délai proposé"
+      lead_time_value:
+        one: "%{count} jour"
+        other: "%{count} jours"
+      awarded_on: "Attribué le"
+      conditions: "Conditions de l'offre"
+      buyer_approval: "Approbation de l'acheteur"
+    columns:
+      description: "Description"
+      quantity: "Qté"
+      unit: "Unité"
+    footer:
+      generated_at: "Généré le %{time}"
