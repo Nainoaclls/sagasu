@@ -21,6 +21,17 @@
     <div class="col-lg-8">
       <section class="card card-body" aria-labelledby="message-title">
         <h2 id="message-title" class="h5 mb-3"><%= icon("fa-file-lines") %> <%= t("rfq_invitations.show.message") %></h2>
+        <%# The message is written in the supplier's language by default; the buyer can switch (the copy and
+            e-mail buttons follow) %>
+        <nav class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="<%= t("rfq_invitations.show.language") %>">
+          <span class="small text-body-secondary"><%= icon("fa-language") %> <%= t("rfq_invitations.show.language") %></span>
+          <% { "ja" => t("shared.locale_switcher.japanese"), "en" => t("shared.locale_switcher.english"),
+               "fr" => t("shared.locale_switcher.french") }.each do |code, name| %>
+            <%= link_to name, approval_rfq_invitation_path(@approval, @supplier, lang: code),
+                        class: "btn btn-sm #{@language == code ? 'btn-primary' : 'btn-outline-primary'}",
+                        "aria-current": (@language == code ? "true" : nil), lang: code %>
+          <% end %>
+        </nav>
         <p><strong><%= t("rfq_invitations.show.subject_label") %></strong> <%= @builder.subject %></p>
         <div class="border rounded p-3 bg-body-tertiary" data-controller="clipboard"
              data-clipboard-text-value="<%= [@builder.subject, "", @builder.body].join("\n") %>"

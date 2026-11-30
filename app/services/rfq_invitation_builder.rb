@@ -5,13 +5,23 @@ class RfqInvitationBuilder
   # Raised when the supplier is on none of the snapshot groups: no list, no email.
   class MissingMaterialList < StandardError; end
 
-  def initialize(approval:, supplier:)
+  # The languages an invitation can be written in (the texts live in the rfq_invitations locales)
+  LANGUAGES = %w[ja en fr].freeze
+
+  # The supplier's own language: Japanese for suppliers in Japan, English otherwise
+  def self.default_language(supplier)
+    supplier.country.to_s.casecmp?("Japan") ? "ja" : "en"
+  end
+
+  # locale: the language of the text; nil follows the current language at the time the text is built
+  def initialize(approval:, supplier:, locale: nil)
     @approval = approval
     @supplier = supplier
+    @locale = locale
   end
 
   def rfq_reference
-    approval.project.erp_rfq.presence || I18n.t("rfq_invitations.default_reference")
+    approval.project.erp_rfq.presence || I18n.t("rfq_invitations.default_reference", locale: locale)
   end
 
   def project_title
@@ -39,18 +49,22 @@ class RfqInvitationBuilder
   end
 
   def subject
-    I18n.t("rfq_invitations.subject", rfq_reference: rfq_reference, project_title: project_title)
+    I18n.t("rfq_invitations.subject", locale: locale, rfq_reference: rfq_reference, project_title: project_title)
   end
 
   def body
     list = material_list
     raise MissingMaterialList, "supplier ##{supplier.id} is on no group of approval ##{approval.id}" if list.blank?
 
-    I18n.t("rfq_invitations.body", supplier_name: supplier.name, rfq_reference: rfq_reference,
+    I18n.t("rfq_invitations.body", locale: locale, supplier_name: supplier.name, rfq_reference: rfq_reference,
                                    project_title: project_title, material_list: list, buyer_name: buyer_name)
   end
 
   private
 
   attr_reader :approval, :supplier
+
+  def locale
+    @locale || I18n.locale
+  end
 end
