@@ -48,7 +48,8 @@ class TodoList
 
   # Approved bidder lists: first the suppliers late in answering (reminders), else those not all contacted yet
   def invitation_items
-    @projects.select(&:approved?).filter_map do |project|
+    # An order already placed asks nothing more of the buyer
+    @projects.select { |project| project.approved? && !project.closed? }.filter_map do |project|
       approval = project.approvals.select(&:approved?).last
       next unless approval
 

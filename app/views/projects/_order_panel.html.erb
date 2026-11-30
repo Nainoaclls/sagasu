@@ -1,0 +1,55 @@
+<%# The end of the journey, on the invitations page: what the contract represents against the budget, and
+    placing the order. project = the project; only its owner reaches this page (RfqInvitationPolicy). %>
+<% budget = ProjectBudget.new(project) %>
+<% offer = budget.offer %>
+<section class="card card-body mb-3" aria-labelledby="order-title">
+  <h2 id="order-title" class="h6 mb-2"><%= icon("fa-box") %> <%= t("close_order.title") %>
+    <% if project.closed? %><%= badge(:success, "fa-check", t("close_order.placed")) %><% end %>
+  </h2>
+
+  <% if offer %>
+    <p class="mb-2">
+      <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.price.present? ? money(offer.price, budget.awarded_currency) : t("offers.index.price_to_confirm"))) %>
+      <% if offer.lead_time_days %> · <%= t("suppliers.show.lead_time_days", count: offer.lead_time_days) %><% end %>
+    </p>
+
+    <% if budget.comparable? %>
+      <% percent = (budget.share * 100).round %>
+      <div class="progress mb-1" role="progressbar" aria-label="<%= t("close_order.gauge_label", amount: money(budget.awarded, budget.currency), budget: money(budget.amount, budget.currency)) %>"
+           aria-valuenow="<%= [percent, 100].min %>" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-<%= budget.tone == :success ? 'success' : budget.tone %>" style="width: <%= [percent, 100].min %>%"></div>
+      </div>
+      <p class="small mb-2">
+        <%= t("close_order.gauge_label", amount: money(budget.awarded, budget.currency), budget: money(budget.amount, budget.currency)) %>
+        (<%= percent %>%) ·
+        <% if budget.over? %>
+          <strong class="text-danger"><%= icon("fa-triangle-exclamation") %> <%= t("close_order.over", amount: money(-budget.remaining, budget.currency)) %></strong>
+        <% else %>
+          <%= t("close_order.left", amount: money(budget.remaining, budget.currency)) %>
+        <% end %>
+      </p>
+    <% elsif budget.amount.blank? || !budget.amount.positive? %>
+      <p class="small text-body-secondary mb-2"><%= icon("fa-circle-info") %> <%= t("close_order.no_budget") %></p>
+    <% elsif budget.awarded.present? %>
+      <p class="small text-body-secondary mb-2"><%= icon("fa-circle-info") %> <%= t("close_order.other_currency", currency: budget.currency) %></p>
+    <% end %>
+
+    <% if project.closed? %>
+      <p class="small mb-0">
+        <%= t("close_order.placed_on", date: l(project.closed_at, format: :long)) %>
+        <% if policy(project).reopen_order? %>
+          <%= button_to reopen_order_project_path(project), method: :patch, class: "btn btn-link btn-sm p-0 align-baseline", form_class: "d-inline" do %>
+            <%= t("close_order.reopen") %>
+          <% end %>
+        <% end %>
+      </p>
+    <% elsif policy(project).place_order? %>
+      <%= button_to place_order_project_path(project), method: :patch, class: "btn btn-accent btn-sm",
+                    form: { data: { turbo_confirm: t("close_order.confirm", name: offer.supplier.name) } } do %>
+        <%= icon("fa-box") %> <%= t("close_order.place") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="small text-body-secondary mb-0"><%= icon("fa-circle-info") %> <%= t("close_order.none_yet") %></p>
+  <% end %>
+</section>

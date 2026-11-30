@@ -1,0 +1,24 @@
+ja:
+  close_order:
+    title: "発注と予算"
+    placed: "発注済み"
+    awarded_html: "<strong>%{name}</strong>に<strong>%{amount}</strong>で発注先を決定しました。"
+    gauge_label: "予算%{budget}のうち%{amount}"
+    over: "予算を%{amount}超過"
+    left: "残り%{amount}"
+    no_budget: "プロジェクトに予算が設定されていないため、比較できません。"
+    other_currency: "見積は予算の通貨（%{currency}）ではないため比較しません（為替レートは推測しません）。"
+    none_yet: "発注先はまだ決まっていません。見積が揃ったら、サプライヤーのページから決定してください。"
+    place: "発注済みにする"
+    confirm: "%{name}への発注を済ませたことにしますか？プロジェクトは完了となり、招待や回答の確認は表示されなくなります。"
+    placed_on: "%{date}に発注済み。"
+    reopen: "再開する"
+    flash:
+      placed: "発注済みにしました。"
+      reopened: "発注を再開しました。"
+  project_activities:
+    events:
+      ordered: "%{actor}さんが%{supplier}に発注しました"
+  errors:
+    messages:
+      cannot_place_order: "発注を済ませられるのは、発注先を決定した後です。"

@@ -1,0 +1,24 @@
+fr:
+  close_order:
+    title: "Commande et budget"
+    placed: "Commande passée"
+    awarded_html: "Marché attribué à <strong>%{name}</strong> pour <strong>%{amount}</strong>."
+    gauge_label: "%{amount} sur un budget de %{budget}"
+    over: "%{amount} de dépassement"
+    left: "%{amount} restants"
+    no_budget: "Aucun budget n'est défini sur le projet : rien à comparer avec le marché."
+    other_currency: "L'offre n'est pas en %{currency}, la devise du budget : elle n'est pas comparée (aucun taux de change n'est deviné)."
+    none_yet: "Aucun marché attribué pour l'instant. Attribuez-le depuis la page d'un fournisseur quand les offres sont arrivées."
+    place: "Marquer la commande comme passée"
+    confirm: "Marquer la commande avec %{name} comme passée ? Le projet est alors terminé et Sagasu ne vous demande plus d'invitations ni de réponses."
+    placed_on: "Commande passée le %{date}."
+    reopen: "Rouvrir"
+    flash:
+      placed: "Commande marquée comme passée."
+      reopened: "La commande est de nouveau ouverte."
+  project_activities:
+    events:
+      ordered: "%{actor} a passé la commande à %{supplier}"
+  errors:
+    messages:
+      cannot_place_order: "La commande peut être passée une fois le marché attribué."
