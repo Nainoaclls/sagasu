@@ -1,0 +1,7 @@
+en:
+  item_undo:
+    message: "“%{item}” removed."
+    button: "Undo"
+    restoring: "Restoring…"
+    restored: "“%{item}” is back."
+    expired: "This undo is no longer available. Add the material again."

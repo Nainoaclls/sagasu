@@ -1,0 +1,17 @@
+<%# Toast after a material was removed, with the undo button (items#restore). Stays longer than a plain toast;
+    Bootstrap pauses the timer on hover and focus. project, item = the removed Item (kept in memory), token = Item#undo_token %>
+<% css, = flash_toasts.fetch(:notice) %>
+<div class="toast text-bg-dark border-0 sg-toast <%= css %>" role="status" aria-atomic="true"
+     data-controller="toast" data-bs-delay="10000">
+  <div class="d-flex align-items-start">
+    <div class="toast-body d-flex flex-wrap align-items-center gap-2">
+      <%= icon("fa-trash-can") %>
+      <span><%= t("item_undo.message", item: item.description) %></span>
+      <%= button_to restore_project_items_path(project), params: { token: token }, class: "btn btn-sm btn-light",
+                    form_class: "d-inline", data: { turbo_submits_with: t("item_undo.restoring") } do %>
+        <%= icon("fa-rotate-left") %> <%= t("item_undo.button") %>
+      <% end %>
+    </div>
+    <button type="button" class="btn-close btn-close-white me-2 mt-2 ms-auto" data-bs-dismiss="toast" aria-label="<%= t("shared.toast.dismiss") %>"></button>
+  </div>
+</div>

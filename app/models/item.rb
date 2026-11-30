@@ -7,6 +7,25 @@ class Item < ApplicationRecord
   validates :quantity, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validate :group_in_same_project
 
+  UNDO_FIELDS = %i[project_id item_group_id description quantity unit_of_measure erp_material].freeze
+  UNDO_WINDOW = 2.minutes
+
+  # Removing a material has no confirmation dialog: the toast offers an undo instead. The token is the
+  # material itself, signed and short-lived (nothing is stored), so only the server can mint one.
+  def undo_token
+    Rails.application.message_verifier(:item_undo).generate(slice(*UNDO_FIELDS).as_json, expires_in: UNDO_WINDOW)
+  end
+
+  # The material back in `project`, or nil when the token is forged, expired or from another project.
+  # Its group is kept only if it still exists (a regrouping replaces the groups).
+  def self.restore_from(token, project)
+    fields = Rails.application.message_verifier(:item_undo).verified(token.to_s)
+    return unless fields && fields["project_id"] == project.id
+
+    fields["item_group_id"] = nil unless project.item_groups.exists?(fields["item_group_id"])
+    project.items.create(fields.except("project_id"))
+  end
+
   def quantity_label
     return I18n.t("items.quantity_to_confirm") if quantity.nil?
 

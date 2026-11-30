@@ -6,3 +6,6 @@
 <%= turbo_stream.replace "groups", partial: "projects/groups", locals: { project: @project, can_edit: can_edit } %>
 <%= turbo_stream.replace "bidder_list", partial: "projects/bidder_list", locals: { project: @project, approvers: @approvers } %>
 <%= render "shared/stream_toasts" %>
+<% if @undo_token %>
+  <%= turbo_stream.append "toasts", partial: "items/undo_toast", locals: { project: @project, item: @removed_item, token: @undo_token } %>
+<% end %>
