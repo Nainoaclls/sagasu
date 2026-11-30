@@ -111,6 +111,45 @@ class OffersTest < ActionDispatch::IntegrationTest
     assert_not Offer.exists?(supplier: stranger)
   end
 
+  test "the attached quote opens only for the owner, through the policy" do
+    approve!
+    sign_in_as @buyer
+    file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/quote.pdf"), "application/pdf")
+    post approval_offers_path(@approval), params: { offer: { supplier_id: @supplier.id, price: 10, document: file } }
+    offer = @approval.offers.find_by!(supplier: @supplier)
+    assert offer.document.attached?
+
+    get approval_rfq_invitation_path(@approval, @supplier)
+    assert_select "a[href=?]", document_approval_offer_path(@approval, offer)
+
+    get document_approval_offer_path(@approval, offer)
+    assert_response :see_other
+    assert_match %r{/rails/active_storage/}, response.location
+
+    sign_in_as @approver
+    get document_approval_offer_path(@approval, offer)
+    assert_redirected_to projects_path
+  end
+
+  test "an offer without a quote has nothing to open" do
+    approve!
+    offer = @approval.offers.create!(supplier: @supplier, price: 5)
+    sign_in_as @buyer
+
+    get document_approval_offer_path(@approval, offer)
+    assert_response :not_found
+  end
+
+  test "a quote over 10 MB is refused" do
+    approve!
+    offer = @approval.offers.build(supplier: @supplier, price: 5)
+    offer.document.attach(io: StringIO.new("%PDF-1.4\n" + ("a" * Offer::MAX_DOCUMENT_SIZE)),
+                          filename: "big.pdf", content_type: "application/pdf")
+
+    assert_not offer.valid?
+    assert_includes offer.errors[:document], "must be 10 MB or less"
+  end
+
   test "the quote must be a PDF" do
     approve!
     sign_in_as @buyer

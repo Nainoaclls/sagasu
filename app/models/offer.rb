@@ -1,6 +1,8 @@
 # An offer received from a supplier after the RFQ invitation went out. Recorded by hand by the
 # buyer on the invitations page; the award (one per approval) is the buyer's decision.
 class Offer < ApplicationRecord
+  MAX_DOCUMENT_SIZE = 10.megabytes
+
   belongs_to :approval
   belongs_to :supplier
 
@@ -44,8 +46,8 @@ class Offer < ApplicationRecord
 
   def document_is_pdf
     return unless document.attached?
-    return if document.content_type == "application/pdf"
 
-    errors.add(:document, :pdf_only)
+    errors.add(:document, :pdf_only) unless document.content_type == "application/pdf"
+    errors.add(:document, :too_big) if document.byte_size > MAX_DOCUMENT_SIZE
   end
 end

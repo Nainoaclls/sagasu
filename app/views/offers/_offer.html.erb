@@ -27,6 +27,9 @@
     <%= f.input :document, as: :file, label: t("offers.form.document"), required: false,
                 hint: (offer.document.attached? ? t("offers.form.document_attached", name: offer.document.filename) : t("offers.form.document_hint")),
                 input_html: { accept: "application/pdf" } %>
+    <% if offer.persisted? && offer.document.attached? %>
+      <p class="small"><%= link_to document_approval_offer_path(approval, offer) do %><%= icon("fa-file-pdf") %> <%= t("offers.form.document_open") %><% end %></p>
+    <% end %>
     <div class="d-flex justify-content-end">
       <%= f.button :button, class: "btn btn-primary" do %>
         <%= icon("fa-floppy-disk") %> <%= t("offers.form.save") %>

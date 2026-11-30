@@ -12,6 +12,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Opening the attached quote: same audience as the offer itself
+  def document?
+    owner_of_approved?
+  end
+
   private
 
   def owner_of_approved?

@@ -13,7 +13,8 @@ fr:
       lead_time_days: "Délai (jours)"
       comment: "Commentaire"
       document: "Devis (PDF)"
-      document_hint: "Facultatif, PDF uniquement."
+      document_hint: "Facultatif, PDF uniquement, 10 Mo au maximum."
+      document_open: "Ouvrir le devis (PDF)"
       document_attached: "Fichier actuel : %{name} — choisissez-en un autre pour le remplacer."
       save: "Enregistrer l'offre"
     index:
@@ -33,3 +34,4 @@ fr:
           attributes:
             document:
               pdf_only: "doit être un PDF"
+              too_big: "ne doit pas dépasser 10 Mo"

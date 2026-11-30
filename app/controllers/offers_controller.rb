@@ -32,6 +32,15 @@ class OffersController < ApplicationController
     end
   end
 
+  # The supplier's quote: only after the policy says so, then handed over by Active Storage
+  def document
+    @offer = @approval.offers.find(params[:id])
+    authorize @offer
+    return head :not_found unless @offer.document.attached?
+
+    redirect_to rails_blob_path(@offer.document, disposition: "attachment"), status: :see_other
+  end
+
   private
 
   def set_approval

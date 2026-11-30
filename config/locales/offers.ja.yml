@@ -13,7 +13,8 @@ ja:
       lead_time_days: "納期（日数）"
       comment: "コメント"
       document: "見積書（PDF）"
-      document_hint: "任意、PDFのみ。"
+      document_hint: "任意、PDFのみ、10MBまで。"
+      document_open: "見積書（PDF）を開く"
       document_attached: "現在のファイル: %{name} — 差し替える場合は別のファイルを選択。"
       save: "見積を保存"
     index:
@@ -33,3 +34,4 @@ ja:
           attributes:
             document:
               pdf_only: "はPDFである必要があります"
+              too_big: "は10MB以下にしてください"

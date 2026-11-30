@@ -13,7 +13,8 @@ en:
       lead_time_days: "Lead time (days)"
       comment: "Comment"
       document: "Quote (PDF)"
-      document_hint: "Optional, PDF only."
+      document_hint: "Optional, PDF only, 10 MB at most."
+      document_open: "Open the quote (PDF)"
       document_attached: "Current file: %{name} — choose another to replace it."
       save: "Save the offer"
     index:
@@ -33,3 +34,4 @@ en:
           attributes:
             document:
               pdf_only: "must be a PDF"
+              too_big: "must be 10 MB or less"
