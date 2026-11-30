@@ -42,7 +42,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :group_suppliers, only: [:update]                    # 8
+  resources :group_suppliers, only: %i[update destroy]           # 8 (destroy: leave the comparison)
 
   resources :suppliers, only: %i[index show new create edit update] do # 9, 10 (+ buyers keep the records)
     resources :reviews, only: [:create] # 11

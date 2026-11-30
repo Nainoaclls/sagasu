@@ -23,6 +23,19 @@ class GroupSupplier < ApplicationRecord
 
   delegate :project, to: :item_group
 
+  # Taking a supplier out of a comparison (and the bidder list with it). An AI suggestion is kept as declined,
+  # so the feedback still helps the next suggestions; a supplier the buyer found by search is simply removed.
+  # Returns :declined or :removed.
+  def leave_comparison!
+    if ai_suggested?
+      update!(selected: false, feedback_reason: feedback_reason.presence || NO_REASON)
+      :declined
+    else
+      destroy!
+      :removed
+    end
+  end
+
   # An AI suggestion the buyer explicitly turned down (feedback loop for later runs).
   def rejected_suggestion?
     ai_suggested? && !selected? && feedback_reason.present?

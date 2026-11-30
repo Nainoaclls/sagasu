@@ -14,7 +14,9 @@
           <% if linked_ids.include?(supplier.id) %>
             <span class="badge rounded-pill border text-body-secondary"><%= t("suppliers.picker.already_in_group") %></span>
           <% else %>
-            <%= button_to item_group_group_suppliers_path(item_group), params: { group_supplier: { supplier_id: supplier.id } },
+            <%# from=comparison (the comparison page) brings the supplier in as a candidate, not onto the list %>
+            <%= button_to item_group_group_suppliers_path(item_group),
+                  params: { group_supplier: { supplier_id: supplier.id } }.merge(params[:from] == "comparison" ? { from: "comparison" } : {}),
                   class: "btn btn-outline-primary btn-sm", form: { data: { turbo_frame: "_top" } },
                   "aria-label": t("suppliers.picker.add_label", name: supplier.name, title: item_group.title) do %>
               <%= icon("fa-plus") %> <%= t("suppliers.picker.add") %>
