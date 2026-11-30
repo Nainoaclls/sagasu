@@ -1,0 +1,14 @@
+en:
+  todo:
+    title: "To do"
+    empty: "You are all caught up."
+    review: "Review"
+    continue: "Continue"
+    open_queue: "Open the queue"
+    send_invitations: "Send invitations"
+    approvals:
+      one: "1 bidder list is waiting for your decision."
+      other: "%{count} bidder lists are waiting for your decision."
+    returned_html: "%{project} was returned by %{approver}."
+    invitations_html: "Invite the suppliers of %{project}."
+    invitations_progress: "%{sent} of %{total} invitations sent"

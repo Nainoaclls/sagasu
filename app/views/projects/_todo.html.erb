@@ -1,0 +1,48 @@
+<%# What is waiting for the user (TodoList): one row per thing to do, each with the button that does it.
+    todo = a TodoList %>
+<section class="card card-body mb-4 sg-todo sg-reveal" aria-labelledby="todo-title">
+  <h2 id="todo-title" class="h5 mb-3"><%= icon("fa-list-check") %> <%= t("todo.title") %></h2>
+
+  <% if todo.empty? %>
+    <p class="text-body-secondary mb-0"><%= icon("fa-circle-check", class: "text-success") %> <%= t("todo.empty") %></p>
+  <% else %>
+    <ul class="sg-todo-list">
+      <% if todo.approvals_waiting.positive? %>
+        <li class="sg-todo-item">
+          <span class="sg-activity-icon is-submitted"><%= icon("fa-stamp") %></span>
+          <p><%= t("todo.approvals", count: todo.approvals_waiting) %></p>
+          <%= link_to t("todo.open_queue"), approvals_path, class: "btn btn-accent btn-sm" %>
+        </li>
+      <% end %>
+      <% todo.items.each do |item| %>
+        <li class="sg-todo-item">
+          <% case item.kind %>
+          <% when :returned %>
+            <span class="sg-activity-icon is-returned"><%= icon("fa-rotate-left") %></span>
+            <p>
+              <%# the _html key escapes the interpolated names; link_to output stays as markup %>
+              <%= t("todo.returned_html", project: link_to(item.project.title, project_path(item.project)),
+                                          approver: item.approval.approver.name) %>
+              <% if item.approval.comment.present? %><span class="sg-caption d-block">“<%= item.approval.comment %>”</span><% end %>
+            </p>
+            <%= link_to t("todo.review"), project_path(item.project), class: "btn btn-accent btn-sm" %>
+          <% when :invitations %>
+            <span class="sg-activity-icon is-approved"><%= icon("fa-envelope-open-text") %></span>
+            <p>
+              <%= t("todo.invitations_html", project: link_to(item.project.title, project_path(item.project))) %>
+              <span class="sg-caption d-block"><%= t("todo.invitations_progress", sent: item.sent, total: item.total) %></span>
+            </p>
+            <%= link_to t("todo.send_invitations"), approval_rfq_invitations_path(item.approval), class: "btn btn-accent btn-sm" %>
+          <% else %>
+            <span class="sg-activity-icon"><%= icon("fa-pen") %></span>
+            <p>
+              <%= link_to item.project.title, project_path(item.project) %>
+              <span class="sg-caption d-block"><%= t("next_action.#{item.step.key}.title") %></span>
+            </p>
+            <%= link_to t("todo.continue"), project_path(item.project, anchor: item.step.target), class: "btn btn-quiet btn-sm" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

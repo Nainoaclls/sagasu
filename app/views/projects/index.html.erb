@@ -14,6 +14,10 @@
     <% end %>
   </header>
 
+  <% if @projects.any? || !@todo.empty? %>
+    <%= render "projects/todo", todo: @todo %>
+  <% end %>
+
   <section class="row g-3 mb-5" aria-label="<%= t("projects.index.summary_label") %>">
     <% [[@stats.active_count, t("projects.index.kpi_active"), "fa-folder-open"],
         [@stats.shortlisted_count, t("projects.index.kpi_shortlisted"), "fa-list-check"],

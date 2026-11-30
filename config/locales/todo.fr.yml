@@ -1,0 +1,14 @@
+fr:
+  todo:
+    title: "À faire"
+    empty: "Vous êtes à jour."
+    review: "Examiner"
+    continue: "Continuer"
+    open_queue: "Ouvrir la file"
+    send_invitations: "Envoyer les invitations"
+    approvals:
+      one: "1 liste de soumissionnaires attend votre décision."
+      other: "%{count} listes de soumissionnaires attendent votre décision."
+    returned_html: "%{project} a été renvoyé par %{approver}."
+    invitations_html: "Invitez les fournisseurs de %{project}."
+    invitations_progress: "%{sent} invitation(s) envoyée(s) sur %{total}"

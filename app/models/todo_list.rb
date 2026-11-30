@@ -1,0 +1,56 @@
+# What is waiting for the user on the home page, most urgent first and capped, so the dashboard says
+# what to do before it shows numbers. A buyer sees their own projects that need a move (returned,
+# approved with invitations still to send, drafts with their next step); an approver sees how many
+# decisions are waiting (their queue is the approvals page).
+class TodoList
+  LIMIT = 5
+
+  # kind: :returned, :invitations or :draft. step: ProjectNextAction::Step (drafts). approval: the one
+  # that matters (the returned decision, the approved bidder list). sent/total: invitations progress.
+  Item = Struct.new(:kind, :project, :step, :approval, :sent, :total, keyword_init: true)
+
+  # projects: the user's visible projects, newest activity first, with items, groups, suppliers and approvals loaded
+  def initialize(user, projects)
+    @user = user
+    @projects = projects.select { |project| project.user_id == user.id }
+  end
+
+  def items
+    @items ||= @user.buyer? ? (returned_items + invitation_items + draft_items).first(LIMIT) : []
+  end
+
+  def approvals_waiting
+    @user.pending_approvals_count
+  end
+
+  def empty?
+    items.empty? && approvals_waiting.zero?
+  end
+
+  private
+
+  def returned_items
+    @projects.select(&:returned?).map do |project|
+      Item.new(kind: :returned, project: project, approval: project.latest_approval)
+    end
+  end
+
+  # Approved bidder lists whose suppliers have not all been contacted yet
+  def invitation_items
+    @projects.select(&:approved?).filter_map do |project|
+      approval = project.approvals.select(&:approved?).last
+      next unless approval
+
+      total = approval.snapshot_supplier_count
+      sent = approval.rfq_invitations.sent.count
+      Item.new(kind: :invitations, project: project, approval: approval, sent: sent, total: total) if sent < total
+    end
+  end
+
+  def draft_items
+    @projects.select(&:draft?).filter_map do |project|
+      step = ProjectNextAction.for(project)
+      Item.new(kind: :draft, project: project, step: step) if step
+    end
+  end
+end
