@@ -96,6 +96,17 @@ class ApprovalsController < ApplicationController
                                type: "application/pdf", disposition: "inline"
   end
 
+  # The decision date (and, for the buyer, the supplier answer date) as a calendar file
+  def calendar
+    @approval = Approval.find(params[:id])
+    authorize @approval, :calendar?
+
+    file = CalendarFile.new(@approval, user: current_user, link: project_url(@approval.project), locale: I18n.locale)
+    return redirect_to(@approval.project, alert: t("calendar.none"), status: :see_other) if file.events.empty?
+
+    send_data file.render, filename: file.filename, type: "text/calendar; charset=utf-8", disposition: "attachment"
+  end
+
   # Story 14: approve, or return with a comment
   def update
     @approval = Approval.find(params[:id])

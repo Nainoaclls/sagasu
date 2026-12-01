@@ -37,6 +37,11 @@ class ApprovalPolicy < ApplicationPolicy
     record.steps.where(approver_id: user.id).exists? || record.approver_id == user.id
   end
 
+  # The dates of the approval as a calendar file: the buyer who sent it and the circuit's approvers
+  def calendar?
+    document?
+  end
+
   class Scope < ApplicationPolicy::Scope
     # The approvals where the user has a step in the circuit.
     def resolve
