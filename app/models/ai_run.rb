@@ -10,8 +10,9 @@ class AiRun < ApplicationRecord
 
   # conversation: Sagasu answering a question asked with @sagasu in the project conversation
   # offer_reading: Sagasu reading a supplier's reply the buyer pasted, to prefill an offer
+  # offer_analysis: Sagasu reading the offers received for a group side by side (prices: the owner only)
   enum :kind, { grouping: "grouping", supplier_suggestion: "supplier_suggestion", conversation: "conversation",
-                offer_reading: "offer_reading" }, validate: true
+                offer_reading: "offer_reading", offer_analysis: "offer_analysis" }, validate: true
   # running: queued or in progress in a background job; succeeded: the model answered;
   # fallback: Sagasu's local matching was used instead; failed: nothing usable
   enum :status, { running: "running", succeeded: "succeeded", fallback: "fallback", failed: "failed" },

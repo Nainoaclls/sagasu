@@ -13,6 +13,11 @@ class ItemGroupPolicy < ProjectContentPolicy
     create?
   end
 
+  # Having the offers received for the group read side by side: prices, so the owner of an approved project
+  def analyse_offers?
+    record.project.user_id == user.id && record.project.approvals.approved.exists?
+  end
+
   # Comparing suppliers is reading: same audience as the project.
   def compare?
     ProjectPolicy.new(user, record.project).show?

@@ -1,0 +1,53 @@
+<%# The offers read side by side, for the owner of the project only (they hold prices). It only observes. %>
+<% if policy(group).analyse_offers? %>
+  <% offers = comparison.columns.filter_map(&:offer).select { |offer| offer.price.present? } %>
+  <% run = group.project.ai_runs.offer_analysis.where(item_group: group).order(:created_at).last %>
+  <% analysis = run && Ai::OfferAnalyzer.read(run) %>
+  <% icons = { "lowest_price" => "fa-arrow-down", "highest_price" => "fa-arrow-up", "price_gap" => "fa-arrows-left-right",
+               "long_lead_time" => "fa-hourglass-half", "short_lead_time" => "fa-bolt", "condition" => "fa-clipboard-check",
+               "missing_info" => "fa-circle-question" } %>
+  <section class="card card-body mt-4" id="offer-analysis" aria-labelledby="analysis-title">
+    <h2 id="analysis-title" class="h5"><%= icon("fa-wand-magic-sparkles") %> <%= t("offer_analysis.title") %></h2>
+    <p class="small text-body-secondary"><%= t("offer_analysis.hint") %></p>
+
+    <% if analysis %>
+      <p class="small mb-2">
+        <%= badge(analysis.status == :fallback ? :neutral : :accent, "fa-wand-magic-sparkles",
+                  t(analysis.status == :fallback ? "offer_analysis.offline" : "offer_analysis.by_ai")) %>
+        <span class="text-body-secondary"><%= t("offer_analysis.made", time: time_ago_in_words(run.created_at)) %></span>
+        <% if offers.any? { |offer| offer.updated_at > run.created_at } %>
+          <%= badge(:warning, "fa-clock-rotate-left", t("offer_analysis.out_of_date")) %>
+        <% end %>
+      </p>
+      <p><%= analysis.summary %></p>
+      <% if analysis.observations.any? %>
+        <ul class="list-unstyled">
+          <% analysis.observations.each do |entry| %>
+            <li class="mb-2">
+              <%= icon(icons.fetch(entry.kind, "fa-circle-info")) %>
+              <strong><%= entry.supplier || t("offer_analysis.general") %></strong>
+              <span class="badge text-bg-light border"><%= t("offer_analysis.kinds.#{entry.kind}", default: entry.kind.to_s) %></span>
+              <span class="d-block ms-4"><%= entry.text %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if analysis.questions.any? %>
+        <h3 class="h6"><%= icon("fa-comments") %> <%= t("offer_analysis.questions_title") %></h3>
+        <ul class="mb-3">
+          <% analysis.questions.each do |question| %><li><%= question %></li><% end %>
+        </ul>
+      <% end %>
+    <% end %>
+
+    <% if offers.size >= 2 %>
+      <%= button_to item_group_offer_analysis_path(group), method: :post, class: "btn btn-outline-primary btn-sm align-self-start",
+                    form: { data: { turbo_submits_with: t("offer_analysis.working") } } do %>
+        <%= icon("fa-wand-magic-sparkles") %> <%= t(analysis ? "offer_analysis.again" : "offer_analysis.button") %>
+      <% end %>
+      <p class="small text-body-secondary mt-2 mb-0"><%= t("offer_analysis.privacy") %></p>
+    <% else %>
+      <p class="small text-body-secondary mb-0"><%= icon("fa-circle-info") %> <%= t("offer_analysis.needs_two") %></p>
+    <% end %>
+  </section>
+<% end %>
