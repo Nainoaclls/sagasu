@@ -6,6 +6,9 @@ class Supplier < ApplicationRecord
   has_many :reviews, dependent: :destroy
   has_many :group_suppliers, dependent: :restrict_with_error
 
+  # An import creates many suppliers at once: it does not look each address up (they can be geocoded when edited)
+  attr_accessor :skip_geocode
+
   geocoded_by :geocoding_address
   after_validation :geocode, if: :should_geocode?
 
@@ -115,6 +118,7 @@ class Supplier < ApplicationRecord
   # Geocode when the address moves. Rows created with coordinates (seeds, imports) are
   # trusted as-is; a blank address never triggers a lookup.
   def should_geocode?
+    return false if skip_geocode
     return false unless will_save_change_to_city? || will_save_change_to_prefecture? || will_save_change_to_country?
     return false if geocoding_address.blank?
 

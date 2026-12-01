@@ -52,6 +52,12 @@ Rails.application.routes.draw do
 
   resources :group_suppliers, only: %i[update destroy]           # 8 (destroy: leave the comparison)
 
+  # Import suppliers from a CSV: upload, preview line by line, confirm (before suppliers/:id, which it would shadow)
+  resource :supplier_import, path: "suppliers/import", only: %i[new create] do
+    get :template
+    post :confirm
+  end
+
   resources :suppliers, only: %i[index show new create edit update] do # 9, 10 (+ buyers keep the records)
     resources :reviews, only: [:create] # 11
   end

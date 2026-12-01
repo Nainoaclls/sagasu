@@ -7,7 +7,10 @@
       <p><%= t("suppliers.index.lead") %></p>
     </div>
     <% if policy(Supplier).create? %>
-      <%= link_to new_supplier_path, class: "btn btn-primary" do %><%= icon("fa-plus") %> <%= t("supplier_management.new_link") %><% end %>
+      <div class="d-flex flex-wrap gap-2">
+        <%= link_to new_supplier_import_path, class: "btn btn-quiet" do %><%= icon("fa-file-csv") %> <%= t("supplier_import.link") %><% end %>
+        <%= link_to new_supplier_path, class: "btn btn-primary" do %><%= icon("fa-plus") %> <%= t("supplier_management.new_link") %><% end %>
+      </div>
     <% end %>
   </header>
 

@@ -1,0 +1,44 @@
+<% content_for :title, t("supplier_import.title") %>
+
+<div class="sg-container sg-page">
+  <nav aria-label="Breadcrumb" class="mb-3">
+    <%= link_to suppliers_path, class: "small" do %><%= icon("fa-arrow-left") %> <%= t("supplier_import.back") %><% end %>
+  </nav>
+
+  <header class="mb-4">
+    <h1><%= icon("fa-file-csv") %> <%= t("supplier_import.title") %></h1>
+    <p class="text-body-secondary"><%= t("supplier_import.lead") %></p>
+  </header>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+      <%= form_with url: supplier_import_path, method: :post, multipart: true, class: "card card-body" do |f| %>
+        <%= f.label :csv, t("supplier_import.file"), class: "form-label" %>
+        <%= f.file_field :csv, accept: ".csv,text/csv", required: true, class: "form-control mb-2" %>
+        <p class="small text-body-secondary"><%= t("supplier_import.file_hint", rows: SupplierCsvImport::MAX_ROWS, size: SupplierCsvImport::MAX_BYTES / 1024) %></p>
+        <div class="d-flex justify-content-end">
+          <%= f.button class: "btn btn-primary", data: { turbo_submits_with: t("supplier_import.reading") } do %>
+            <%= icon("fa-magnifying-glass") %> <%= t("supplier_import.preview_button") %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div class="col-lg-6">
+      <section class="card card-body" aria-labelledby="columns-title">
+        <h2 id="columns-title" class="h5"><%= icon("fa-table-columns") %> <%= t("supplier_import.columns_title") %></h2>
+        <p class="small"><%= t("supplier_import.columns_intro") %></p>
+        <p class="small mb-2"><code><%= SupplierCsvImport::COLUMNS.join(", ") %></code></p>
+        <ul class="small">
+          <li><%= t("supplier_import.rule_required") %></li>
+          <li><%= t("supplier_import.rule_category", categories: MaterialCategory.keys.join(", ")) %></li>
+          <li><%= t("supplier_import.rule_lists") %></li>
+          <li><%= t("supplier_import.rule_duplicates") %></li>
+          <li><%= t("supplier_import.rule_map") %></li>
+        </ul>
+        <%= link_to template_supplier_import_path, class: "btn btn-quiet btn-sm align-self-start" do %>
+          <%= icon("fa-download") %> <%= t("supplier_import.template") %>
+        <% end %>
+      </section>
+    </div>
+  </div>
+</div>

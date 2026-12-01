@@ -1,0 +1,51 @@
+ja:
+  supplier_import:
+    link: "CSVから取り込む"
+    title: "CSVからサプライヤーを取り込む"
+    back: "サプライヤー"
+    lead: "表計算ソフトのデータからサプライヤーを取り込みます。先に各行（新規・登録済み・問題あり）を確認でき、確定するまで何も作成されません。"
+    file: "CSVファイル"
+    file_hint: "Excelの「CSV」形式で使えます（UTF-8またはShift-JIS）。最大%{rows}行、%{size}KBまで。"
+    reading: "ファイルを読み込み中…"
+    preview_button: "プレビュー"
+    columns_title: "ファイルの形式"
+    columns_intro: "1行目に列名を入れます（順不同、省略できる列もあります）："
+    rule_required: "name と category は必須です。"
+    rule_category: "category は次のいずれか：%{categories}（または英語の表示名）。"
+    rule_lists: "certifications と delivery_areas は「;」で区切って複数入れられます。"
+    rule_duplicates: "取引先コード、または名前とメールが登録済みのサプライヤーと同じ行は取り込みません。"
+    rule_map: "取り込んだサプライヤーは地図に位置づけられません。編集すると位置が設定されます。"
+    template: "テンプレートをダウンロード"
+    preview:
+      title: "取り込みのプレビュー"
+      back: "別のファイルを選ぶ"
+      line: "行"
+      name: "名前"
+      category: "カテゴリ"
+      result: "結果"
+      counts:
+        new:
+          other: "新規%{count}件"
+        duplicate:
+          other: "登録済み%{count}件"
+        invalid:
+          other: "問題あり%{count}件"
+      status:
+        new: "新規"
+        duplicate: "登録済み"
+        invalid: "問題あり"
+      duplicate_reason: "取引先コード、または名前とメールが、登録済みかファイルの前の行と同じです。"
+      truncated: "最初の%{rows}行だけを読み込みます。"
+      only_new: "新規のサプライヤーだけを作成します。問題のある行は除かれるので、ファイルを直してもう一度取り込んでください。"
+      nothing: "新しく作成するものはありません。"
+      create:
+        other: "%{count}社を作成"
+      confirm:
+        other: "%{count}社を作成しますか？"
+    flash:
+      no_file: "先にCSVファイルを選んでください。"
+      too_big: "ファイルが大きすぎます。"
+      no_name_column: "1行目に列名が必要です（少なくとも「name」）。"
+      malformed: "CSVとして読み込めませんでした。"
+      expired: "プレビューの有効期限が切れました。もう一度ファイルをアップロードしてください。"
+      done: "%{created}社を作成し、%{skipped}社をスキップしました。"

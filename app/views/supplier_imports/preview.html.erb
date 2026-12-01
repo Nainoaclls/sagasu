@@ -1,0 +1,64 @@
+<% content_for :title, t("supplier_import.preview.title") %>
+<% counts = @import.counts %>
+
+<div class="sg-container sg-page">
+  <nav aria-label="Breadcrumb" class="mb-3">
+    <%= link_to new_supplier_import_path, class: "small" do %><%= icon("fa-arrow-left") %> <%= t("supplier_import.preview.back") %><% end %>
+  </nav>
+
+  <header class="mb-4">
+    <h1><%= icon("fa-list-check") %> <%= t("supplier_import.preview.title") %></h1>
+    <p class="mb-2 d-flex flex-wrap gap-2">
+      <%= badge(:success, "fa-plus", t("supplier_import.preview.counts.new", count: counts.fetch(:new, 0))) %>
+      <%= badge(:neutral, "fa-clone", t("supplier_import.preview.counts.duplicate", count: counts.fetch(:duplicate, 0))) %>
+      <%= badge(:danger, "fa-triangle-exclamation", t("supplier_import.preview.counts.invalid", count: counts.fetch(:invalid, 0))) %>
+    </p>
+    <% if @import.truncated %>
+      <p class="small text-warning-emphasis" role="status"><%= icon("fa-triangle-exclamation") %> <%= t("supplier_import.preview.truncated", rows: SupplierCsvImport::MAX_ROWS) %></p>
+    <% end %>
+    <% if @import.new_rows.any? %>
+      <%= button_to confirm_supplier_import_path, method: :post, params: { token: @token }, class: "btn btn-accent",
+                    form: { data: { turbo_confirm: t("supplier_import.preview.confirm", count: @import.new_rows.size) } } do %>
+        <%= icon("fa-check") %> <%= t("supplier_import.preview.create", count: @import.new_rows.size) %>
+      <% end %>
+      <p class="small text-body-secondary mt-2 mb-0"><%= t("supplier_import.preview.only_new") %></p>
+    <% else %>
+      <p class="mb-0"><%= icon("fa-circle-info") %> <%= t("supplier_import.preview.nothing") %></p>
+    <% end %>
+  </header>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <caption class="visually-hidden"><%= t("supplier_import.preview.title") %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= t("supplier_import.preview.line") %></th>
+          <th scope="col"><%= t("supplier_import.preview.name") %></th>
+          <th scope="col"><%= t("supplier_import.preview.category") %></th>
+          <th scope="col"><%= t("supplier_import.preview.result") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @import.rows.each do |row| %>
+          <tr>
+            <td><%= row.line %></td>
+            <td><%= row.attributes["name"].presence || "—" %></td>
+            <td><%= row.attributes["category"].presence || "—" %></td>
+            <td>
+              <% case row.status %>
+              <% when :new %>
+                <%= badge(:success, "fa-plus", t("supplier_import.preview.status.new")) %>
+              <% when :duplicate %>
+                <%= badge(:neutral, "fa-clone", t("supplier_import.preview.status.duplicate")) %>
+                <span class="small text-body-secondary"><%= t("supplier_import.preview.duplicate_reason") %></span>
+              <% else %>
+                <%= badge(:danger, "fa-triangle-exclamation", t("supplier_import.preview.status.invalid")) %>
+                <span class="small"><%= row.messages.to_sentence %></span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
