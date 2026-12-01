@@ -91,6 +91,7 @@
   <div class="row g-4 align-items-start">
     <div class="col-lg-8">
       <%= render "projects/materials", project: @project, can_edit: can_edit %>
+      <%= render "projects/documents", project: @project, can_edit: can_edit %>
       <%= render "projects/groups", project: @project, can_edit: can_edit %>
     </div>
 

@@ -1,0 +1,15 @@
+<%# The documents that went with the request (plans, specifications): the ones attached when it was sent %>
+<% if @documents.any? %>
+  <section class="card card-body mb-4" id="documents" aria-labelledby="documents-title">
+    <h2 id="documents-title" class="h5"><%= icon("fa-paperclip") %> <%= t("supplier_reply.documents.title") %></h2>
+    <ul class="list-unstyled mb-0">
+      <% @documents.each do |document| %>
+        <li class="mb-1">
+          <%= icon(document["content_type"] == "application/pdf" ? "fa-file-pdf" : "fa-file-image") %>
+          <%= link_to document["filename"], supplier_reply_document_path(params[:token], document["blob_id"], lang: I18n.locale) %>
+          <span class="small text-body-secondary">· <%= number_to_human_size(document["byte_size"]) %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

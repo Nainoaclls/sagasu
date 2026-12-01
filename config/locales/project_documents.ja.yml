@@ -1,0 +1,29 @@
+ja:
+  project_documents:
+    title: "資料"
+    hint: "図面・仕様書：PDF、PNG、JPEG、最大%{max}件、1件10MBまで。招待するサプライヤーには、リストを送るときに添付されている資料が届きます。"
+    none: "まだ資料はありません。"
+    add_label: "資料を追加"
+    add: "追加"
+    adding: "追加中…"
+    remove: "この資料を外す"
+    remove_confirm: "「%{name}」を外しますか？"
+    flash:
+      none: "先にファイルを選んでください。"
+      added:
+        other: "資料を%{count}件追加しました。"
+      removed: "「%{name}」を外しました。"
+      in_use: "この資料は承認済みのリストとともに送られており、サプライヤーのリンクがまだこれを指しているため、残ります。"
+      failed: "資料を追加できませんでした。"
+  supplier_reply:
+    documents:
+      title: "依頼に添付された資料"
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            documents:
+              too_many: "は1案件につき%{count}件までです"
+              type: "「%{name}」はPDF、PNG、JPEGにしてください"
+              too_big: "「%{name}」は%{size}MB以下にしてください"

@@ -123,6 +123,11 @@ class Approval < ApplicationRecord
     Array(snapshot["groups"])
   end
 
+  # The documents that went with the request: [{ "blob_id", "filename", "byte_size", "content_type" }]
+  def snapshot_documents
+    Array(snapshot["documents"])
+  end
+
   # The positions of the snapshot groups where a supplier is on the bidder list: what an order with them covers
   # (the snapshot is frozen, so a position is a stable name for a group)
   def group_indexes_for(supplier_id)
