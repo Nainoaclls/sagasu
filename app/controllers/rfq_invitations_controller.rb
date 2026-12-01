@@ -1,8 +1,12 @@
 # After approval, the buyer contacts each selected supplier from the frozen snapshot.
 # The text is rebuilt on the fly (RfqInvitationBuilder); only what the buyer did is stored (sent, reminded,
 # declined) and the date suppliers are asked to answer by. Where each supplier stands is RfqTracking.
-# Nothing is emailed by the app: the buyer uses the mailto link or copies the text.
+# Nothing is emailed on its own: the buyer uses the mailto link, copies the text, or clicks "Send from Sagasu"
+# (#deliver, only where SMTP is configured).
 class RfqInvitationsController < ApplicationController
+  # What a failed delivery can raise (a refused connection, a timeout, the server saying no)
+  MAIL_ERRORS = [Net::SMTPError, Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED, SocketError].freeze
+
   before_action :set_approval
 
   def index
@@ -39,6 +43,26 @@ class RfqInvitationsController < ApplicationController
                 notice: t("rfq_invitations.flash.sent", name: @supplier.name), status: :see_other
   end
 
+  # The buyer sends the invitation (or a reminder, kind=reminder) from Sagasu: the same text as the copy and
+  # mail buttons, with the reply link, replies going to the buyer. Only on that click, never automatically.
+  def deliver
+    load_supplier_and_invitation
+    authorize @invitation, :deliver?, policy_class: RfqInvitationPolicy
+    @invitation = @approval.rfq_invitations.create_or_find_by!(supplier: @supplier) if @invitation.new_record?
+
+    reminder = params[:kind] == "reminder"
+    return deliver_refused(reminder) unless deliverable?(reminder)
+
+    send_mail(reminder)
+    reminder ? @invitation.remind!(by: current_user) : @invitation.mark_sent!(by: current_user)
+    redirect_to approval_rfq_invitation_path(@approval, @supplier, lang: params[:lang]),
+                notice: t("rfq_mail.flash.sent", name: @supplier.name, email: @supplier.email), status: :see_other
+  rescue *MAIL_ERRORS => e
+    Rails.logger.warn("RFQ e-mail to supplier ##{@supplier&.id} failed: #{e.class}")
+    redirect_to approval_rfq_invitation_path(@approval, @supplier, lang: params[:lang]),
+                alert: t("rfq_mail.flash.failed"), status: :see_other
+  end
+
   # The date by which suppliers are asked to answer (empty = none); not in the past
   def due
     authorize @approval, :due?, policy_class: RfqInvitationPolicy
@@ -71,6 +95,26 @@ class RfqInvitationsController < ApplicationController
   end
 
   private
+
+  # An invitation is sent once; a reminder only to a supplier who was contacted and has neither answered nor declined
+  def deliverable?(reminder)
+    return !@invitation.sent? unless reminder
+
+    %i[waiting late].include?(RfqTracking.new(@approval).rows.find { |row| row.supplier.id == @supplier.id }&.state)
+  end
+
+  def deliver_refused(reminder)
+    redirect_to approval_rfq_invitation_path(@approval, @supplier, lang: params[:lang]),
+                alert: t(reminder ? "rfq_mail.flash.no_reminder" : "rfq_mail.flash.already_sent"), status: :see_other
+  end
+
+  def send_mail(reminder)
+    language = params[:lang].presence_in(RfqInvitationBuilder::LANGUAGES) ||
+               RfqInvitationBuilder.default_language(@supplier)
+    mailer = RfqInvitationMailer.with(invitation: @invitation, user: current_user, language: language,
+                                      reply_url: supplier_reply_url(@invitation.reply_token!))
+    (reminder ? mailer.reminder : mailer.invitation).deliver_now
+  end
 
   def set_approval
     @approval = Approval.find(params[:approval_id])

@@ -30,6 +30,13 @@ class RfqInvitationPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Sending the invitation (or a reminder) from Sagasu: only where mail is set up, to a supplier with an
+  # address, while the order is open and the supplier still has a group to answer for
+  def deliver?
+    Rails.configuration.x.supplier_mail && owner_of_approved? && record.supplier.email.present? &&
+      !approval.project.closed? && !record.fully_awarded?
+  end
+
   private
 
   def approval

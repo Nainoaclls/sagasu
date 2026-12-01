@@ -34,6 +34,9 @@ module Sagasu
     config.i18n.default_locale = :en
     # E-mail copies of notifications are off until SMTP is configured and this is switched on
     config.x.mail_notifications = ENV["SAGASU_MAIL_NOTIFICATIONS"] == "1"
+    # The buyer can send an RFQ invitation from Sagasu once SMTP is configured (always offered in development
+    # and test, where nothing leaves the machine)
+    config.x.supplier_mail = ENV["SMTP_ADDRESS"].present? || !Rails.env.production?
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

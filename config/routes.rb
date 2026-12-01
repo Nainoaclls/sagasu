@@ -83,6 +83,7 @@ Rails.application.routes.draw do
       collection { patch :due } # the date suppliers are asked to answer by
       member do
         patch :mark_sent
+        post :deliver  # the buyer sends the invitation (or a reminder) from Sagasu, with the reply link
         patch :decline # the supplier said no; reopen takes it back
         patch :reopen
         patch :remind  # a reminder went out
