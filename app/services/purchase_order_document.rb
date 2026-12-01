@@ -120,10 +120,9 @@ class PurchaseOrderDocument
     end
   end
 
+  # The groups this award covers: all the supplier was asked about, or only the ones awarded to them
   def covered_groups
-    @covered_groups ||= @approval.snapshot_groups.select do |group|
-      Array(group["suppliers"]).any? { |supplier| supplier["id"] == @offer.supplier_id }
-    end
+    @covered_groups ||= @approval.snapshot_groups.values_at(*@offer.awarded_scope).compact
   end
 
   # Price, currency, proposed lead time and the offer's own conditions
@@ -146,9 +145,9 @@ class PurchaseOrderDocument
   end
 
   def price_line
-    return "—" if @offer.price.blank?
+    return "—" if @offer.awarded_amount.blank?
 
-    amount = Item.format_quantity(@offer.price, locale: @locale)
+    amount = Item.format_quantity(@offer.awarded_amount, locale: @locale)
     "#{amount} #{@offer.currency.presence || @project.budget_currency}"
   end
 

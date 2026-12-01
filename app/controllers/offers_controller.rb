@@ -44,7 +44,9 @@ class OffersController < ApplicationController
     @offer = @approval.offers.find(params[:id])
     authorize @offer
     if @offer.awardable?
-      @offer.award!
+      # Only a list of group positions means something (a partial award of an offer priced by group)
+      groups = params[:groups] if params[:groups].is_a?(Array)
+      @offer.award!(groups: groups)
       redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
                   notice: t("offers.flash.awarded", name: @offer.supplier.name), status: :see_other
     else
@@ -78,7 +80,7 @@ class OffersController < ApplicationController
   end
 
   def offer_params
-    params.require(:offer).permit(:price, :currency, :lead_time_days, :comment, :document)
+    params.require(:offer).permit(:price, :currency, :lead_time_days, :comment, :document, group_prices: {})
   end
 
   # Only suppliers on the frozen snapshot may receive an offer

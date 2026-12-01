@@ -1,0 +1,22 @@
+<%# One price per group of the bidder list, for a supplier asked about several groups: all of them or none, and
+    the total is then their sum. offer = the (maybe unpersisted) Offer; its supplier says which groups. %>
+<% indexes = offer.scope_indexes %>
+<% if indexes.size > 1 %>
+  <fieldset class="mb-3">
+    <legend class="h6"><%= t("group_prices.legend") %></legend>
+    <p class="small text-body-secondary mb-2"><%= t("group_prices.hint") %></p>
+    <div class="row g-2">
+      <% indexes.zip(offer.scope_titles(indexes)).each do |index, title| %>
+        <div class="col-md-6">
+          <%= label_tag "offer_group_prices_#{index}", title, class: "form-label small" %>
+          <%= number_field_tag "offer[group_prices][#{index}]", offer.group_prices[index.to_s],
+                               id: "offer_group_prices_#{index}", min: 0, step: "0.01", inputmode: "decimal",
+                               class: "form-control" %>
+        </div>
+      <% end %>
+    </div>
+    <% offer.errors.full_messages_for(:group_prices).each do |message| %>
+      <p class="text-danger small mt-1 mb-0" role="alert"><%= message %></p>
+    <% end %>
+  </fieldset>
+<% end %>

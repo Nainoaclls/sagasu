@@ -20,6 +20,10 @@
     <p class="small text-body-secondary"><%= icon("fa-layer-group") %> <%= t("multi_award.covers", groups: covered.to_sentence) %></p>
   <% end %>
 
+  <% if offer.awarded? && offer.awarded_indexes.present? %>
+    <p class="small"><%= icon("fa-trophy") %> <%= t("group_prices.awarded_for", groups: offer.scope_titles(offer.awarded_indexes).to_sentence, amount: money(offer.awarded_amount, offer.currency.presence || approval.project.budget_currency)) %></p>
+  <% end %>
+
   <% if offer.awarded? %>
     <p class="mb-3 d-flex flex-wrap gap-2">
       <%= link_to purchase_order_approval_path(approval, offer_id: offer.id, format: :pdf), class: "btn btn-primary btn-sm" do %>
@@ -79,6 +83,7 @@
                     input_html: { min: 0, step: 1 } %>
       </div>
     </div>
+    <%= render "offers/group_prices", offer: offer %>
     <%= f.input :comment, as: :text, label: t("offers.form.comment"), required: false, input_html: { rows: 2, maxlength: 1000 } %>
     <%= f.input :document, as: :file, label: t("offers.form.document"), required: false,
                 hint: (offer.document.attached? ? t("offers.form.document_attached", name: offer.document.filename) : t("offers.form.document_hint")),
@@ -98,9 +103,29 @@
       <%# Says what the award does to the others: nothing, or it takes their groups over %>
       <% replaced = offer.overlapping_awards.map { |other| other.supplier.name } %>
       <% confirm = replaced.any? ? t("multi_award.award_replaces_confirm", name: supplier.name, others: replaced.to_sentence) : t("multi_award.award_confirm", name: supplier.name) %>
-      <%= button_to award_approval_offer_path(approval, offer), method: :patch, class: "btn btn-accent mt-2",
-                    form: { data: { turbo_confirm: confirm } } do %>
-        <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
+      <% indexes = offer.scope_indexes %>
+      <% if offer.priced_by_group? && indexes.size > 1 %>
+        <%# Priced group by group: the buyer can award only some of the groups to this supplier %>
+        <%= form_with url: award_approval_offer_path(approval, offer), method: :patch, class: "mt-2",
+                      data: { turbo_confirm: confirm } do |award| %>
+          <fieldset class="mb-2">
+            <legend class="small fw-bold"><%= t("group_prices.award_legend") %></legend>
+            <% indexes.zip(offer.scope_titles(indexes)).each do |index, title| %>
+              <div class="form-check">
+                <%= check_box_tag "groups[]", index, true, id: "award_group_#{index}", class: "form-check-input" %>
+                <%= label_tag "award_group_#{index}", "#{title} · #{money(offer.group_price(index), offer.currency.presence || approval.project.budget_currency)}", class: "form-check-label" %>
+              </div>
+            <% end %>
+          </fieldset>
+          <%= button_tag class: "btn btn-accent" do %>
+            <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= button_to award_approval_offer_path(approval, offer), method: :patch, class: "btn btn-accent mt-2",
+                      form: { data: { turbo_confirm: confirm } } do %>
+          <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
+        <% end %>
       <% end %>
     <% else %>
       <p class="small text-body-secondary mt-2 mb-0"><%= icon("fa-circle-info") %> <%= t("offers.section.award_needs_price") %></p>

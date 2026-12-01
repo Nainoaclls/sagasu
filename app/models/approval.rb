@@ -133,7 +133,7 @@ class Approval < ApplicationRecord
 
   # Groups no awarded offer covers yet
   def uncovered_group_indexes
-    covered = offers.where(awarded: true).flat_map(&:scope_indexes)
+    covered = offers.where(awarded: true).flat_map(&:awarded_scope)
     snapshot_groups.each_index.to_a - covered
   end
 

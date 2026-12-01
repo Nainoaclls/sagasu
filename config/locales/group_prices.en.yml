@@ -1,0 +1,14 @@
+en:
+  group_prices:
+    legend: "Price per group (optional)"
+    hint: "Fill every group, or none. The total is then added up, and the buyer can award only some of the groups."
+    award_legend: "Award these groups to this supplier"
+    awarded_for: "Awarded for %{groups}: %{amount}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            group_prices:
+              invalid: "must be amounts, such as 120000"
+              incomplete: "must give a price for every group, or none"

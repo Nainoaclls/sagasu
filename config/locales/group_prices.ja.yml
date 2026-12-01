@@ -1,0 +1,14 @@
+ja:
+  group_prices:
+    legend: "グループごとの価格（任意）"
+    hint: "すべてのグループに入力するか、まったく入力しないでください。合計は自動で計算され、購買担当者は一部のグループだけを発注先に決められます。"
+    award_legend: "このサプライヤーに決めるグループ"
+    awarded_for: "%{groups}を決定：%{amount}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            group_prices:
+              invalid: "は120000のような金額で入力してください"
+              incomplete: "はすべてのグループに入力するか、まったく入力しないでください"
