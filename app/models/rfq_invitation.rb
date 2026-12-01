@@ -1,6 +1,6 @@
 # One row per (approval, supplier) once the buyer has marked the RFQ invitation as sent.
 # The invitation text itself is never stored: it is rebuilt from the approval's frozen
-# snapshot (see RfqInvitationBuilder). Nothing is emailed automatically.
+# snapshot (see RfqInvitationBuilder). Nothing is emailed without the buyer's click (RfqInvitationMailer).
 class RfqInvitation < ApplicationRecord
   belongs_to :approval
   belongs_to :supplier

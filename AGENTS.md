@@ -52,7 +52,10 @@ is the final word.
    once (`approval_steps.delegated_from_id`, `Approval#delegate_step!`; notification `delegated`).
 6. **After approval** (owner only, `RfqInvitationPolicy`, `OfferPolicy`): `RfqInvitationsController` shows
    each selected supplier's invitation text, rebuilt from the frozen snapshot by `RfqInvitationBuilder`
-   (language = the supplier's, Japanese for suppliers in Japan, switchable; nothing is e-mailed by the app);
+   (language = the supplier's, Japanese for suppliers in Japan, switchable; the buyer copies it, opens it in their own mail app, or clicks **Send from Sagasu**
+   (`RfqInvitationsController#deliver`, `RfqInvitationMailer`: same text, reply link included, replies go to the
+   buyer; offered only where SMTP is configured, `config.x.supplier_mail`; an invitation is sent once, a
+   reminder only to a supplier who was contacted and has not answered; never sent without the click);
    the buyer marks it sent. `OffersController` records the supplier's answer (price, lead time, PDF quote
    ≤ 10 MB opened through the policy) and awards the contract (price required). **An award is per group**:
    an offer covers the snapshot groups where its supplier is on the list (`Offer#scope_indexes`, the position

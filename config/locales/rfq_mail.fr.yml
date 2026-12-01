@@ -1,0 +1,11 @@
+fr:
+  rfq_mail:
+    send: "Envoyer depuis Sagasu"
+    send_reminder: "Envoyer la relance depuis Sagasu"
+    confirm: "Envoyer cette invitation par e-mail à %{name} (%{email}) ? Le lien pour répondre en ligne est dans le texte, et sa réponse arrive à votre propre adresse."
+    confirm_reminder: "Envoyer cette relance par e-mail à %{name} (%{email}) ?"
+    flash:
+      sent: "E-mail envoyé à %{name} (%{email}) et marqué comme contacté."
+      failed: "L'e-mail n'a pas pu être envoyé. Utilisez les boutons de messagerie ou de copie, ou réessayez plus tard."
+      already_sent: "Cette invitation a déjà été envoyée."
+      no_reminder: "On ne peut relancer qu'un fournisseur contacté qui n'a pas répondu."

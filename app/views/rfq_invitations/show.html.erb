@@ -72,6 +72,13 @@
                 <%= icon("fa-envelope") %> <%= t("rfq_invitations.show.mailto") %>
               <% end %>
             <% end %>
+            <% if policy(@invitation).deliver? %>
+              <%= button_to deliver_approval_rfq_invitation_path(@approval, @supplier, lang: @language, kind: "reminder"),
+                            method: :post, class: "btn btn-accent btn-sm",
+                            form: { data: { turbo_confirm: t("rfq_mail.confirm_reminder", name: @supplier.name, email: @supplier.email) } } do %>
+                <%= icon("fa-paper-plane") %> <%= t("rfq_mail.send_reminder") %>
+              <% end %>
+            <% end %>
             <%= button_to remind_approval_rfq_invitation_path(@approval, @supplier), method: :patch, class: "btn btn-accent btn-sm" do %>
               <%= icon("fa-check") %> <%= t("reply_tracking.reminder.mark") %>
             <% end %>
@@ -95,6 +102,14 @@
           <% end %>
         <% else %>
           <p class="small text-body-secondary mb-0"><%= t("rfq_invitations.show.mailto_unavailable") %></p>
+        <% end %>
+        <%# Sent by Sagasu itself, on this click only: the reply link is in the text, answers come back to the buyer %>
+        <% if policy(@invitation).deliver? && !@invitation.sent? %>
+          <%= button_to deliver_approval_rfq_invitation_path(@approval, @supplier, lang: @language), method: :post,
+                        class: "btn btn-accent",
+                        form: { data: { turbo_confirm: t("rfq_mail.confirm", name: @supplier.name, email: @supplier.email) } } do %>
+            <%= icon("fa-paper-plane") %> <%= t("rfq_mail.send") %>
+          <% end %>
         <% end %>
         <%# The supplier's private reply page: the link is already at the end of the text above %>
         <div class="border rounded p-2 small" data-controller="clipboard" data-clipboard-text-value="<%= @reply_url %>"

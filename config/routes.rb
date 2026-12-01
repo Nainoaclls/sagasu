@@ -77,12 +77,13 @@ Rails.application.routes.draw do
   end
 
   # RFQ invitations after approval: the buyer contacts each selected supplier from the frozen
-  # snapshot (mailto / copy / link to the approval PDF) and marks it sent — nothing is emailed.
+  # snapshot (mailto / copy / link to the approval PDF, or "Send from Sagasu" where SMTP is set up) and marks it sent.
   resources :approvals, only: [] do
     resources :rfq_invitations, only: %i[index show] do
       collection { patch :due } # the date suppliers are asked to answer by
       member do
         patch :mark_sent
+        post :deliver  # the buyer sends the invitation (or a reminder) from Sagasu, with the reply link
         patch :decline # the supplier said no; reopen takes it back
         patch :reopen
         patch :remind  # a reminder went out

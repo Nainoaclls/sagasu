@@ -1,0 +1,11 @@
+en:
+  rfq_mail:
+    send: "Send from Sagasu"
+    send_reminder: "Send the reminder from Sagasu"
+    confirm: "Send this invitation by e-mail to %{name} (%{email})? The link to answer online is in the text, and their reply comes to your own address."
+    confirm_reminder: "Send this reminder by e-mail to %{name} (%{email})?"
+    flash:
+      sent: "E-mail sent to %{name} (%{email}) and marked as contacted."
+      failed: "The e-mail could not be sent. Use the mail or copy buttons instead, or try again later."
+      already_sent: "This invitation was already sent."
+      no_reminder: "A reminder can only be sent to a supplier who was contacted and has not answered."

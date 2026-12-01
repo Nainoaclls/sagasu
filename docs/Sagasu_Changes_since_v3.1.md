@@ -25,6 +25,7 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `GET /projects/:id/dossier` | `projects#dossier` | The whole project as one PDF (same audience as the Conversation; prices left out for approvers) |
 | `PATCH /projects/:id/place_order`, `PATCH …/reopen_order` | `projects` | The buyer marks the order as placed (the project is done), or reopens it |
 | `POST /projects/:id/item_groups/apply_proposal`, `…/dismiss_proposal` | `item_groups` | Apply the AI's regrouping proposal, or keep the current groups |
+| `POST /approvals/:id/rfq_invitations/:id/deliver` (`?kind=reminder`) | `rfq_invitations#deliver` | The buyer sends the invitation, or a reminder, by e-mail from Sagasu (reply link included, replies to the buyer); only where SMTP is set up |
 | `PATCH /approvals/:id/offers/:id/unaward` | `offers#unaward` | Withdraw an award (until the order is placed) |
 | `GET /reply/:token`, `PATCH /reply/:token`, `PATCH /reply/:token/decline` | `supplier_replies` | The supplier's private page, no sign-in: send an offer or decline. The token is the only key |
 | `GET /approvals/:id/rfq_invitations`, `…/:id`, `PATCH …/:id/mark_sent` | `rfq_invitations` | Contact each supplier of an approved bidder list (text in the supplier's language) |
