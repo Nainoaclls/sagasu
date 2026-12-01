@@ -1,0 +1,38 @@
+fr:
+  notifications:
+    messages:
+      supplier_question: "Un fournisseur a posé une question sur « %{project} »"
+  supplier_questions:
+    title: "Questions des fournisseurs"
+    open:
+      one: "1 à traiter"
+      other: "%{count} à traiter"
+    answer_label: "Votre réponse"
+    answer_placeholder: "Votre réponse"
+    share: "Partager la réponse avec tous les fournisseurs invités (sans dire qui a demandé), pour que les offres restent comparables"
+    answer: "Répondre"
+    shared_badge: "Partagée avec tous"
+    private_badge: "Pour lui seul"
+    flash:
+      shared: "Réponse envoyée. Tous les fournisseurs invités peuvent la lire."
+      private: "Réponse envoyée. Seul le fournisseur qui a demandé peut la lire."
+      empty: "Écrivez d'abord une réponse."
+  supplier_reply:
+    questions:
+      title: "Questions et réponses"
+      hint: "Posez à l'acheteur tout ce que la demande ne dit pas. Une réponse utile à tous est partagée avec les fournisseurs invités, sans dire qui a demandé."
+      yours: "Votre question"
+      private: "pour vous seul"
+      waiting: "En attente de la réponse de l'acheteur"
+      none: "Aucune question pour l'instant."
+      ask_label: "Votre question"
+      ask: "Envoyer ma question"
+      sending: "Envoi…"
+      sent: "Merci, votre question a été envoyée à l'acheteur."
+  activerecord:
+    errors:
+      models:
+        supplier_question:
+          attributes:
+            base:
+              too_many: "Vous pouvez poser %{count} questions : attendez les réponses."

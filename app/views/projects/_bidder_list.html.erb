@@ -41,15 +41,34 @@
           <p class="small mb-0"><%= empty_groups.map(&:title).to_sentence %></p>
         </div>
       <% end %>
+      <% saved_circuits = current_user.approval_circuits.order(:name) %>
       <%# :approval scope (no object): buyer_comment belongs to the project, not to the approval %>
       <%= simple_form_for :approval, url: project_approvals_path(project), html: { class: "sg-submit-form" } do |f| %>
         <h3 class="h6"><%= icon("fa-paper-plane") %> <%= t("projects.bidder_list.send_title") %></h3>
+        <%# A circuit saved earlier fills in the approvers and the order (saved_circuit_controller.js) %>
+        <% if saved_circuits.any? %>
+          <div class="mb-3" data-controller="saved-circuit">
+            <label for="approval_saved_circuit_id" class="form-label small"><%= icon("fa-bookmark") %> <%= t("approval_circuits.use") %></label>
+            <select name="approval[saved_circuit_id]" id="approval_saved_circuit_id" class="form-select form-select-sm"
+                    data-action="saved-circuit#choose">
+              <option value=""><%= t("approval_circuits.none") %></option>
+              <% saved_circuits.each do |saved| %>
+                <% people = saved.approvers %>
+                <option value="<%= saved.id %>" data-circuit="<%= saved.circuit %>" data-approvers="<%= people.map(&:id).to_json %>">
+                  <%= saved.name %> · <%= people.map(&:name).to_sentence %> · <%= t("approval_circuit.form.#{saved.circuit}") %>
+                </option>
+              <% end %>
+            </select>
+          </div>
+        <% end %>
         <%= f.input :approver_ids, label: t("projects.bidder_list.approver_label"), collection: approvers, label_method: :name, value_method: :id,
                     required: true, input_html: { multiple: true, data: { controller: "tom-select" } },
                     hint: t("approval_circuit.form.approvers_hint") %>
         <%= f.input :circuit, as: :radio_buttons, label: t("approval_circuit.form.circuit_label"),
                     collection: [["parallel", t("approval_circuit.form.parallel")], ["sequential", t("approval_circuit.form.sequential")]],
                     label_method: :last, value_method: :first, checked: "parallel" %>
+        <%= f.input :save_circuit_as, required: false, label: t("approval_circuits.save_as"), hint: t("approval_circuits.save_hint"),
+                    input_html: { maxlength: 60, autocomplete: "off" } %>
         <%= f.input :decision_due_on, as: :date, html5: true, required: false, label: t("decision_deadline.form_label"),
                     hint: t("decision_deadline.form_hint"), input_html: { min: Date.current } %>
         <%= f.input :buyer_comment, as: :text, label: t("projects.bidder_list.comment_label"), required: false,
@@ -58,6 +77,22 @@
         <%= f.button :button, class: "btn-primary w-100", data: { controller: "ripple", action: "click->ripple#burst" } do %>
           <%= icon("fa-paper-plane") %> <%= t("projects.bidder_list.send") %>
         <% end %>
+      <% end %>
+      <% if saved_circuits.any? %>
+        <details class="mt-2 small">
+          <summary><%= t("approval_circuits.manage") %></summary>
+          <ul class="list-unstyled mt-2 mb-0">
+            <% saved_circuits.each do |saved| %>
+              <li class="d-flex justify-content-between align-items-center gap-2">
+                <span><%= saved.name %></span>
+                <%= button_to approval_circuit_path(saved), method: :delete, class: "btn btn-link btn-sm text-danger p-0",
+                              form: { data: { turbo_confirm: t("approval_circuits.delete_confirm", name: saved.name) } } do %>
+                  <%= icon("fa-trash") %> <span class="visually-hidden"><%= t("approval_circuits.delete") %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </details>
       <% end %>
     <% else %>
       <div class="sg-checklist" role="status">

@@ -8,7 +8,7 @@ class SupplierRepliesController < ApplicationController
   skip_before_action :authenticate_user!
   skip_after_action :verify_authorized, :verify_policy_scoped, raise: false
 
-  rate_limit to: 20, within: 5.minutes, only: %i[update decline],
+  rate_limit to: 20, within: 5.minutes, only: %i[update decline ask],
              with: -> { render :limited, status: :too_many_requests }
 
   layout "supplier_reply"
@@ -44,6 +44,21 @@ class SupplierRepliesController < ApplicationController
     redirect_to rails_blob_path(blob, disposition: "attachment"), status: :see_other
   end
 
+  # The supplier asks the buyer something: the buyer is told, answers once, and may share the answer
+  def ask
+    return redirect_to(reply_page_path, status: :see_other) unless invitation.accepting_replies?
+
+    question = invitation.approval.supplier_questions.build(supplier: invitation.supplier,
+                                                            body: params.dig(:question, :body).to_s.strip)
+    if question.save
+      Notification.notify_coalesced!(user: invitation.approval.project.user, project: invitation.approval.project,
+                                     kind: :supplier_question)
+      redirect_to reply_page_path, notice: t("supplier_reply.questions.sent"), status: :see_other
+    else
+      redirect_to reply_page_path, alert: question.errors.full_messages.to_sentence, status: :see_other
+    end
+  end
+
   def decline
     return redirect_to(reply_page_path, status: :see_other) unless invitation.accepting_replies?
 
@@ -75,6 +90,8 @@ class SupplierRepliesController < ApplicationController
     @offer ||= offer
     @language = I18n.locale.to_s
     @documents = invitation.approval.snapshot_documents
+    @own_questions = invitation.approval.supplier_questions.where(supplier: invitation.supplier).oldest_first
+    @published_questions = SupplierQuestion.published_for(invitation.approval)
     @builder = RfqInvitationBuilder.new(approval: invitation.approval, supplier: invitation.supplier,
                                         locale: I18n.locale)
   end

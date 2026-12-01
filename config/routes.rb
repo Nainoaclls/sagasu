@@ -80,6 +80,8 @@ Rails.application.routes.draw do
     resources :project_messages, only: [:create]
   end
 
+  resources :approval_circuits, only: [:destroy] # forget a saved circuit
+
   resources :approvals, only: %i[index update] do # 13, 14
     member do
       get :document   # the frozen snapshot as a downloadable approval form (PDF)
@@ -125,6 +127,12 @@ Rails.application.routes.draw do
     patch "/", to: "supplier_replies#update"
     patch "decline", to: "supplier_replies#decline", as: :decline_supplier_reply
     get "documents/:blob_id", to: "supplier_replies#document", as: :supplier_reply_document, constraints: { blob_id: /\d+/ }
+    post "questions", to: "supplier_replies#ask", as: :supplier_reply_questions
+  end
+
+  # The buyer answers what a supplier asked from their reply page
+  resources :approvals, only: [] do
+    resources :supplier_questions, only: [:update]
   end
 
   # Purchase order of the awarded offer (PDF), owner only (OfferPolicy#purchase_order?)

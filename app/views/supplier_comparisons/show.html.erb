@@ -14,5 +14,6 @@
   </header>
 
   <%= render "supplier_comparisons/comparison", comparison: @comparison, can_edit: @can_edit %>
+  <%= render "supplier_comparisons/price_history", group: group %>
   <%= render "supplier_comparisons/offer_analysis", group: group, comparison: @comparison %>
 </div>

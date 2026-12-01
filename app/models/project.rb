@@ -4,6 +4,7 @@ class Project < ApplicationRecord
   DOCUMENT_TYPES = %w[application/pdf image/png image/jpeg].freeze
   MAX_DOCUMENTS = 10
   MAX_DOCUMENT_SIZE = 10.megabytes
+  RATE = /\A\d+(\.\d+)?\z/
 
   belongs_to :user
   has_many :items, -> { order(:id) }, dependent: :destroy, inverse_of: :project
@@ -25,6 +26,32 @@ class Project < ApplicationRecord
   validates :budget_currency, inclusion: { in: CURRENCIES }
   validates :budget_amount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validate :documents_are_acceptable
+  validate :exchange_rates_are_rates
+  # A rate is about the budget currency: changing it makes the typed rates meaningless
+  before_validation { self.exchange_rates = {} if budget_currency_changed? && persisted? && !exchange_rates_changed? }
+
+  # "USD" => "150": one unit of that currency is worth that much of the budget currency. Blanks are dropped, and so
+  # is the budget currency itself (it is worth 1).
+  def exchange_rates=(value)
+    hash = value.respond_to?(:to_unsafe_h) ? value.to_unsafe_h : value.to_h
+    super(hash.transform_keys(&:to_s).transform_values { |rate| rate.to_s.strip }.compact_blank
+              .except(budget_currency.to_s))
+  end
+
+  # How much of the budget currency one unit of this currency is worth: 1 for the budget currency itself, the rate
+  # typed in for another one, nil when there is none (never a guess). A blank currency is the budget's.
+  def budget_rate_for(code)
+    return 1 if code.blank? || code == budget_currency
+
+    rate = exchange_rates[code.to_s]
+    rate.to_d if rate.to_s.match?(RATE) && rate.to_d.positive?
+  end
+
+  # An amount in any currency expressed in the budget currency, or nil when no rate is known
+  def in_budget_currency(amount, code)
+    rate = budget_rate_for(code)
+    amount * rate if amount && rate
+  end
 
   # Projects a user may open: their own, and those they were asked to approve.
   scope :involving, lambda { |user|
@@ -151,6 +178,13 @@ class Project < ApplicationRecord
       next unless document.byte_size > MAX_DOCUMENT_SIZE
 
       errors.add(:documents, :too_big, name: name, size: MAX_DOCUMENT_SIZE / 1.megabyte)
+    end
+  end
+
+  def exchange_rates_are_rates
+    exchange_rates.each do |code, rate|
+      errors.add(:exchange_rates, :unknown_currency, currency: code) unless CURRENCIES.include?(code)
+      errors.add(:exchange_rates, :not_a_rate, currency: code) unless rate.to_s.match?(RATE) && rate.to_d.positive?
     end
   end
 

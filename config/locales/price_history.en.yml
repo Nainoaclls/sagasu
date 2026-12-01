@@ -1,0 +1,10 @@
+en:
+  price_history:
+    title: "Past awards for similar materials"
+    hint: "What you awarded before in your other projects, in the currency of each award (nothing is converted). Only awards that can be pinned on this kind of group are shown."
+    date: "Awarded"
+    project: "Project"
+    supplier: "Supplier"
+    amount: "Amount"
+    unit_price: "Per unit"
+    unit: "unit"
