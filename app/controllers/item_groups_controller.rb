@@ -4,7 +4,7 @@ class ItemGroupsController < ApplicationController
 
   limit_ai_requests only: :generate
 
-  before_action :set_project, only: %i[generate create]
+  before_action :set_project, only: %i[generate create apply_proposal dismiss_proposal]
 
   # Story 5: AI grouping (replaces the current groups), run in the background by GroupItemsJob
   def generate
@@ -18,6 +18,25 @@ class ItemGroupsController < ApplicationController
     # Same transaction: if the job can't be queued, no "running" run is left behind
     AiRun.transaction { GroupItemsJob.perform_later(@project.ai_runs.create!(user: current_user, kind: :grouping)) }
     respond_with_workspace(@project, notice: t("flashes.item_groups.grouping_started"))
+  end
+
+  # A regrouping only proposes: the buyer reviews the groups, then applies them (they replace the current ones)
+  def apply_proposal
+    authorize ItemGroup.new(project: @project)
+    run = @project.ai_runs.grouping.proposal_pending.find(params[:run_id])
+    begin
+      Ai::ItemGrouper.new(project: @project, user: current_user).apply_proposal!(run)
+      respond_with_workspace(@project, notice: t("grouping_proposal.flash.applied", count: @project.item_groups.count))
+    rescue Ai::ItemGrouper::StaleProposal
+      run.update!(proposal_state: :dismissed)
+      respond_with_workspace(@project, alert: t("grouping_proposal.flash.stale"))
+    end
+  end
+
+  def dismiss_proposal
+    authorize ItemGroup.new(project: @project)
+    @project.ai_runs.grouping.proposal_pending.find(params[:run_id]).update!(proposal_state: :dismissed)
+    respond_with_workspace(@project, notice: t("grouping_proposal.flash.dismissed"))
   end
 
   # Story 6: add a group by hand

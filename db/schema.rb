@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_072000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,8 +53,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "item_group_id"
+    t.string "proposal_state"
     t.index ["item_group_id"], name: "index_ai_runs_on_item_group_id"
     t.index ["kind"], name: "index_ai_runs_on_kind"
+    t.index ["project_id", "proposal_state"], name: "index_ai_runs_on_project_and_proposal_state", where: "(proposal_state IS NOT NULL)"
     t.index ["project_id"], name: "index_ai_runs_on_project_id"
     t.index ["user_id"], name: "index_ai_runs_on_user_id"
   end
@@ -257,6 +259,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
     t.string "contact_name"
     t.string "email"
     t.string "phone"
+    t.boolean "active", default: true, null: false
     t.index ["category"], name: "index_suppliers_on_category"
     t.index ["erp_vendor_code"], name: "index_suppliers_on_erp_vendor_code", unique: true, where: "(erp_vendor_code IS NOT NULL)"
     t.index ["latitude", "longitude"], name: "index_suppliers_on_latitude_and_longitude"

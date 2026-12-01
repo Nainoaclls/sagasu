@@ -47,6 +47,11 @@
                      class: "form-select", data: { action: "change->autosubmit#now" } %>
       </div>
     </div>
+    <div class="form-check mt-2">
+      <%= check_box_tag :inactive, "1", params[:inactive] == "1", class: "form-check-input", id: "inactive_filter",
+                        data: { action: "change->autosubmit#now" } %>
+      <%= label_tag :inactive_filter, t("supplier_inactive.show_inactive"), class: "form-check-label small" %>
+    </div>
     <noscript><%= f.submit t("suppliers.index.search"), class: "btn btn-primary mt-2" %></noscript>
   <% end %>
 
@@ -66,7 +71,8 @@
             <div class="d-flex align-items-start gap-3">
               <span class="sg-group-icon" aria-hidden="true"><%= icon(MaterialCategory.icon(supplier.category)) %></span>
               <div class="min-w-0">
-                <h2 class="h6 mb-1"><%= link_to supplier.name, supplier, class: "sg-stretched", data: { turbo_frame: "_top" } %></h2>
+                <h2 class="h6 mb-1"><%= link_to supplier.name, supplier, class: "sg-stretched", data: { turbo_frame: "_top" } %>
+                  <% unless supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %></h2>
                 <p class="sg-caption mb-0"><%= supplier.category_label %></p>
               </div>
             </div>

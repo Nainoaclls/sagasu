@@ -47,6 +47,9 @@ class Supplier < ApplicationRecord
 
   LEAD_TIME_CHOICES = [3, 7, 14, 30].freeze
 
+  # Suppliers the company still works with (the others are kept on record, out of the way)
+  scope :active, -> { where(active: true) }
+
   # Supplier search page: text search ranked by relevance, otherwise alphabetical
   def self.filter_by(query:, category:, area:, certification: nil, max_lead_time: nil)
     suppliers = in_category(category).delivering_to(area).certified(certification).within_lead_time(max_lead_time)

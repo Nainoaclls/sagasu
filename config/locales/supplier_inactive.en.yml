@@ -1,0 +1,9 @@
+en:
+  supplier_inactive:
+    badge: "Inactive"
+    form_label: "Still works with us"
+    form_hint: "Untick when the company no longer works with this supplier. The record stays (history, past bidder lists) but it is no longer suggested or found by default."
+    show_inactive: "Show inactive suppliers too"
+    warning:
+      one: "1 supplier on the list is no longer active. You can still send, or replace it first."
+      other: "%{count} suppliers on the list are no longer active. You can still send, or replace them first."

@@ -26,6 +26,13 @@
   <% if policy(project).submit? %>
     <hr class="sg-divider">
     <% if project.ready_for_approval? %>
+      <% inactive = project.inactive_selected_suppliers %>
+      <% if inactive.any? %>
+        <div class="sg-checklist mb-3" role="status">
+          <p class="fw-bold small mb-1"><%= icon("fa-ban") %> <%= t("supplier_inactive.warning", count: inactive.size) %></p>
+          <p class="small mb-0"><%= inactive.map(&:name).to_sentence %></p>
+        </div>
+      <% end %>
       <%# One supplier is enough to send, but groups left empty are worth a word before it goes %>
       <% empty_groups = project.groups_without_suppliers %>
       <% if empty_groups.any? %>
