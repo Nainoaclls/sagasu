@@ -20,6 +20,13 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `GET /notifications`, `GET /notifications/:id`, `PATCH /notifications/mark_all_read` | `notifications` | The bell: list, open (marks read), mark all read |
 | `GET /approvals/:id/document` | `approvals#document` | The approval form as a PDF, one hanko per decided step |
 | `PATCH /approvals/:id/withdraw` | `approvals#withdraw` | The buyer takes a pending submission back |
+| `POST /approvals/:id/remind`, `PATCH /approvals/:id/delegate` | `approvals` | The buyer reminds the approvers whose decision is awaited (once a day); an approver hands their step to a colleague |
+| `GET /approvals/:id/purchase_order` (`?offer_id=`) | `approvals#purchase_order` | The purchase order of an awarded offer as a PDF, one per supplier, owner only |
+| `GET /projects/:id/dossier` | `projects#dossier` | The whole project as one PDF (same audience as the Conversation; prices left out for approvers) |
+| `PATCH /projects/:id/place_order`, `PATCH …/reopen_order` | `projects` | The buyer marks the order as placed (the project is done), or reopens it |
+| `POST /projects/:id/item_groups/apply_proposal`, `…/dismiss_proposal` | `item_groups` | Apply the AI's regrouping proposal, or keep the current groups |
+| `PATCH /approvals/:id/offers/:id/unaward` | `offers#unaward` | Withdraw an award (until the order is placed) |
+| `GET /reply/:token`, `PATCH /reply/:token`, `PATCH /reply/:token/decline` | `supplier_replies` | The supplier's private page, no sign-in: send an offer or decline. The token is the only key |
 | `GET /approvals/:id/rfq_invitations`, `…/:id`, `PATCH …/:id/mark_sent` | `rfq_invitations` | Contact each supplier of an approved bidder list (text in the supplier's language) |
 | `PATCH /approvals/:id/rfq_invitations/due`, `PATCH …/:id/decline`, `…/:id/reopen`, `…/:id/remind` | `rfq_invitations` | Follow the answers up: the answer date, decline / reopen a supplier, note a reminder sent |
 | `POST/PATCH /approvals/:id/offers`, `PATCH …/:id/award`, `GET …/:id/document` | `offers` | Record a supplier's offer (price, lead time, PDF quote), award the contract, open the quote |
@@ -34,11 +41,16 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 |---|---|
 | `approval_steps` | `approval_id`, `approver_id`, `position`, `status` (`waiting`/`pending`/`approved`/`returned`/`skipped`), `comment`, `decided_at`. One per approver of a submission; unique per approval and approver |
 | `approvals` | `circuit` (`parallel`/`sequential`); `status` gained `withdrawn`; `rfq_due_on` (the date suppliers are asked to answer by). `approver_id` stays as the first approver of the circuit |
-| `notifications` | `user_id`, `project_id`, `actor_id` (nullable), `kind` (`submitted`/`approved`/`returned`/`withdrawn`/`message`), `read_at` |
+| `notifications` | `user_id`, `project_id`, `actor_id` (nullable), `kind` (`submitted`/`approved`/`returned`/`withdrawn`/`message`/`reminder`/`delegated`/`supplier_replied`/`supplier_followup`/`decision_reminder`/`approver_overdue`/`approver_overdue_owner`), `read_at` |
 | `project_messages` | `project_id`, `user_id` (null for Sagasu's answers), `body`, `bot`, `ai_run_id` |
-| `rfq_invitations` | `approval_id`, `supplier_id`, `user_id`, `sent_at`, `reminded_at`, `declined_at`. Only what the buyer did is stored; the text is rebuilt from the frozen snapshot, and where a supplier stands (waiting, late, answered…) is computed (`RfqTracking`) |
-| `offers` | `approval_id`, `supplier_id`, `price`, `currency`, `lead_time_days`, `comment`, `awarded`, `awarded_at`. Unique per approval and supplier; at most one awarded per approval (partial index) |
-| `suppliers` | `contact_name`, `email`, `phone` |
+| `rfq_invitations` | `approval_id`, `supplier_id`, `user_id`, `sent_at`, `reminded_at`, `declined_at`, `reply_token` (unique; the key of the supplier's private page). Only what the buyer did is stored; the text is rebuilt from the frozen snapshot, and where a supplier stands (waiting, late, answered…) is computed (`RfqTracking`) |
+| `offers` | `approval_id`, `supplier_id`, `price`, `currency`, `lead_time_days`, `comment`, `awarded`, `awarded_at`, `source` (`buyer`/`supplier`), `submitted_at`. Unique per approval and supplier. Several can be awarded together when they cover different groups of the snapshot (checked in code under the approval's lock; the old one-per-approval index is gone) |
+| `suppliers` | `contact_name`, `email`, `phone`, `active` (false = no longer a partner: kept on record, not suggested) |
+| `approvals` (more) | `decision_due_on` (decision wanted by), `reminded_at` (last reminder to the approvers) |
+| `approval_steps` (more) | `delegated_from_id`, `delegated_at` (a step handed to a colleague) |
+| `projects` | `budget_amount`, `budget_currency`, `closed_at` (the order is placed: the project stays approved, only a date says it is done) |
+| `ai_runs` (more) | `proposal_state` (`pending`/`applied`/`dismissed`) for a regrouping the AI proposed |
+| `approvals` index | One pending approval per project (partial unique index) |
 | `ai_runs` | `kind` gained `conversation` (Sagasu answering in the Conversation) and `offer_reading` (a pasted supplier reply read to prefill an offer) |
 | `active_storage_*` | The PDF quote attached to an offer (local disk: see the deployment note in `AGENTS.md`) |
 
@@ -61,3 +73,19 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
   conditions in the offer form (AI, or a plain reader offline); nothing is saved until the buyer saves.
 - **Editing a comparison**: bring a supplier in (as a candidate) or take one out from the comparison page.
 - **Quick search** (Ctrl/⌘ + K), account menu with language and theme, undo for removing a material.
+- **Decision date and delegation**: the buyer asks for a decision by a date, reminds the approvers (once a
+  day), and an approver can hand their step to a colleague.
+- **Order and budget**: a budget on the project, the awarded contracts added up against it (no currency is
+  converted), the order marked as placed. **Purchase order** PDF per awarded supplier and a **project
+  dossier** PDF.
+- **Regrouping is a proposal** once groups exist (apply or keep); **inactive suppliers** stay on record but
+  are left out of suggestions and default searches; the AI prompts treat item descriptions as data; an
+  **Open in Gmail** link next to the e-mail button; one pending approval per project, also in the database.
+- **Supplier reply link**: each invitation carries a private link; the supplier sends price, lead time and a
+  PDF quote (or declines) without an account, in their language. The buyer is notified, and the offer is
+  marked as sent by the supplier.
+- **Split award**: a contract is awarded per group, to several suppliers when they cover different groups;
+  the total is compared with the budget and the groups without a supplier are called out; one purchase order
+  per supplier.
+- **Recurring reminders** (production): supplier follow-ups after 3 days, the decision date two days and one
+  day before, approvers late after 3 days. They only notify; nothing is sent to a supplier.
