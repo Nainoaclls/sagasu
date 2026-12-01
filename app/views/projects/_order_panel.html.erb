@@ -12,7 +12,7 @@
     <% if offers.one? %>
       <% offer = offers.first %>
       <p class="mb-2">
-        <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.awarded_amount.present? ? money(offer.awarded_amount, budget.awarded_currency) : t("offers.index.price_to_confirm"))) %>
+        <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.awarded_amount.present? ? money(offer.awarded_amount, offer.currency.presence || project.budget_currency) : t("offers.index.price_to_confirm"))) %>
         <% if offer.lead_time_days %> &middot; <%= t("suppliers.show.lead_time_days", count: offer.lead_time_days) %><% end %>
       </p>
     <% else %>
@@ -32,6 +32,9 @@
           </li>
         <% end %>
       </ul>
+    <% end %>
+    <% if budget.converted? %>
+      <p class="small text-body-secondary mb-2"><%= icon("fa-scale-balanced") %> <%= t("exchange_rates.converted", rates: budget.rates_used.map { |code, rate| "1 #{code} = #{money(rate, project.budget_currency)}" }.to_sentence) %></p>
     <% end %>
     <% if uncovered.any? && budget.offers.any? %>
       <p class="small text-warning-emphasis mb-2"><%= icon("fa-triangle-exclamation") %> <%= t("multi_award.uncovered", groups: uncovered.to_sentence) %></p>

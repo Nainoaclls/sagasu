@@ -51,11 +51,12 @@ class SupplierComparison
     @lead_times ||= columns.filter_map { |column| column.offer&.lead_time_days }
   end
 
+  # The offered price in the budget currency: as it is, or converted at the rate the buyer typed in (never guessed)
   def price_in_project_currency(column)
     offer = column.offer
     return unless offer&.price.present?
 
-    offer.price if offer.currency.blank? || offer.currency == item_group.project.budget_currency
+    item_group.project.in_budget_currency(offer.price, offer.currency)
   end
 
   def candidates

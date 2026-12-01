@@ -1,0 +1,14 @@
+fr:
+  exchange_rates:
+    summary: "Taux de change (facultatif)"
+    hint: "Si des offres arrivent dans une autre devise, saisissez le taux à utiliser : ce que vaut une unité en devise du budget. Sagasu ne devine jamais un taux ; sans taux, ces offres ne sont pas comparées au budget."
+    row: "1 %{currency} ="
+    converted: "Certains montants ont été convertis aux taux que vous avez saisis : %{rates}."
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            exchange_rates:
+              unknown_currency: "ne connaît pas la devise %{currency}"
+              not_a_rate: "pour %{currency} doit être un nombre supérieur à zéro"
