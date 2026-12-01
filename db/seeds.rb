@@ -14,6 +14,9 @@ yuki   = User.create!(name: "Yuki Mori",    email: "yuki@sagasu.test",   passwor
 daichi = User.create!(name: "Daichi Ono",   email: "daichi@sagasu.test", password: password, role: "buyer")
 kenji  = User.create!(name: "Kenji Sato",   email: "kenji@sagasu.test",  password: password, role: "approver")
 hiroshi = User.create!(name: "Hiroshi Ito", email: "hiroshi@sagasu.test", password: password, role: "approver")
+# Read-only readers of every submitted project, without prices (given by hand in a real deployment: sagasu:role)
+User.create!(name: "Mika Hayashi", email: "auditor@sagasu.test", password: password, role: "auditor")
+User.create!(name: "Ren Kondo", email: "viewer@sagasu.test", password: password, role: "viewer")
 
 # ---------- Suppliers ----------
 # [name, city, prefecture, delivery areas, monthly capacity, unit, lead time (days), certifications, description]
@@ -321,4 +324,4 @@ Review.create!(user: aiko, supplier: supplier.call("Keiyo Cement Trading"), proj
                comment: "Offered a site visit for the Chiba block. Pricing confidential until the tender closes.")
 
 puts "Done: #{User.count} users, #{Supplier.count} suppliers, #{Project.count} projects, #{Review.count} reviews, #{AiRun.count} AI runs."
-puts "Log in with aiko@sagasu.test (buyer) or kenji@sagasu.test (approver), password #{password}."
+puts "Log in with aiko@sagasu.test (buyer), kenji@sagasu.test (approver), auditor@sagasu.test or viewer@sagasu.test (read only), password #{password}."

@@ -3,15 +3,15 @@ class ProjectPolicy < ApplicationPolicy
     true
   end
 
-  # The buyer who owns it, or an approver in one of its approval circuits.
+  # The buyer who owns it, an approver in one of its approval circuits, or a read-only reader (auditor, viewer)
+  # once it has been submitted: a draft is still its owner's work.
   def show?
-    owner? || record.approvals.where.not(status: "withdrawn").exists?(approver_id: user.id) ||
-      ApprovalStep.where(approval: record.approvals.where.not(status: "withdrawn"), approver_id: user.id).exists?
+    participant? || (user.read_only? && !record.draft?)
   end
 
-  # Same audience as the project itself: its history is no more public than its content.
+  # The history and the conversation: the people involved, and the auditor (who reads, never writes)
   def activity?
-    show?
+    participant? || (user.auditor? && !record.draft?)
   end
 
   def create?
@@ -69,8 +69,16 @@ class ProjectPolicy < ApplicationPolicy
     record.user_id == user.id
   end
 
+  # Their own project, or one they were asked to approve
+  def participant?
+    owner? || record.approvals.where.not(status: "withdrawn").exists?(approver_id: user.id) ||
+      ApprovalStep.where(approval: record.approvals.where.not(status: "withdrawn"), approver_id: user.id).exists?
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
+      return scope.where.not(status: "draft") if user.read_only?
+
       scope.involving(user)
     end
   end

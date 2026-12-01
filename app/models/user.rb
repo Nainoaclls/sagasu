@@ -4,7 +4,19 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
-  enum :role, { buyer: "buyer", approver: "approver" }, default: "buyer", validate: true
+  # buyer: runs projects. approver: decides on bidder lists. auditor: reads every submitted project, its history,
+  # decisions and conversation, without prices, and acts on nothing. viewer: reads every submitted project and
+  # its status, without prices, conversation or traceability, and acts on nothing.
+  enum :role, { buyer: "buyer", approver: "approver", auditor: "auditor", viewer: "viewer" },
+       default: "buyer", validate: true
+
+  # What anyone can pick when signing up. The read-only roles open every project to read: they are given by
+  # someone who runs the app (bin/rails sagasu:role), never chosen on the form.
+  SELF_SERVICE_ROLES = %w[buyer approver].freeze
+
+  def read_only?
+    auditor? || viewer?
+  end
 
   has_many :projects, dependent: :destroy
   has_many :reviews, dependent: :destroy

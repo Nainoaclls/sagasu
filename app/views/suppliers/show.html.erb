@@ -57,11 +57,14 @@
       <%= render "reviews/list", reviews: @reviews %>
     </div>
 
-    <aside class="col-lg-4 sg-sticky-lg" aria-labelledby="review-form-title">
-      <div class="card card-body sg-review-form">
-        <h2 id="review-form-title" class="h5"><%= icon("fa-pen-to-square") %> <%= t("suppliers.show.review_form_title") %></h2>
-        <%= render "reviews/form", supplier: @supplier, review: @review, projects: @review_projects %>
-      </div>
-    </aside>
+    <%# Sharing an observation is writing: not for the read-only roles %>
+    <% unless current_user.read_only? %>
+      <aside class="col-lg-4 sg-sticky-lg" aria-labelledby="review-form-title">
+        <div class="card card-body sg-review-form">
+          <h2 id="review-form-title" class="h5"><%= icon("fa-pen-to-square") %> <%= t("suppliers.show.review_form_title") %></h2>
+          <%= render "reviews/form", supplier: @supplier, review: @review, projects: @review_projects %>
+        </div>
+      </aside>
+    <% end %>
   </div>
 </div>

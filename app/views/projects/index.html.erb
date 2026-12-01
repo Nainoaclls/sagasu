@@ -5,7 +5,7 @@
     <div>
       <p class="sg-eyebrow mb-1"><%= l(Date.current, format: :long) %></p>
       <h1><%= t("projects.index.welcome", name: current_user.first_name) %></h1>
-      <p><%= current_user.buyer? ? t("projects.index.subtitle_buyer") : t("projects.index.subtitle_approver") %></p>
+      <p><%= current_user.buyer? ? t("projects.index.subtitle_buyer") : t(current_user.read_only? ? "readonly_roles.subtitle" : "projects.index.subtitle_approver") %></p>
     </div>
     <div class="d-flex flex-wrap gap-2">
       <% if policy(:purchasing).show? %>

@@ -41,6 +41,12 @@
     </div>
   </nav>
 
+  <% if current_user.read_only? %>
+    <div class="alert alert-info" role="status">
+      <%= icon("fa-eye") %> <%= t("readonly_roles.banner.#{current_user.role}") %>
+    </div>
+  <% end %>
+
   <% if @project.archived? %>
     <div class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
       <span><%= icon("fa-box-archive") %> <%= t("project_archive.banner", date: l(@project.archived_at, format: :long)) %></span>
