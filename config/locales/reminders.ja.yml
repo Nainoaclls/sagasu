@@ -1,0 +1,8 @@
+ja:
+  notifications:
+    messages:
+      # 定期リマインダージョブ（config/recurring.yml）: 仕入先フォローアップ、決裁期日、遅延中の承認者
+      supplier_followup: "「%{project}」の招待にまだ回答していない仕入先があります — フォローアップしましょう"
+      decision_reminder: "「%{project}」に設定した決裁期日が近づいています"
+      approver_overdue: "「%{project}」は数日間あなたの決裁を待っています"
+      approver_overdue_owner: "「%{project}」はまだ%{actor}の決裁を待っています"
