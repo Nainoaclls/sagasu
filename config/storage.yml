@@ -6,13 +6,20 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
-# Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
-# amazon:
-#   service: S3
-#   access_key_id: <%= Rails.application.credentials.dig(:aws, :access_key_id) %>
-#   secret_access_key: <%= Rails.application.credentials.dig(:aws, :secret_access_key) %>
-#   region: us-east-1
-#   bucket: your_own_bucket-<%= Rails.env %>
+# The PDF quotes in production: ACTIVE_STORAGE_SERVICE=amazon, with AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+# AWS_REGION and AWS_BUCKET in the environment (any S3-compatible service works: set AWS_ENDPOINT too).
+# Quotes are private: the bucket must not be public. Sagasu hands out a short-lived signed link, and only after
+# the policy agrees (OffersController#document).
+amazon:
+  service: S3
+  access_key_id: <%= ENV["AWS_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["AWS_SECRET_ACCESS_KEY"] %>
+  region: <%= ENV.fetch("AWS_REGION", "ap-northeast-1") %>
+  bucket: <%= ENV["AWS_BUCKET"] %>
+  <% if ENV["AWS_ENDPOINT"].present? %>
+  endpoint: <%= ENV["AWS_ENDPOINT"] %>
+  force_path_style: true
+  <% end %>
 
 # Remember not to checkin your GCS keyfile to a repository
 # google:

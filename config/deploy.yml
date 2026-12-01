@@ -40,7 +40,22 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    # Production secrets (put their values in .kamal/secrets, never in git): see "Before going live" in AGENTS.md
+    # - SMTP_PASSWORD
+    # - AWS_SECRET_ACCESS_KEY
+    # - OPENAI_API_KEY
+    # - MAPBOX_ACCESS_TOKEN
+    # - SAGASU_DATABASE_PASSWORD
   clear:
+    # SAGASU_HOSTS: sagasu.example.com
+    # SAGASU_HOST: sagasu.example.com
+    # ACTIVE_STORAGE_SERVICE: amazon
+    # AWS_BUCKET: sagasu-quotes
+    # AWS_REGION: ap-northeast-1
+    # SMTP_ADDRESS: smtp.example.com
+    # SMTP_USERNAME: apikey
+    # SMTP_FROM: sagasu@example.com
+    # SAGASU_MAIL_NOTIFICATIONS: 1
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true

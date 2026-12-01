@@ -207,10 +207,29 @@ itself via Action Cable. Keep this fallback intact when changing AI code.
 - `MAPBOX_ACCESS_TOKEN` — enables the supplier map (suppliers pages and the comparison page; free Mapbox
   token, restrict it by URL on the Mapbox side); without it the map partial is simply not rendered.
 - `SAGASU_MAIL_NOTIFICATIONS=1` — also e-mail the notifications (needs SMTP; off by default).
-- Quotes (PDF attached to offers) use Active Storage on the **local disk** (`config.active_storage.service
-  = :local`): fine for development, lost at each deploy on a host that wipes the disk — configure an
-  external service in `config/storage.yml` before going live.
+- Quotes (PDF attached to offers) use Active Storage on the **local disk** by default (fine for development,
+  lost at each deploy on a host that wipes the disk). In production set `ACTIVE_STORAGE_SERVICE=amazon` with
+  `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` (default `ap-northeast-1`) and `AWS_BUCKET`
+  (private bucket; `AWS_ENDPOINT` for an S3-compatible service); see `config/storage.yml`.
 - Production DB password: `SAGASU_DATABASE_PASSWORD`.
+
+**Before going live** (all read in `config/environments/production.rb`):
+
+- `SAGASU_HOSTS` — the host names the app answers to, comma-separated (`sagasu.example.com`). Unset, any host
+  is accepted: set it. `/up` stays reachable whatever the host.
+- `SAGASU_HOST` — the host used in links inside e-mails.
+- `SAGASU_FORCE_SSL` — on by default in production (`assume_ssl`, `force_ssl`, HSTS, secure cookies; the app
+  expects an SSL-terminating proxy such as the Kamal proxy). `SAGASU_FORCE_SSL=0` for a trial over plain HTTP.
+- `SMTP_ADDRESS` (turns SMTP on), `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` (the sender).
+  Without `SMTP_ADDRESS` nothing is sent. `SAGASU_MAIL_NOTIFICATIONS=1` then e-mails the notifications.
+- `SAGASU_CSP=report` — only if a page breaks in production: the content security policy
+  (`config/initializers/content_security_policy.rb`) is enforced there by default, report-only elsewhere
+  (`SAGASU_CSP=enforce` to enforce it in development). Inline scripts need `javascript_tag(nonce: true)`;
+  the nonce is only on `script-src` (inline styles are allowed). A new external script, font or tile server
+  has to be added to the policy.
+- Sign-in (10 attempts per 3 minutes) and sign-up (10 per hour) are rate limited per IP
+  (`config/initializers/login_rate_limit.rb`, kept in the cache store: Solid Cache in production).
+- Restrict the Mapbox token by URL on the Mapbox side to the production host.
 
 Rails config: time zone is `Tokyo`; generators are configured with `assets false`, `helper false`,
 `test_framework :test_unit, fixture: false`.
