@@ -1,0 +1,64 @@
+fr:
+  purchasing:
+    title: "Vue d'ensemble des achats"
+    lead: "Ce qui a été attribué face aux budgets, à qui, et le temps que prend chaque étape. Vos projets uniquement."
+    empty: "Rien n'est encore attribué sur cette période : les chiffres apparaissent dès qu'un contrat est attribué."
+    link: "Vue d'ensemble des achats"
+    period:
+      label: "Période"
+      all: "Depuis toujours"
+      12m: "12 derniers mois"
+      90d: "90 derniers jours"
+    pipeline:
+      title: "Où en sont les projets"
+      draft: "Brouillons"
+      returned: "Renvoyés"
+      pending_approval: "En attente d'approbation"
+      in_progress: "En cours"
+      ordered: "Commande passée"
+    spend:
+      title: "Attribué"
+      awards:
+        one: "1 attribution"
+        other: "%{count} attributions"
+      other_currencies: "Seules les attributions en %{currency} sont comptées ci-dessous : les montants en d'autres devises ne sont jamais convertis."
+    budget:
+      title: "Face aux budgets"
+      summary:
+        one: "%{awarded} attribués pour %{budget} de budget (1 projet)."
+        other: "%{awarded} attribués pour %{budget} de budget (%{count} projets)."
+      over: "%{amount} de dépassement."
+      under: "%{amount} d'économie."
+      over_count:
+        one: "1 projet dépasse son budget."
+        other: "%{count} projets dépassent leur budget."
+      project: "Projet"
+      budget_col: "Budget"
+      awarded_col: "Attribué"
+      partial: "groupes encore ouverts"
+      none: "Aucun projet attribué n'a de budget dans cette devise."
+    category:
+      title: "Par catégorie"
+    suppliers:
+      title: "Principaux fournisseurs"
+      supplier: "Fournisseur"
+      awards: "Attributions"
+      total: "Montant"
+    time:
+      title: "Le temps que ça prend"
+      hint: "Médiane sur les projets de la période."
+      approval: "De l'envoi à la décision"
+      reply: "De l'invitation envoyée à l'offre reçue"
+      award: "De la décision à l'attribution"
+      days: "%{days} jours"
+      cases:
+        one: "(1 cas)"
+        other: "(%{count} cas)"
+      reply_rate: "Invitations avec réponse"
+      of_invitations:
+        one: "sur 1 invitation"
+        other: "sur %{count} invitations"
+      fastest: "Les plus rapides à répondre"
+      fast_row:
+        one: "%{name} : %{days} jours (1 réponse)"
+        other: "%{name} : %{days} jours (%{count} réponses)"

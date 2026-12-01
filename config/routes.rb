@@ -10,6 +10,9 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # The buyer's purchasing overview (spend against budgets, by supplier and category, how long each step takes)
+  get "purchasing" => "purchasing#show", as: :purchasing
+
   # Quick search (Ctrl/⌘ + K): the list of pages and projects, loaded lazily into the dialog
   get "palette" => "palettes#show", as: :palette
 

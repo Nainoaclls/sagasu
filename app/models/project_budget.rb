@@ -4,6 +4,8 @@
 class ProjectBudget
   WARN_FROM = 0.8 # share of the budget from which the gauge turns to a warning
 
+  attr_reader :project
+
   def initialize(project)
     @project = project
   end

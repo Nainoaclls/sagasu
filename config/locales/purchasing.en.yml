@@ -1,0 +1,64 @@
+en:
+  purchasing:
+    title: "Purchasing overview"
+    lead: "What was awarded against the budgets, with whom, and how long each step takes. Your own projects only."
+    empty: "Nothing is awarded yet in this period: the figures appear once a contract is awarded."
+    link: "Purchasing overview"
+    period:
+      label: "Period"
+      all: "All time"
+      12m: "Last 12 months"
+      90d: "Last 90 days"
+    pipeline:
+      title: "Where the projects stand"
+      draft: "Drafts"
+      returned: "Returned"
+      pending_approval: "Awaiting approval"
+      in_progress: "In progress"
+      ordered: "Order placed"
+    spend:
+      title: "Awarded"
+      awards:
+        one: "1 award"
+        other: "%{count} awards"
+      other_currencies: "Only awards in %{currency} are counted below: amounts in other currencies are never converted."
+    budget:
+      title: "Against the budgets"
+      summary:
+        one: "%{awarded} awarded against %{budget} of budget (1 project)."
+        other: "%{awarded} awarded against %{budget} of budget (%{count} projects)."
+      over: "%{amount} over."
+      under: "%{amount} under."
+      over_count:
+        one: "1 project is over its budget."
+        other: "%{count} projects are over their budget."
+      project: "Project"
+      budget_col: "Budget"
+      awarded_col: "Awarded"
+      partial: "groups still open"
+      none: "No awarded project has a budget in this currency."
+    category:
+      title: "By category"
+    suppliers:
+      title: "Main suppliers"
+      supplier: "Supplier"
+      awards: "Awards"
+      total: "Amount"
+    time:
+      title: "How long it takes"
+      hint: "Median over the projects of the period."
+      approval: "Submission to decision"
+      reply: "Invitation sent to offer received"
+      award: "Decision to award"
+      days: "%{days} days"
+      cases:
+        one: "(1 case)"
+        other: "(%{count} cases)"
+      reply_rate: "Invitations answered"
+      of_invitations:
+        one: "of 1 invitation"
+        other: "of %{count} invitations"
+      fastest: "Quickest to answer"
+      fast_row:
+        one: "%{name}: %{days} days (1 answer)"
+        other: "%{name}: %{days} days (%{count} answers)"

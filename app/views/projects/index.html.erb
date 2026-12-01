@@ -7,11 +7,18 @@
       <h1><%= t("projects.index.welcome", name: current_user.first_name) %></h1>
       <p><%= current_user.buyer? ? t("projects.index.subtitle_buyer") : t("projects.index.subtitle_approver") %></p>
     </div>
-    <% if policy(Project).create? %>
-      <%= link_to new_project_path, class: "btn btn-primary btn-lg", data: { controller: "ripple", action: "click->ripple#burst" } do %>
-        <%= icon("fa-plus") %> <%= t("projects.index.new_project") %>
+    <div class="d-flex flex-wrap gap-2">
+      <% if policy(:purchasing).show? %>
+        <%= link_to purchasing_path, class: "btn btn-quiet btn-lg" do %>
+          <%= icon("fa-chart-column") %> <%= t("purchasing.link") %>
+        <% end %>
       <% end %>
-    <% end %>
+      <% if policy(Project).create? %>
+        <%= link_to new_project_path, class: "btn btn-primary btn-lg", data: { controller: "ripple", action: "click->ripple#burst" } do %>
+          <%= icon("fa-plus") %> <%= t("projects.index.new_project") %>
+        <% end %>
+      <% end %>
+    </div>
   </header>
 
   <% if @projects.any? || !@todo.empty? %>
