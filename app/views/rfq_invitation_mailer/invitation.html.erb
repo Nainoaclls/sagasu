@@ -1,2 +1,3 @@
 <%# The text is escaped, then the reply link (a token of letters and digits) becomes a link %>
-<%= simple_format(h(@body).gsub(@reply_url) { link_to(@reply_url, @reply_url) }.html_safe) %>
+<% text = h(@body) %>
+<%= simple_format((@reply_url.present? ? text.gsub(@reply_url) { link_to(@reply_url, @reply_url) } : text).html_safe) %>

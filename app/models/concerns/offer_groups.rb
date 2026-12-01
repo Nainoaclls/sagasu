@@ -79,7 +79,7 @@ module OfferGroups
 
   # The buyer takes the award back: the groups are open again
   def unaward!
-    update!(awarded: false, awarded_at: nil, awarded_indexes: [])
+    update!(awarded: false, awarded_at: nil, awarded_indexes: [], award_notified_at: nil)
   end
 
   # Another award takes some groups: keep the rest when this offer can be split, else withdraw it

@@ -1,0 +1,35 @@
+ja:
+  outcome_mails:
+    button: "サプライヤーに結果を連絡"
+    confirm: "発注書つきの決定通知%{awards}件と、選ばれなかったサプライヤーへのお礼%{regrets}件をメールで送信しますか？各サプライヤーへの連絡は1回だけです。"
+    all_told: "サプライヤーに結果を連絡済みです。"
+    flash:
+      sent:
+        other: "メールを%{count}件送信しました。"
+      skipped:
+        other: "メールアドレスのないサプライヤーが%{count}社あります。別の方法で連絡してください。"
+      failed:
+        other: "メール%{count}件を送信できませんでした。しばらくしてからもう一度お試しください。"
+  rfq_outcome:
+    award:
+      subject: "発注書 — %{project_title}"
+      body: |
+        %{supplier_name} 御中
+
+        %{rfq_reference} — %{project_title} のお見積をありがとうございました。下記を発注させていただきます：%{groups}（%{amount}）。
+
+        発注書を添付しています。受領のご確認を、このメールへの返信でお願いいたします。
+
+        よろしくお願いいたします。
+        %{buyer_name}
+    regret:
+      subject: "お見積について — %{project_title}"
+      body: |
+        %{supplier_name} 御中
+
+        %{rfq_reference} — %{project_title} のお見積にお時間をいただき、ありがとうございました。各社のお見積を比較した結果、今回は他社に発注することにいたしました。
+
+        ご尽力に感謝するとともに、今後の案件でご一緒できれば幸いです。
+
+        よろしくお願いいたします。
+        %{buyer_name}

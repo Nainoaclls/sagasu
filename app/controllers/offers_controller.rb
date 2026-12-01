@@ -21,6 +21,14 @@ class OffersController < ApplicationController
     save_and_respond
   end
 
+  # The buyer tells the suppliers how it ended, on this click: the award notice with the purchase order for each
+  # awarded supplier, a thank-you for the ones who quoted and were not chosen. Each is told once.
+  def announce
+    authorize @approval.offers.build, :announce?
+    result = OutcomeAnnouncement.new(@approval).send_all!(user: current_user)
+    redirect_to approval_rfq_invitations_path(@approval), status: :see_other, **announce_flash(result)
+  end
+
   # Every supplier's answer as a CSV (Excel), owner only: the offers hold prices
   def export
     authorize @approval.offers.build, :export?
@@ -84,6 +92,14 @@ class OffersController < ApplicationController
 
   def set_approval
     @approval = Approval.find(params[:approval_id])
+  end
+
+  def announce_flash(result)
+    parts = [t("outcome_mails.flash.sent", count: result.sent)]
+    parts << t("outcome_mails.flash.skipped", count: result.skipped) if result.skipped.positive?
+    return { notice: parts.join(" ") } if result.failed.zero?
+
+    { alert: [*parts, t("outcome_mails.flash.failed", count: result.failed)].join(" ") }
   end
 
   def offer_params

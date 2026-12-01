@@ -92,8 +92,9 @@ Rails.application.routes.draw do
     # Received offers: the buyer records each supplier's answer, then awards the contract.
     resources :offers, only: %i[create update] do
       collection do
-        post :read   # a pasted reply is read to prefill the form (nothing saved)
-        get :export  # every supplier's answer as a CSV (opens in Excel), owner only
+        post :read     # a pasted reply is read to prefill the form (nothing saved)
+        post :announce # tell the suppliers how it ended: award notice + purchase order, thank-you to the others
+        get :export    # every supplier's answer as a CSV (opens in Excel), owner only
       end
       member do
         patch :award

@@ -22,6 +22,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Telling the suppliers how it ended: once something is awarded, where mail is set up
+  def announce?
+    Rails.configuration.x.supplier_mail && owner_of_approved? && record.approval.offers.exists?(awarded: true)
+  end
+
   # The CSV of every supplier's answer: prices, so the owner only (a built offer stands for the approval)
   def export?
     owner_of_approved?
