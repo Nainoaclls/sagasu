@@ -7,7 +7,8 @@ class SupplierFollowupJob < ApplicationJob
   FOLLOW_UP_AFTER = 3.days
 
   def perform
-    Approval.approved.includes(:project).find_each do |approval|
+    # A project put away asks nothing of the buyer
+    Approval.approved.joins(:project).merge(Project.unarchived).includes(:project).find_each do |approval|
       due = RfqTracking.new(approval).unanswered.any? { |row| followup_due?(row.invitation) }
       next unless due
 
