@@ -8,6 +8,10 @@ class RfqInvitation < ApplicationRecord
 
   validates :supplier_id, uniqueness: { scope: :approval_id }
 
+  # The key of the supplier's private reply page (24 random characters, unique index). Rows created before
+  # the reply link existed get theirs the first time it is needed (reply_token!).
+  has_secure_token :reply_token
+
   scope :sent, -> { where.not(sent_at: nil) }
 
   def sent?
@@ -39,5 +43,26 @@ class RfqInvitation < ApplicationRecord
   # A reminder went out: each one moves the date, the history stays in the buyer's mailbox
   def remind!(by:)
     update!(reminded_at: Time.current, user: user || by)
+  end
+
+  def reply_token!
+    regenerate_reply_token if reply_token.blank?
+    reply_token
+  end
+
+  # The supplier can still answer until the contract is awarded or the order placed. Nothing more is said to
+  # them about why a request is closed (they must not learn who won).
+  def accepting_replies?
+    approval.approved? && !approval.project.closed? && !approval.offers.exists?(awarded: true)
+  end
+
+  # The supplier answered from their link: they obviously got the invitation, and a "no" is taken back
+  def reply_received!
+    update!(sent_at: sent_at || Time.current, declined_at: nil)
+  end
+
+  # The supplier said no from their link
+  def declined_by_supplier!
+    update!(sent_at: sent_at || Time.current, declined_at: declined_at || Time.current)
   end
 end

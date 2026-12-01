@@ -9,8 +9,10 @@ class Notification < ApplicationRecord
   # message: something new in the project conversation (a person's message, or Sagasu's answer when actor is nil)
   # reminder: the buyer nudges an approver whose decision is awaited
   # delegated: an approver handed their decision to a colleague (the buyer is told)
+  # supplier_replied: a supplier sent an offer, or declined, from their reply link (the buyer is told)
   enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
-                message: "message", reminder: "reminder", delegated: "delegated" }, validate: true
+                message: "message", reminder: "reminder", delegated: "delegated",
+                supplier_replied: "supplier_replied" }, validate: true
 
   scope :unread, -> { where(read_at: nil) }
   scope :recent_first, -> { order(created_at: :desc) }
@@ -35,6 +37,16 @@ class Notification < ApplicationRecord
       existing.update!(actor: actor, created_at: Time.current)
     else
       create!(user: user, project: project, kind: :message, actor: actor)
+    end
+  end
+
+  # A supplier answered (nobody is the actor). Answers come in bursts too: one unread line per project.
+  def self.notify_supplier_reply!(project:)
+    existing = project.user.notifications.unread.supplier_replied.find_by(project: project)
+    if existing
+      existing.update!(created_at: Time.current)
+    else
+      create!(user: project.user, project: project, kind: :supplier_replied, actor: nil)
     end
   end
 

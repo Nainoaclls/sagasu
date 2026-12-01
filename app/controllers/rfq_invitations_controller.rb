@@ -15,10 +15,15 @@ class RfqInvitationsController < ApplicationController
   def show
     load_supplier_and_invitation
     authorize @invitation, policy_class: RfqInvitationPolicy
+    # The supplier's private reply link needs the invitation row (it holds the token); the unique index
+    # makes two tabs opening the page at once end up with the same row
+    @invitation = @approval.rfq_invitations.create_or_find_by!(supplier: @supplier) if @invitation.new_record?
+    @reply_url = supplier_reply_url(@invitation.reply_token!)
     # The text is written in the supplier's language unless the buyer picks another one
     @language = params[:lang].presence_in(RfqInvitationBuilder::LANGUAGES) ||
                 RfqInvitationBuilder.default_language(@supplier)
-    @builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier, locale: @language)
+    @builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier, locale: @language,
+                                        reply_url: @reply_url)
     @offer = @approval.offers.find_or_initialize_by(supplier: @supplier)
     @state = RfqTracking.new(@approval).rows.find { |row| row.supplier.id == @supplier.id }&.state
   end

@@ -98,6 +98,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # The supplier's private reply page, opened from the link in the invitation: no account, the unguessable
+  # token is the key. Not in docs/Sagasu_Routes.pdf (added with the supplier reply link).
+  scope "reply/:token", constraints: { token: /[A-Za-z0-9]{20,}/ } do
+    get "/", to: "supplier_replies#show", as: :supplier_reply
+    patch "/", to: "supplier_replies#update"
+    patch "decline", to: "supplier_replies#decline", as: :decline_supplier_reply
+  end
+
   # Purchase order of the awarded offer (PDF), owner only (OfferPolicy#purchase_order?)
   resources :approvals, only: [] do
     member { get :purchase_order }

@@ -21,7 +21,8 @@ class ReplyTrackingTest < ActionDispatch::IntegrationTest
   end
 
   def send_to(supplier, at: Time.current)
-    invitation = @approval.rfq_invitations.create!(supplier: supplier)
+    # Opening the invitation page already creates the row (it holds the supplier's reply link)
+    invitation = @approval.rfq_invitations.find_or_create_by!(supplier: supplier)
     invitation.update!(sent_at: at, user: @buyer)
     invitation
   end
