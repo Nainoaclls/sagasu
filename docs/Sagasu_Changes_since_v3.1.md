@@ -27,6 +27,9 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `POST /projects/:id/item_groups/apply_proposal`, `…/dismiss_proposal` | `item_groups` | Apply the AI's regrouping proposal, or keep the current groups |
 | `POST /approvals/:id/rfq_invitations/:id/deliver` (`?kind=reminder`) | `rfq_invitations#deliver` | The buyer sends the invitation, or a reminder, by e-mail from Sagasu (reply link included, replies to the buyer); only where SMTP is set up |
 | `PATCH /approvals/:id/offers/:id/unaward` | `offers#unaward` | Withdraw an award (until the order is placed) |
+| `GET /approvals/:id/offers/export` (`.csv`) | `offers#export` | Every supplier's answer as a CSV for Excel, owner only |
+| `POST /approvals/:id/offers/announce` | `offers#announce` | Tell the suppliers how it ended: award notice with the purchase order, thanks to the others (on the buyer's click, where SMTP is set up) |
+| `GET /suppliers/import/new`, `POST /suppliers/import`, `POST …/confirm`, `GET …/template` | `supplier_imports` | Import suppliers from a CSV: upload, preview line by line, confirm; a template to download |
 | `GET /reply/:token`, `PATCH /reply/:token`, `PATCH /reply/:token/decline` | `supplier_replies` | The supplier's private page, no sign-in: send an offer or decline. The token is the only key |
 | `GET /approvals/:id/rfq_invitations`, `…/:id`, `PATCH …/:id/mark_sent` | `rfq_invitations` | Contact each supplier of an approved bidder list (text in the supplier's language) |
 | `PATCH /approvals/:id/rfq_invitations/due`, `PATCH …/:id/decline`, `…/:id/reopen`, `…/:id/remind` | `rfq_invitations` | Follow the answers up: the answer date, decline / reopen a supplier, note a reminder sent |
@@ -44,8 +47,8 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `approvals` | `circuit` (`parallel`/`sequential`); `status` gained `withdrawn`; `rfq_due_on` (the date suppliers are asked to answer by). `approver_id` stays as the first approver of the circuit |
 | `notifications` | `user_id`, `project_id`, `actor_id` (nullable), `kind` (`submitted`/`approved`/`returned`/`withdrawn`/`message`/`reminder`/`delegated`/`supplier_replied`/`supplier_followup`/`decision_reminder`/`approver_overdue`/`approver_overdue_owner`), `read_at` |
 | `project_messages` | `project_id`, `user_id` (null for Sagasu's answers), `body`, `bot`, `ai_run_id` |
-| `rfq_invitations` | `approval_id`, `supplier_id`, `user_id`, `sent_at`, `reminded_at`, `declined_at`, `reply_token` (unique; the key of the supplier's private page). Only what the buyer did is stored; the text is rebuilt from the frozen snapshot, and where a supplier stands (waiting, late, answered…) is computed (`RfqTracking`) |
-| `offers` | `approval_id`, `supplier_id`, `price`, `currency`, `lead_time_days`, `comment`, `awarded`, `awarded_at`, `source` (`buyer`/`supplier`), `submitted_at`. Unique per approval and supplier. Several can be awarded together when they cover different groups of the snapshot (checked in code under the approval's lock; the old one-per-approval index is gone) |
+| `rfq_invitations` | `approval_id`, `supplier_id`, `user_id`, `sent_at`, `reminded_at`, `declined_at`, `opened_at` (first visit to the reply page), `reply_token` (unique; the key of the supplier's private page). Only what the buyer did is stored; the text is rebuilt from the frozen snapshot, and where a supplier stands (waiting, late, answered…) is computed (`RfqTracking`) |
+| `offers` | `approval_id`, `supplier_id`, `price`, `currency`, `lead_time_days`, `comment`, `awarded`, `awarded_at`, `source` (`buyer`/`supplier`), `submitted_at`, `group_prices` (a price per group, all or none), `awarded_indexes` (the groups an award covers; empty = all), `award_notified_at` / `regret_notified_at` (the supplier was told the outcome). Unique per approval and supplier. Several can be awarded together when they cover different groups of the snapshot (checked in code under the approval's lock; the old one-per-approval index is gone) |
 | `suppliers` | `contact_name`, `email`, `phone`, `active` (false = no longer a partner: kept on record, not suggested) |
 | `approvals` (more) | `decision_due_on` (decision wanted by), `reminded_at` (last reminder to the approvers) |
 | `approval_steps` (more) | `delegated_from_id`, `delegated_at` (a step handed to a colleague) |
@@ -88,5 +91,13 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 - **Split award**: a contract is awarded per group, to several suppliers when they cover different groups;
   the total is compared with the budget and the groups without a supplier are called out; one purchase order
   per supplier.
+- **Price per group**: an offer can price each group, and the buyer can award only some of them.
+- **Link opened**: the buyer sees which suppliers opened their link without answering.
+- **CSV of the answers** for Excel, and **telling the suppliers the outcome** (award notice with the purchase
+  order attached, thanks to the others), each on the buyer's click.
+- **Supplier import from a CSV** with a preview line by line.
+- **Send from Sagasu**: the invitation or its reminder by e-mail, on the buyer's click (where SMTP is set up).
+- **Before real users**: content security policy, SSL, allowed hosts, SMTP and S3 from the environment,
+  sign-in rate limit (see "Before going live" in `AGENTS.md`).
 - **Recurring reminders** (production): supplier follow-ups after 3 days, the decision date two days and one
   day before, approvers late after 3 days. They only notify; nothing is sent to a supplier.

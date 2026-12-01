@@ -32,7 +32,11 @@ is the final word.
    search (pg_search). A supplier the company no longer works with is **inactive** (`suppliers.active`,
    `Supplier.active`): kept on record, but not suggested by the AI, hidden from search and from the
    add-to-group list unless asked (`?inactive=1`), badged everywhere, and a non-blocking warning shows on the
-   bidder list when it holds one.
+   bidder list when it holds one. **Import from a CSV** (`SupplierImportsController`, `SupplierCsvImport`,
+   buyers only): upload, a preview line by line (new / already on record / problems with the reasons), then a
+   confirmation that creates only the new ones from a signed 30-minute token tied to the buyer (it can only set
+   supplier columns). Excel files in UTF-8 or Shift-JIS, up to 300 lines; imported suppliers are not geocoded
+   (`Supplier#skip_geocode`).
 4. **Reviews** on suppliers: rating 1–5, visibility (`organization` or single `project`), separate
    `ai_usable` flag, status (`unverified`/`verified`/`disputed`). The AI only reads reviews the requester
    may see, without author names, and is told never to exclude a supplier on an unverified observation.
@@ -71,6 +75,20 @@ is the final word.
    about is awarded (`RfqInvitation#accepting_replies?`). The page is not indexed, not cached, sends no
    referrer, and is rate limited. The offer is marked `source: supplier` with `submitted_at`, and the buyer
    gets one coalesced `supplier_replied` notification per project.
+   **Price per group**: for a supplier asked about several groups an offer can carry one price per group
+   (`offers.group_prices`, all groups or none, the total is then their sum; `OfferGroups` concern) and the
+   buyer can award only some of them (`offers.awarded_indexes`, empty = every group the supplier was asked
+   about; `Offer#awarded_scope`, `#awarded_amount`). Another award taking some groups leaves an offer priced
+   by group the others, and withdraws an offer with a single price.
+   **Link opened**: the first visit of a supplier to their reply page is kept (`rfq_invitations.opened_at`; a
+   signed-in person looking does not count) and shown to the buyer while the supplier has not answered.
+   **CSV of the answers**: `OffersController#export` (`OffersExport`, owner only, UTF-8 BOM for Excel, a cell
+   that looks like a formula is prefixed).
+   **Telling the suppliers the outcome** (`OffersController#announce`, `OutcomeAnnouncement`,
+   `RfqInvitationMailer#award` / `#regret`, only where SMTP is set up and once something is awarded): the
+   awarded supplier gets the notice with the purchase order of its groups attached, a supplier who quoted and was
+   not chosen gets a thank-you once every group it quoted for is awarded elsewhere. Each is told once
+   (`offers.award_notified_at` / `regret_notified_at`, reset when the award is withdrawn), on the buyer's click.
    **Order and budget**: the owner marks the order placed (`Project#place_order!`, `closed_at`, reopenable).
    `ProjectBudget` adds up every awarded offer against `budget_amount` (offers in another currency than
    `budget_currency` are never converted or added up), and lists the groups with no supplier yet. One
