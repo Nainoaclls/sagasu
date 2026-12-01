@@ -1,0 +1,18 @@
+en:
+  project_archive:
+    archive: "Put away (archive)"
+    confirm: "Put “%{title}” away? It leaves your lists and your To do, and nothing is deleted: you can bring it back from the Archived list."
+    unarchive: "Bring it back"
+    banner: "This project was put away on %{date}. It is out of your lists."
+    listing: "Archived projects"
+    back: "Back to your projects"
+    none: "No project is put away."
+    show_archived:
+      one: "1 archived project"
+      other: "%{count} archived projects"
+    flash:
+      archived: "“%{title}” is put away. Find it again in the Archived list."
+      unarchived: "The project is back in your lists."
+  errors:
+    messages:
+      cannot_archive: "A project cannot be put away while the approvers are waiting on it."

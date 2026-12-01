@@ -21,6 +21,14 @@
     </div>
   </header>
 
+  <%# Finished projects put away stay one click away %>
+  <% if @archived %>
+    <p class="mb-4" role="status"><%= icon("fa-box-archive") %> <strong><%= t("project_archive.listing") %></strong>
+      · <%= link_to t("project_archive.back"), projects_path %></p>
+  <% elsif @archived_count.positive? %>
+    <p class="small mb-4"><%= link_to projects_path(archived: 1) do %><%= icon("fa-box-archive") %> <%= t("project_archive.show_archived", count: @archived_count) %><% end %></p>
+  <% end %>
+
   <% if @projects.any? || !@todo.empty? %>
     <%= render "projects/todo", todo: @todo %>
   <% end %>
@@ -46,7 +54,9 @@
     </div>
   </section>
 
-  <% if @projects.empty? %>
+  <% if @projects.empty? && @archived %>
+    <p class="sg-empty-compact"><%= t("project_archive.none") %></p>
+  <% elsif @projects.empty? %>
     <div class="sg-empty sg-reveal">
       <%= image_tag "mascot/welcome.webp", alt: "", width: 120, height: 133 %>
       <div>

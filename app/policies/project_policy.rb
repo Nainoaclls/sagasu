@@ -54,6 +54,15 @@ class ProjectPolicy < ApplicationPolicy
     owner? && record.closed?
   end
 
+  # Put away a finished project, or bring it back: the buyer who owns it
+  def archive?
+    owner? && user.buyer? && !record.archived? && !record.pending_approval?
+  end
+
+  def unarchive?
+    owner? && user.buyer? && record.archived?
+  end
+
   private
 
   def owner?

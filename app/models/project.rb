@@ -116,6 +116,27 @@ class Project < ApplicationRecord
          .includes(:supplier).order(:awarded_at, :id)
   end
 
+  scope :unarchived, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
+  def archived?
+    archived_at.present?
+  end
+
+  # Put away a finished project (not while the approvers are waiting on it); nothing is deleted
+  def archive!
+    if pending_approval?
+      errors.add(:base, :cannot_archive)
+      raise ActiveRecord::RecordInvalid, self
+    end
+
+    update!(archived_at: archived_at || Time.current)
+  end
+
+  def unarchive!
+    update!(archived_at: nil)
+  end
+
   def place_order!
     unless approved? && !closed? && awarded_offers.exists?
       errors.add(:base, :cannot_place_order)

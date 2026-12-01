@@ -24,6 +24,10 @@
             <% if policy(@project).duplicate? %>
               <li><%= button_to duplicate_project_path(@project), method: :post, class: "dropdown-item" do %><%= icon("fa-copy") %> <%= t("project_management.actions.duplicate") %><% end %></li>
             <% end %>
+            <% if policy(@project).archive? %>
+              <li><%= button_to archive_project_path(@project), method: :patch, class: "dropdown-item",
+                                form: { data: { turbo_confirm: t("project_archive.confirm", title: @project.title) } } do %><%= icon("fa-box-archive") %> <%= t("project_archive.archive") %><% end %></li>
+            <% end %>
             <% if policy(@project).destroy? %>
               <li><hr class="dropdown-divider"></li>
               <li>
@@ -36,6 +40,17 @@
       <% end %>
     </div>
   </nav>
+
+  <% if @project.archived? %>
+    <div class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
+      <span><%= icon("fa-box-archive") %> <%= t("project_archive.banner", date: l(@project.archived_at, format: :long)) %></span>
+      <% if policy(@project).unarchive? %>
+        <%= button_to unarchive_project_path(@project), method: :patch, class: "btn btn-outline-primary btn-sm" do %>
+          <%= icon("fa-box-open") %> <%= t("project_archive.unarchive") %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
 
   <header class="sg-project-head">
     <div>

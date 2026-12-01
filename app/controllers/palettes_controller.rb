@@ -5,6 +5,6 @@ class PalettesController < ApplicationController
 
   def show
     skip_authorization # nothing to authorize: the list only holds what the user's policies already show
-    @projects = policy_scope(Project).recent_first.limit(LIMIT)
+    @projects = policy_scope(Project).unarchived.recent_first.limit(LIMIT)
   end
 end

@@ -3,10 +3,14 @@ class ProjectsController < ApplicationController
 
   # Story 3 (dashboard)
   def index
-    @projects = policy_scope(Project).includes(:user, :items, item_groups: :group_suppliers,
-                                                              approvals: :approver).recent_first
+    visible = policy_scope(Project)
+    @archived = params[:archived] == "1"
+    @archived_count = visible.archived.count
+    @projects = (@archived ? visible.archived : visible.unarchived)
+                .includes(:user, :items, item_groups: :group_suppliers, approvals: :approver).recent_first
     @stats = DashboardStats.new(@projects)
-    @todo = TodoList.new(current_user, @projects)
+    # What is put away asks nothing of the buyer
+    @todo = TodoList.new(current_user, @archived ? [] : @projects)
   end
 
   # Stories 4 to 14 happen on this page: the bidder list workspace
@@ -88,6 +92,21 @@ class ProjectsController < ApplicationController
     authorize project
     project.reopen_order!
     redirect_back_or_to project, notice: t("close_order.flash.reopened"), status: :see_other
+  end
+
+  # Put a finished project away (out of the lists and the To do), or bring it back
+  def archive
+    project = Project.find(params[:id])
+    authorize project
+    project.archive!
+    redirect_to projects_path, notice: t("project_archive.flash.archived", title: project.title), status: :see_other
+  end
+
+  def unarchive
+    project = Project.find(params[:id])
+    authorize project
+    project.unarchive!
+    redirect_to project, notice: t("project_archive.flash.unarchived"), status: :see_other
   end
 
   private

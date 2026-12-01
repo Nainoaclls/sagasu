@@ -1,0 +1,18 @@
+fr:
+  project_archive:
+    archive: "Mettre de côté (archiver)"
+    confirm: "Mettre « %{title} » de côté ? Il quitte vos listes et votre To do, et rien n'est supprimé : vous pouvez le ressortir depuis la liste des archives."
+    unarchive: "Le ressortir"
+    banner: "Ce projet a été mis de côté le %{date}. Il n'est plus dans vos listes."
+    listing: "Projets archivés"
+    back: "Retour à vos projets"
+    none: "Aucun projet n'est mis de côté."
+    show_archived:
+      one: "1 projet archivé"
+      other: "%{count} projets archivés"
+    flash:
+      archived: "« %{title} » est mis de côté. Retrouvez-le dans la liste des archives."
+      unarchived: "Le projet est de retour dans vos listes."
+  errors:
+    messages:
+      cannot_archive: "Un projet ne peut pas être mis de côté tant que les approbateurs l'attendent."

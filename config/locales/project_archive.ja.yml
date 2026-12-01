@@ -1,0 +1,17 @@
+ja:
+  project_archive:
+    archive: "しまう（アーカイブ）"
+    confirm: "「%{title}」をしまいますか？一覧とやることリストから外れますが、何も削除されません。アーカイブの一覧から戻せます。"
+    unarchive: "元に戻す"
+    banner: "この案件は%{date}にしまわれました。一覧には表示されません。"
+    listing: "アーカイブした案件"
+    back: "案件の一覧に戻る"
+    none: "しまっている案件はありません。"
+    show_archived:
+      other: "アーカイブ済み%{count}件"
+    flash:
+      archived: "「%{title}」をしまいました。アーカイブの一覧から探せます。"
+      unarchived: "案件を一覧に戻しました。"
+  errors:
+    messages:
+      cannot_archive: "承認者が待っている間は、案件をしまえません。"
