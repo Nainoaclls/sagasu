@@ -93,6 +93,7 @@ Rails.application.routes.draw do
       collection { post :read } # a pasted reply is read to prefill the form (nothing saved)
       member do
         patch :award
+        patch :unaward # the buyer takes an award back (the groups are open again)
         get :document # the attached quote, behind the policy (no public link)
       end
     end

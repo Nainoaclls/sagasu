@@ -91,12 +91,12 @@ class ProjectTimeline
     end
   end
 
-  # The buyer placed the order with the awarded supplier
+  # The buyer placed the order with the awarded supplier (or suppliers)
   def order_events
     return [] unless @project.closed?
 
     [Event.new(kind: :ordered, at: @project.closed_at, actor_name: @project.user.name,
-               supplier_name: @project.awarded_offer&.supplier&.name)]
+               supplier_name: @project.awarded_offers.map { |offer| offer.supplier.name }.to_sentence)]
   end
 
   def message_events

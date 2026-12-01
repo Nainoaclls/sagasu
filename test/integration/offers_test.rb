@@ -5,10 +5,13 @@ class OffersTest < ActionDispatch::IntegrationTest
   setup do
     @buyer = create_user(role: "buyer")
     @project = create_ready_project(user: @buyer)
+    # A second bidder in the same group, so the award can be told to be exclusive for that group
+    @rival = create_supplier(name: "Snapshot Mason")
+    @project.item_groups.first.group_suppliers.create!(supplier: @rival, selected: true)
     @approver = create_user(role: "approver")
     @project.submit_for_approval!(approver: @approver)
     @approval = @project.latest_approval
-    @supplier = @project.selected_group_suppliers.first.supplier
+    @supplier = @project.selected_group_suppliers.where.not(supplier: @rival).first.supplier
   end
 
   def approve!
@@ -43,7 +46,7 @@ class OffersTest < ActionDispatch::IntegrationTest
   test "awarding is exclusive and only for the project owner" do
     approve!
     first = @approval.offers.create!(supplier: @supplier, awarded: true)
-    second = @approval.offers.create!(supplier: create_supplier(name: "Snapshot Mason"), price: 90_000)
+    second = @approval.offers.create!(supplier: @rival, price: 90_000)
     sign_in_as @buyer
 
     patch award_approval_offer_path(@approval, second)

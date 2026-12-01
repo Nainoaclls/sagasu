@@ -123,6 +123,20 @@ class Approval < ApplicationRecord
     Array(snapshot["groups"])
   end
 
+  # The positions of the snapshot groups where a supplier is on the bidder list: what an order with them covers
+  # (the snapshot is frozen, so a position is a stable name for a group)
+  def group_indexes_for(supplier_id)
+    snapshot_groups.each_index.select do |index|
+      Array(snapshot_groups[index]["suppliers"]).any? { |entry| entry["id"] == supplier_id }
+    end
+  end
+
+  # Groups no awarded offer covers yet
+  def uncovered_group_indexes
+    covered = offers.where(awarded: true).flat_map(&:scope_indexes)
+    snapshot_groups.each_index.to_a - covered
+  end
+
   def snapshot_supplier_count
     snapshot_groups.sum { |group| Array(group["suppliers"]).size }
   end

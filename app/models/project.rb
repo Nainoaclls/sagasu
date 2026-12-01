@@ -110,13 +110,14 @@ class Project < ApplicationRecord
     closed_at.present?
   end
 
-  # The contract awarded on the approved bidder list, if any
-  def awarded_offer
-    Offer.joins(:approval).find_by(awarded: true, approvals: { project_id: id, status: "approved" })
+  # The contracts awarded on the approved bidder list: one offer per group, so possibly several suppliers
+  def awarded_offers
+    Offer.joins(:approval).where(awarded: true, approvals: { project_id: id, status: "approved" })
+         .includes(:supplier).order(:awarded_at, :id)
   end
 
   def place_order!
-    unless approved? && !closed? && awarded_offer
+    unless approved? && !closed? && awarded_offers.exists?
       errors.add(:base, :cannot_place_order)
       raise ActiveRecord::RecordInvalid, self
     end

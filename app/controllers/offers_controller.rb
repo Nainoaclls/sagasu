@@ -38,7 +38,8 @@ class OffersController < ApplicationController
     end
   end
 
-  # The buyer awards the contract: one awarded offer per approval (Offer#award! is exclusive)
+  # The buyer awards the contract for the groups this supplier covers: another supplier can take the other
+  # groups, and an offer already awarded for the same groups is withdrawn (Offer#award!)
   def award
     @offer = @approval.offers.find(params[:id])
     authorize @offer
@@ -50,6 +51,15 @@ class OffersController < ApplicationController
       redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
                   alert: t("offers.flash.needs_price"), status: :see_other
     end
+  end
+
+  # The buyer takes an award back (until the order is placed): the groups are open again
+  def unaward
+    @offer = @approval.offers.find(params[:id])
+    authorize @offer
+    @offer.unaward!
+    redirect_to approval_rfq_invitation_path(@approval, @offer.supplier),
+                notice: t("offers.flash.unawarded", name: @offer.supplier.name), status: :see_other
   end
 
   # The supplier's quote: only after the policy says so, then handed over by Active Storage

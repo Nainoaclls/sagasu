@@ -24,8 +24,27 @@ class Offer < ApplicationRecord
     price.present?
   end
 
-  # Awarding is exclusive: the partial unique index backs this up, the lock makes two awards at once wait
-  # for each other. Raises when the offer has no price (callers check awardable? to answer nicely).
+  # The snapshot groups this offer covers: the ones where the supplier is on the bidder list
+  def scope_indexes
+    approval.group_indexes_for(supplier_id)
+  end
+
+  def scope_titles
+    groups = approval.snapshot_groups
+    scope_indexes.map { |index| groups[index]["title"] }
+  end
+
+  # The other awarded offers that cover a group this one covers: awarding this one takes those groups over.
+  # An offer from outside the snapshot (no group at all) replaces every award, as it always did.
+  def overlapping_awards
+    others = approval.offers.where(awarded: true).where.not(id: id).includes(:supplier)
+    mine = scope_indexes
+    others.select { |other| mine.empty? || other.scope_indexes.empty? || other.scope_indexes.intersect?(mine) }
+  end
+
+  # An award is per group: several offers can be awarded together when they cover different groups. Awarding
+  # an offer takes over the groups of an offer already awarded (that one is withdrawn). The lock makes two
+  # awards at once wait for each other. Raises when the offer has no price (callers check awardable?).
   def award!
     unless awardable?
       errors.add(:price, :blank)
@@ -33,9 +52,14 @@ class Offer < ApplicationRecord
     end
 
     approval.with_lock do
-      approval.offers.where(awarded: true).where.not(id: id).update_all(awarded: false, awarded_at: nil)
+      overlapping_awards.each(&:unaward!)
       update!(awarded: true, awarded_at: Time.current)
     end
+  end
+
+  # The buyer takes the award back: the groups are open again
+  def unaward!
+    update!(awarded: false, awarded_at: nil)
   end
 
   # Share of the project budget this offer represents, for the "vs budget" display.

@@ -1,0 +1,16 @@
+fr:
+  multi_award:
+    covers: "Couvre : %{groups}"
+    award_confirm: "Attribuer le contrat à %{name} ? D’autres fournisseurs peuvent encore recevoir les autres groupes."
+    award_replaces_confirm: "Attribuer le contrat à %{name} ? Cela reprend les groupes de %{others}, dont l’attribution est retirée."
+    unaward: "Retirer l’attribution"
+    unaward_confirm: "Retirer l’attribution à %{name} ? Ses groupes sont de nouveau ouverts."
+    total_html:
+      other: "Contrat réparti entre <strong>%{count} fournisseurs</strong>, <strong>%{total}</strong> au total."
+    count_html:
+      other: "Contrat réparti entre <strong>%{count} fournisseurs</strong>. Leurs offres sont dans des devises différentes : pas de total."
+    uncovered: "Pas encore de fournisseur pour : %{groups}. Le total ne couvre qu’une partie du projet."
+    uncovered_confirm: "Aucun fournisseur n’est encore attribué pour %{groups}."
+  offers:
+    flash:
+      unawarded: "L’attribution à %{name} est retirée."

@@ -14,10 +14,22 @@
     </p>
   <% end %>
 
+  <%# What an award to this supplier covers: the groups where they are on the bidder list %>
+  <% covered = offer.persisted? ? offer.scope_titles : [] %>
+  <% if covered.any? && approval.snapshot_groups.size > 1 %>
+    <p class="small text-body-secondary"><%= icon("fa-layer-group") %> <%= t("multi_award.covers", groups: covered.to_sentence) %></p>
+  <% end %>
+
   <% if offer.awarded? %>
-    <p class="mb-3">
-      <%= link_to purchase_order_approval_path(approval, format: :pdf), class: "btn btn-primary btn-sm" do %>
+    <p class="mb-3 d-flex flex-wrap gap-2">
+      <%= link_to purchase_order_approval_path(approval, offer_id: offer.id, format: :pdf), class: "btn btn-primary btn-sm" do %>
         <%= icon("fa-file-pdf") %> <%= t("purchase_order.link") %>
+      <% end %>
+      <% if policy(offer).unaward? %>
+        <%= button_to unaward_approval_offer_path(approval, offer), method: :patch, class: "btn btn-quiet btn-sm",
+                      form: { data: { turbo_confirm: t("multi_award.unaward_confirm", name: supplier.name) } } do %>
+          <%= icon("fa-rotate-left") %> <%= t("multi_award.unaward") %>
+        <% end %>
       <% end %>
     </p>
   <% end %>
@@ -83,8 +95,11 @@
 
   <% if offer.persisted? && !offer.awarded? %>
     <% if offer.awardable? %>
+      <%# Says what the award does to the others: nothing, or it takes their groups over %>
+      <% replaced = offer.overlapping_awards.map { |other| other.supplier.name } %>
+      <% confirm = replaced.any? ? t("multi_award.award_replaces_confirm", name: supplier.name, others: replaced.to_sentence) : t("multi_award.award_confirm", name: supplier.name) %>
       <%= button_to award_approval_offer_path(approval, offer), method: :patch, class: "btn btn-accent mt-2",
-                    form: { data: { turbo_confirm: t("offers.section.award_confirm", name: supplier.name) } } do %>
+                    form: { data: { turbo_confirm: confirm } } do %>
         <%= icon("fa-trophy") %> <%= t("offers.section.award") %>
       <% end %>
     <% else %>
