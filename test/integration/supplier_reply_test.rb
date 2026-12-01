@@ -174,9 +174,12 @@ class SupplierReplyTest < ActionDispatch::IntegrationTest
 
   test "once the contract is awarded the link no longer takes answers, and says nothing about who won" do
     token = reply_token
+    reply(token, price: "100") # answered while the request was open
     @approval.offers.create!(supplier: @winner, price: 90_000).award!
 
     get supplier_reply_path(token, lang: "en")
+    assert_select "div.alert-success", text: /received on.*Thank you/
+    assert_select "div.alert-success", text: /correct it below/, count: 0
     assert_select "form[action=?]", supplier_reply_path(token, lang: "en"), count: 0
     assert_select ".alert-secondary", text: /no longer open/
     assert_no_match(/Winner Bricks/, response.body)
