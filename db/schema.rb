@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_062000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,6 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_062000) do
     t.index ["approver_id", "status"], name: "index_approvals_on_approver_id_and_status"
     t.index ["approver_id"], name: "index_approvals_on_approver_id"
     t.index ["project_id"], name: "index_approvals_on_project_id"
+    t.index ["project_id"], name: "index_approvals_one_pending_per_project", unique: true, where: "((status)::text = 'pending'::text)"
   end
 
   create_table "group_suppliers", force: :cascade do |t|

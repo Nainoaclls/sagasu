@@ -89,6 +89,10 @@
           <%= mail_to @supplier.email, subject: @builder.subject, body: @builder.body, class: "btn btn-primary" do %>
             <%= icon("fa-envelope") %> <%= t("rfq_invitations.show.mailto") %>
           <% end %>
+          <%= link_to gmail_compose_url(to: @supplier.email, subject: @builder.subject, body: @builder.body),
+                      class: "btn btn-quiet", target: "_blank", rel: "noopener noreferrer" do %>
+            <%= icon("fa-up-right-from-square") %> <%= t("rfq_invitations.show.gmail") %>
+          <% end %>
         <% else %>
           <p class="small text-body-secondary mb-0"><%= t("rfq_invitations.show.mailto_unavailable") %></p>
         <% end %>
