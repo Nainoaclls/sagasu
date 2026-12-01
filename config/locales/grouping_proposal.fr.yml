@@ -1,0 +1,35 @@
+fr:
+  grouping_proposal:
+    title: "Groupes proposés"
+    ai: "IA"
+    offline: "Appariement hors ligne"
+    intro:
+      one: "Sagasu propose 1 groupe. Rien ne change avant que vous l'appliquiez : il remplace vos groupes actuels."
+      other: "Sagasu propose %{count} groupes. Rien ne change avant que vous les appliquiez : ils remplacent vos groupes actuels."
+    loses_suppliers:
+      one: "Le fournisseur déjà choisi dans vos groupes serait retiré."
+      other: "Les %{count} fournisseurs déjà choisis dans vos groupes seraient retirés."
+    materials:
+      one: "1 matériau"
+      other: "%{count} matériaux"
+    apply: "Appliquer ces groupes"
+    dismiss: "Garder mes groupes"
+    confirm:
+      one: "Remplacer vos groupes ? Le fournisseur déjà choisi serait retiré de la liste."
+      other: "Remplacer vos groupes ? Les %{count} fournisseurs déjà choisis seraient retirés de la liste."
+    flash:
+      applied:
+        one: "1 groupe appliqué."
+        other: "%{count} groupes appliqués."
+      dismissed: "Vos groupes sont inchangés."
+      stale: "Les matériaux ont changé depuis cette proposition. Regroupez pour en obtenir une nouvelle."
+  jobs:
+    group_items:
+      proposed:
+        one: "Sagasu propose 1 groupe%{note}. Examinez-le sur la page du projet."
+        other: "Sagasu propose %{count} groupes%{note}. Examinez-les sur la page du projet."
+  next_action:
+    review_proposal:
+      title: "Examinez les groupes proposés"
+      text: "Sagasu propose une autre façon de grouper vos matériaux. Appliquez-la, ou gardez vos groupes."
+      button: "Examiner la proposition"

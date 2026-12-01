@@ -1,0 +1,9 @@
+fr:
+  supplier_inactive:
+    badge: "Inactif"
+    form_label: "Travaille toujours avec nous"
+    form_hint: "Décochez quand l'entreprise ne travaille plus avec ce fournisseur. La fiche reste (historique, listes passées) mais il n'est plus suggéré ni trouvé par défaut."
+    show_inactive: "Afficher aussi les fournisseurs inactifs"
+    warning:
+      one: "1 fournisseur de la liste n'est plus actif. Vous pouvez envoyer quand même, ou le remplacer d'abord."
+      other: "%{count} fournisseurs de la liste ne sont plus actifs. Vous pouvez envoyer quand même, ou les remplacer d'abord."

@@ -16,9 +16,46 @@ class AiServicesTest < ActiveSupport::TestCase
     assert @project.items.reload.all?(&:item_group_id)
   end
 
-  test "regrouping replaces the previous groups" do
-    2.times { Ai::ItemGrouper.new(project: @project, user: @buyer).call }
+  test "regrouping proposes instead of replacing, so nothing the buyer built is lost" do
+    Ai::ItemGrouper.new(project: @project, user: @buyer).call
+    before = @project.item_groups.pluck(:id).sort
+
+    run = Ai::ItemGrouper.new(project: @project, user: @buyer).call
+
+    assert run.proposal_pending?
+    assert_equal before, @project.item_groups.reload.pluck(:id).sort
+    assert_equal 3, run.proposed_groups.size
+    assert run.proposal_current?
+  end
+
+  test "applying a proposal replaces the groups, and only once" do
+    Ai::ItemGrouper.new(project: @project, user: @buyer).call
+    run = Ai::ItemGrouper.new(project: @project, user: @buyer).call
+    before = @project.item_groups.pluck(:id)
+
+    Ai::ItemGrouper.new(project: @project, user: @buyer).apply_proposal!(run)
+
+    assert run.reload.proposal_applied?
+    assert_empty @project.item_groups.reload.pluck(:id) & before, "the groups are new ones"
     assert_equal 3, @project.item_groups.count
+    assert_raises(Ai::ItemGrouper::StaleProposal) do
+      Ai::ItemGrouper.new(project: @project, user: @buyer).apply_proposal!(run)
+    end
+  end
+
+  test "a proposal goes stale when the materials change, and a newer one drops the older" do
+    Ai::ItemGrouper.new(project: @project, user: @buyer).call
+    old = Ai::ItemGrouper.new(project: @project, user: @buyer).call
+    newer = Ai::ItemGrouper.new(project: @project, user: @buyer).call
+
+    assert old.reload.proposal_dismissed?
+    assert newer.proposal_pending?
+    @project.items.create!(description: "Cable tray", quantity: 10, unit_of_measure: "m")
+    assert_not newer.reload.proposal_current?
+    assert_nil @project.pending_grouping_proposal
+    assert_raises(Ai::ItemGrouper::StaleProposal) do
+      Ai::ItemGrouper.new(project: @project, user: @buyer).apply_proposal!(newer)
+    end
   end
 
   test "suggestions come only from matching suppliers, with evidence and gaps" do

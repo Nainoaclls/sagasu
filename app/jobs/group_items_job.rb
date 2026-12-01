@@ -8,9 +8,11 @@ class GroupItemsJob < ApplicationJob
 
   def perform(ai_run)
     project = ai_run.project
-    Ai::ItemGrouper.new(project: project, user: ai_run.user, run: ai_run).call
-    broadcast_toast(project, :notice,
-                    I18n.t("jobs.group_items.done", count: project.item_groups.count, note: fallback_note(ai_run)))
+    run = Ai::ItemGrouper.new(project: project, user: ai_run.user, run: ai_run).call
+    # A regrouping only proposes: the buyer reviews the groups on the page
+    key = run.proposal_pending? ? "proposed" : "done"
+    count = run.proposal_pending? ? run.proposed_groups.size : project.item_groups.count
+    broadcast_toast(project, :notice, I18n.t("jobs.group_items.#{key}", count: count, note: fallback_note(ai_run)))
   rescue StandardError => e
     fail_run(ai_run, e)
     broadcast_toast(project, :alert, I18n.t("jobs.group_items.failed")) if project

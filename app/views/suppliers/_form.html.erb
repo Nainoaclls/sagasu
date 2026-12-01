@@ -72,6 +72,8 @@
     </div>
     <%= f.input :certifications_text, label: t("supplier_management.form.certifications"), required: false,
                 hint: t("supplier_management.form.certifications_hint") %>
+    <%= f.input :active, as: :boolean, label: t("supplier_inactive.form_label"), hint: t("supplier_inactive.form_hint"),
+                wrapper_html: { class: "mt-3" } %>
     <p class="form-text"><%= t("supplier_management.form.missing_hint") %></p>
   </fieldset>
 

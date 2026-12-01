@@ -31,6 +31,7 @@
             <% comparison.columns.each do |column| %>
               <th scope="col">
                 <%= link_to column.supplier.name, supplier_path(column.supplier) %>
+                <% unless column.supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %>
                 <% if can_edit %>
                   <div class="d-flex flex-wrap gap-1 mt-2 fw-normal">
                     <% unless column.link.selected? %>

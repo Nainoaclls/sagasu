@@ -17,6 +17,7 @@ class ProjectNextAction
     return unless @project.editable?
     return Step.new(key: :add_materials, target: "materials") if @project.items.empty?
     return Step.new(key: :grouping) if @project.grouping_in_progress?
+    return Step.new(key: :review_proposal, target: "groups") if @project.pending_grouping_proposal
     return Step.new(key: :group, generate: true) if @project.item_groups.empty?
 
     ungrouped = @project.ungrouped_items.size
