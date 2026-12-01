@@ -1,0 +1,18 @@
+ja:
+  approval_circuits:
+    use: "保存した承認ルートを使う"
+    none: "— 承認者を自分で選ぶ —"
+    save_as: "このルートを次の名前で保存"
+    save_hint: "任意：次回、同じ承認者を同じ順番で選べるように名前を付けます。同じ名前のルートは置き換えられます。"
+    manage: "保存したルート"
+    delete: "このルートを削除"
+    delete_confirm: "ルート「%{name}」を削除しますか？"
+    flash:
+      deleted: "ルート「%{name}」を削除しました。"
+  activerecord:
+    errors:
+      models:
+        approval_circuit:
+          attributes:
+            approver_ids:
+              none: "には承認者が1人以上必要です"

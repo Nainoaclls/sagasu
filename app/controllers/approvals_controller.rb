@@ -15,9 +15,7 @@ class ApprovalsController < ApplicationController
   # Story 12: the buyer sends the bidder list for approval, to one or several approvers
   def create
     @project = Project.find(params[:project_id])
-    # Sequential circuits decide in the order the buyer picked: keep it (where(id:) loses it).
-    ids = Array(params.dig(:approval, :approver_ids)).map(&:to_s)
-    approvers = User.approver.where(id: ids).sort_by { |user| ids.index(user.id.to_s) || ids.size }
+    approvers, circuit = chosen_circuit
     authorize Approval.new(project: @project, approver: approvers.first)
     if approvers.empty?
       return redirect_to(@project, alert: t("flashes.approvals.choose_approver"),
@@ -25,8 +23,9 @@ class ApprovalsController < ApplicationController
     end
 
     due_on = parse_date(params.dig(:approval, :decision_due_on))
-    @project.submit_for_approval!(approvers: approvers, circuit: params.dig(:approval, :circuit).presence,
+    @project.submit_for_approval!(approvers: approvers, circuit: circuit,
                                   comment: params.dig(:approval, :buyer_comment), due_on: due_on)
+    remember_circuit(approvers, circuit)
     redirect_to @project, notice: t("flashes.approvals.sent", name: approvers.map(&:name).to_sentence),
                           status: :see_other
   rescue ActiveRecord::RecordInvalid => e
@@ -124,6 +123,33 @@ class ApprovalsController < ApplicationController
   end
 
   private
+
+  # The approvers of the submission and whether they decide together or in turn. Sequential circuits decide in the
+  # order the buyer picked: keep it (where(id:) loses it). Nobody picked: a saved circuit chosen stands in, with its
+  # own mode (what the form fills in with JavaScript).
+  def chosen_circuit
+    ids = Array(params.dig(:approval, :approver_ids)).compact_blank.map(&:to_s)
+    circuit = params.dig(:approval, :circuit).presence
+    if ids.empty? && (saved = saved_circuit)
+      ids = saved.approvers.map { |user| user.id.to_s }
+      circuit = saved.circuit
+    end
+    [User.approver.where(id: ids).sort_by { |user| ids.index(user.id.to_s) || ids.size }, circuit]
+  end
+
+  # A circuit the buyer saved earlier and chose in the form (theirs only)
+  def saved_circuit
+    id = params.dig(:approval, :saved_circuit_id)
+    current_user.approval_circuits.find_by(id: id) if id.present?
+  end
+
+  # "Save this circuit as…": under the name given, replacing a circuit of the same name
+  def remember_circuit(approvers, circuit)
+    name = params.dig(:approval, :save_circuit_as).to_s.squish
+    return if name.blank?
+
+    ApprovalCircuit.remember(user: current_user, name: name, approvers: approvers, circuit: circuit.to_s)
+  end
 
   # An empty or unreadable date means "no date wanted"
   def parse_date(value)

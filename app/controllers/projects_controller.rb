@@ -113,7 +113,8 @@ class ProjectsController < ApplicationController
 
   def project_params
     params.require(:project).permit(:title, :scope, :client_name, :client_area, :erp_rfq,
-                                    :budget_amount, :budget_currency, :materials_text)
+                                    :budget_amount, :budget_currency, :materials_text,
+                                    exchange_rates: {})
   end
 
   def created_notice
