@@ -1,0 +1,8 @@
+fr:
+  notifications:
+    messages:
+      # Tâches récurrentes (config/recurring.yml) : relances fournisseurs, date de décision, approbateurs en retard
+      supplier_followup: "Certains fournisseurs n’ont pas encore répondu à vos invitations pour « %{project} » — pensez à relancer"
+      decision_reminder: "La date de décision que vous avez fixée pour « %{project} » approche"
+      approver_overdue: "« %{project} » attend votre décision depuis plusieurs jours"
+      approver_overdue_owner: "« %{project} » attend toujours la décision de %{actor}"
