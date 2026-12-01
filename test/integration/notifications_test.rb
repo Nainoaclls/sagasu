@@ -77,6 +77,20 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert note.reload.read?
   end
 
+  test "a supplier follow-up points to the invitations page of the approved submission" do
+    approval = @project.submit_for_approval!(approver: @approver)
+    approval.decide!(decision: :approved)
+    supplier = @project.item_groups.first.group_suppliers.first.supplier
+    approval.rfq_invitations.create!(supplier: supplier, sent_at: 4.days.ago)
+    SupplierFollowupJob.perform_now
+    note = @buyer.notifications.find_by!(kind: "supplier_followup")
+
+    sign_in_as @buyer
+    get notification_path(note)
+
+    assert_redirected_to approval_rfq_invitations_path(approval)
+  end
+
   test "a withdrawn submission points to the queue, since the project is closed to the approver" do
     @project.submit_for_approval!(approver: @approver)
     @project.pending_approval_record.withdraw!
