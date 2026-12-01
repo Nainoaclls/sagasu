@@ -1,0 +1,58 @@
+ja:
+  purchasing:
+    title: "調達の概況"
+    lead: "予算に対して何を、どこに発注したか、各ステップにどれだけ時間がかかるか。ご自身の案件のみ。"
+    empty: "この期間にはまだ発注先の決定がありません。決定すると数字が表示されます。"
+    link: "調達の概況"
+    period:
+      label: "期間"
+      all: "すべて"
+      12m: "直近12か月"
+      90d: "直近90日"
+    pipeline:
+      title: "案件の状況"
+      draft: "下書き"
+      returned: "差し戻し"
+      pending_approval: "承認待ち"
+      in_progress: "進行中"
+      ordered: "発注済み"
+    spend:
+      title: "決定額"
+      awards:
+        other: "決定%{count}件"
+      other_currencies: "以下は%{currency}の決定だけを集計しています。ほかの通貨は換算しません。"
+    budget:
+      title: "予算との比較"
+      summary:
+        other: "予算%{budget}に対して%{awarded}を決定（%{count}案件）。"
+      over: "%{amount}の超過。"
+      under: "%{amount}の節約。"
+      over_count:
+        other: "%{count}案件が予算を超えています。"
+      project: "案件"
+      budget_col: "予算"
+      awarded_col: "決定額"
+      partial: "未決定のグループあり"
+      none: "この通貨で予算のある決定済み案件はありません。"
+    category:
+      title: "カテゴリ別"
+    suppliers:
+      title: "主なサプライヤー"
+      supplier: "サプライヤー"
+      awards: "決定数"
+      total: "金額"
+    time:
+      title: "かかる時間"
+      hint: "期間内の案件の中央値です。"
+      approval: "申請から判断まで"
+      reply: "依頼の送信から見積の受領まで"
+      award: "判断から発注先の決定まで"
+      days: "%{days}日"
+      on:
+        other: "（%{count}件）"
+      reply_rate: "回答のあった依頼"
+      of_invitations:
+        other: "（依頼%{count}件中）"
+      fastest: "回答が早いサプライヤー"
+      fast_row:
+        other: "%{name}：%{days}日（回答%{count}件）"

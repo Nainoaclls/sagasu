@@ -1,0 +1,159 @@
+<% content_for :title, t("purchasing.title") %>
+<% stats = @stats %>
+<% currency = stats.currency %>
+
+<div class="sg-container sg-page">
+  <header class="sg-page-head">
+    <div>
+      <h1><%= icon("fa-chart-column") %> <%= t("purchasing.title") %></h1>
+      <p><%= t("purchasing.lead") %></p>
+    </div>
+    <nav class="d-flex flex-wrap gap-2" aria-label="<%= t("purchasing.period.label") %>">
+      <% PurchasingStats::PERIODS.each do |period| %>
+        <%= link_to t("purchasing.period.#{period}"), purchasing_path(period: period),
+                    class: "btn btn-sm #{stats.period == period ? 'btn-primary' : 'btn-outline-primary'}",
+                    "aria-current": (stats.period == period ? "true" : nil) %>
+      <% end %>
+    </nav>
+  </header>
+
+  <%# Where the projects stand now, whatever the period %>
+  <section class="row g-3 mb-4" aria-label="<%= t("purchasing.pipeline.title") %>">
+    <% stats.pipeline.each do |key, count| %>
+      <div class="col-6 col-md">
+        <div class="card card-body h-100 text-center">
+          <div class="h3 mb-0"><%= count %></div>
+          <div class="small text-body-secondary"><%= t("purchasing.pipeline.#{key}") %></div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <% if stats.awards? %>
+    <section class="card card-body mb-4" aria-labelledby="spend-title">
+      <h2 id="spend-title" class="h5"><%= icon("fa-coins") %> <%= t("purchasing.spend.title") %></h2>
+      <p class="display-6 mb-1"><%= money(stats.spent, currency) %></p>
+      <p class="text-body-secondary mb-0"><%= t("purchasing.spend.awards", count: stats.awards_count) %></p>
+      <% if stats.other_currencies? %>
+        <p class="small text-body-secondary mt-2 mb-0"><%= icon("fa-circle-info") %> <%= t("purchasing.spend.other_currencies", currency: currency) %></p>
+      <% end %>
+    </section>
+
+    <div class="row g-4 mb-4">
+      <section class="col-lg-6" aria-labelledby="budget-title">
+        <div class="card card-body h-100">
+          <h2 id="budget-title" class="h5"><%= icon("fa-scale-balanced") %> <%= t("purchasing.budget.title") %></h2>
+          <% if stats.budgets.any? %>
+            <% saved = stats.budget_total - stats.budget_awarded %>
+            <p class="mb-2">
+              <%= t("purchasing.budget.summary", awarded: money(stats.budget_awarded, currency), budget: money(stats.budget_total, currency), count: stats.budgets.size) %>
+              <% if saved.negative? %>
+                <strong class="text-danger"><%= t("purchasing.budget.over", amount: money(-saved, currency)) %></strong>
+              <% else %>
+                <strong><%= t("purchasing.budget.under", amount: money(saved, currency)) %></strong>
+              <% end %>
+            </p>
+            <% if stats.over_budget_count.positive? %>
+              <p class="small text-danger"><%= icon("fa-triangle-exclamation") %> <%= t("purchasing.budget.over_count", count: stats.over_budget_count) %></p>
+            <% end %>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col"><%= t("purchasing.budget.project") %></th>
+                    <th scope="col" class="text-end"><%= t("purchasing.budget.budget_col") %></th>
+                    <th scope="col" class="text-end"><%= t("purchasing.budget.awarded_col") %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% stats.budgets.each do |budget| %>
+                    <tr>
+                      <td><%= link_to budget.project.title, project_path(budget.project) %>
+                        <% if budget.uncovered_titles.any? %><span class="badge text-bg-warning"><%= t("purchasing.budget.partial") %></span><% end %>
+                      </td>
+                      <td class="text-end"><%= money(budget.amount, currency) %></td>
+                      <td class="text-end <%= 'text-danger' if budget.over? %>"><%= money(budget.awarded, currency) %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-body-secondary mb-0"><%= t("purchasing.budget.none") %></p>
+          <% end %>
+        </div>
+      </section>
+
+      <section class="col-lg-6" aria-labelledby="category-title">
+        <div class="card card-body h-100">
+          <h2 id="category-title" class="h5"><%= icon("fa-layer-group") %> <%= t("purchasing.category.title") %></h2>
+          <% top = stats.by_category.first&.total.to_f %>
+          <ul class="list-unstyled mb-0">
+            <% stats.by_category.each do |row| %>
+              <li class="mb-2">
+                <div class="d-flex justify-content-between small">
+                  <span><%= MaterialCategory.label(row.key) %></span>
+                  <span><%= money(row.total, currency) %> · <%= t("purchasing.spend.awards", count: row.awards) %></span>
+                </div>
+                <div class="progress" role="presentation"><div class="progress-bar" style="width: <%= top.positive? ? (row.total / top * 100).round : 0 %>%"></div></div>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="card card-body mb-4" aria-labelledby="supplier-title">
+      <h2 id="supplier-title" class="h5"><%= icon("fa-handshake") %> <%= t("purchasing.suppliers.title") %></h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col"><%= t("purchasing.suppliers.supplier") %></th>
+              <th scope="col" class="text-end"><%= t("purchasing.suppliers.awards") %></th>
+              <th scope="col" class="text-end"><%= t("purchasing.suppliers.total") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% stats.by_supplier.each do |row| %>
+              <tr>
+                <td><%= row.name %></td>
+                <td class="text-end"><%= row.awards %></td>
+                <td class="text-end"><%= money(row.total, currency) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% else %>
+    <p class="sg-empty-compact"><%= t("purchasing.empty") %></p>
+  <% end %>
+
+  <section class="card card-body mb-4" aria-labelledby="time-title">
+    <h2 id="time-title" class="h5"><%= icon("fa-stopwatch") %> <%= t("purchasing.time.title") %></h2>
+    <p class="small text-body-secondary"><%= t("purchasing.time.hint") %></p>
+    <dl class="row mb-0">
+      <% [[:approval_time, "approval"], [:reply_time, "reply"], [:award_time, "award"]].each do |method, key| %>
+        <% timing = stats.public_send(method) %>
+        <dt class="col-sm-6"><%= t("purchasing.time.#{key}") %></dt>
+        <dd class="col-sm-6">
+          <%= timing.days ? t("purchasing.time.days", days: timing.days) : "—" %>
+          <span class="small text-body-secondary"><%= t("purchasing.time.on", count: timing.cases) %></span>
+        </dd>
+      <% end %>
+      <% if stats.reply_rate %>
+        <dt class="col-sm-6"><%= t("purchasing.time.reply_rate") %></dt>
+        <dd class="col-sm-6"><%= stats.reply_rate %>% <span class="small text-body-secondary"><%= t("purchasing.time.of_invitations", count: stats.invitations_sent) %></span></dd>
+      <% end %>
+    </dl>
+    <% if stats.fastest.any? %>
+      <h3 class="h6 mt-3"><%= t("purchasing.time.fastest") %></h3>
+      <ul class="small mb-0">
+        <% stats.fastest.each do |row| %>
+          <li><%= t("purchasing.time.fast_row", name: row.name, days: row.days, count: row.replies) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>
