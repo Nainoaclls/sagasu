@@ -241,8 +241,13 @@ itself via Action Cable. Keep this fallback intact when changing AI code.
 - `SAGASU_HOST` — the host used in links inside e-mails.
 - `SAGASU_FORCE_SSL` — on by default in production (`assume_ssl`, `force_ssl`, HSTS, secure cookies; the app
   expects an SSL-terminating proxy such as the Kamal proxy). `SAGASU_FORCE_SSL=0` for a trial over plain HTTP.
-- `SMTP_ADDRESS` (turns SMTP on), `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` (the sender).
-  Without `SMTP_ADDRESS` nothing is sent. `SAGASU_MAIL_NOTIFICATIONS=1` then e-mails the notifications.
+- `SMTP_ADDRESS` (turns SMTP on), `SMTP_PORT` (587), `SMTP_USERNAME` and `SMTP_PASSWORD` (only when the server
+  asks for a login; `SMTP_AUTHENTICATION` plain by default), `SMTP_FROM` (the sender: use a real address of the
+  sending domain). Without `SMTP_ADDRESS` nothing is sent and no mail server is tried; the "Send from Sagasu"
+  and "Tell the suppliers" buttons are then hidden. `SAGASU_MAIL_NOTIFICATIONS=1` also e-mails the notifications.
+  **Check the settings** with `bin/rails sagasu:mail_test TO=you@example.com` (it prints the server and the sender
+  without any secret, sends one message and says what failed). The delivery path was exercised end to end
+  against a local SMTP server (invitation in Japanese, reminder, award notice with the PDF attached, thank-you).
 - `SAGASU_CSP=report` — only if a page breaks in production: the content security policy
   (`config/initializers/content_security_policy.rb`) is enforced there by default, report-only elsewhere
   (`SAGASU_CSP=enforce` to enforce it in development). Inline scripts need `javascript_tag(nonce: true)`;

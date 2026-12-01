@@ -52,7 +52,7 @@ class RfqInvitationBuilder
   end
 
   def subject
-    I18n.t("rfq_invitations.subject", locale: locale, rfq_reference: rfq_reference, project_title: project_title)
+    subject_line("rfq_invitations.subject")
   end
 
   def body
@@ -71,8 +71,7 @@ class RfqInvitationBuilder
 
   # The follow-up for a supplier who has not answered: same language rules as the invitation
   def reminder_subject
-    I18n.t("rfq_invitations.reminder_subject", locale: locale, rfq_reference: rfq_reference,
-                                               project_title: project_title)
+    subject_line("rfq_invitations.reminder_subject")
   end
 
   def reminder_body(due_on: nil)
@@ -86,6 +85,13 @@ class RfqInvitationBuilder
   private
 
   attr_reader :approval, :supplier, :reply_url
+
+  # "Request for quotation ERP-12 — Title". Without a reference of its own the subject says nothing in its place
+  # (the generic word would repeat what the subject already says: "見積依頼 見積依頼 — …").
+  def subject_line(key)
+    reference = approval.project.erp_rfq.presence.to_s
+    I18n.t(key, locale: locale, rfq_reference: reference, project_title: project_title).squish.sub(/\s+—/, " —")
+  end
 
   def with_reply_line(text)
     return text if reply_url.blank?
