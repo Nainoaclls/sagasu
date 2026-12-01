@@ -1,0 +1,9 @@
+en:
+  calendar:
+    link: "Add to calendar"
+    none: "There is no date to add to a calendar."
+    event:
+      decision: "Decision wanted: %{project}"
+      decision_text: "The bidder list is waiting for a decision in Sagasu."
+      answers: "Supplier answers due: %{project}"
+      answers_text: "The date the suppliers were asked to answer by."

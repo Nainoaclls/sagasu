@@ -79,6 +79,7 @@ Rails.application.routes.draw do
   resources :approvals, only: %i[index update] do # 13, 14
     member do
       get :document   # the frozen snapshot as a downloadable approval form (PDF)
+      get :calendar   # the decision date and the supplier answer date as a calendar file (.ics)
       patch :withdraw # the buyer takes a pending submission back
       post :remind    # the buyer nudges the approvers whose decision is awaited (at most once a day)
       patch :delegate # the approver whose turn it is hands the decision to a colleague

@@ -1,0 +1,9 @@
+ja:
+  calendar:
+    link: "カレンダーに追加"
+    none: "カレンダーに追加できる日付がありません。"
+    event:
+      decision: "判断期限：%{project}"
+      decision_text: "サプライヤーのリストがSagasuで判断を待っています。"
+      answers: "サプライヤーの回答期限：%{project}"
+      answers_text: "サプライヤーに回答をお願いした日です。"

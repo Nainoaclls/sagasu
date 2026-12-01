@@ -13,6 +13,7 @@
         <p class="mb-0 small">
           <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(approval.decision_due_on, format: :long)) %>
           <% if approval.decision_overdue? %><%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: approval.overdue_days)) %><% end %>
+          <% if policy(approval).calendar? %>· <%= link_to t("calendar.link"), calendar_approval_path(approval, format: :ics) %><% end %>
         </p>
       <% end %>
       <% if approval.snapshot["buyer_comment"].present? %>

@@ -14,6 +14,7 @@
         <p class="small mb-0 mt-1">
           <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(latest.decision_due_on, format: :long)) %>
           <% if latest.decision_overdue? %><%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: latest.overdue_days)) %><% end %>
+          <% if policy(latest).calendar? %>· <%= link_to t("calendar.link"), calendar_approval_path(latest, format: :ics) %><% end %>
         </p>
       <% end %>
       <% if policy(latest).remind? %>
