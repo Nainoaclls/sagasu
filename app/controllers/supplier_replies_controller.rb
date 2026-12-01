@@ -15,6 +15,8 @@ class SupplierRepliesController < ApplicationController
   before_action :private_page
 
   def show
+    # A signed-in person looking (the buyer previewing the page, a colleague) is not the supplier opening it
+    invitation.opened! unless user_signed_in?
     prepare_page
   end
 
