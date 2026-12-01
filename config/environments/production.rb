@@ -62,20 +62,21 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: ENV.fetch("SAGASU_HOST", "example.com"),
                                                protocol: ENV["SAGASU_FORCE_SSL"] == "0" ? "http" : "https" }
 
-  # Outgoing SMTP server, from the environment: SMTP_ADDRESS turns it on (SMTP_PORT, SMTP_USERNAME and
-  # SMTP_PASSWORD complete it; SMTP_FROM is the sender, see ApplicationMailer). Without SMTP_ADDRESS nothing is
-  # sent, and delivery errors stay silent.
+  # Outgoing SMTP server, from the environment: SMTP_ADDRESS turns it on (SMTP_PORT; SMTP_USERNAME and
+  # SMTP_PASSWORD when the server asks for a login, SMTP_AUTHENTICATION plain / login / cram_md5, plain by
+  # default; SMTP_FROM is the sender, see ApplicationMailer). Without SMTP_ADDRESS nothing is sent: no attempt
+  # to reach a mail server that is not there. Check it with: bin/rails sagasu:mail_test TO=you@example.com
   if ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.raise_delivery_errors = true
-    config.action_mailer.smtp_settings = {
-      address: ENV["SMTP_ADDRESS"],
-      port: ENV.fetch("SMTP_PORT", "587").to_i,
-      user_name: ENV["SMTP_USERNAME"],
-      password: ENV["SMTP_PASSWORD"],
-      authentication: :plain,
-      enable_starttls_auto: true
-    }
+    smtp = { address: ENV["SMTP_ADDRESS"], port: ENV.fetch("SMTP_PORT", "587").to_i, enable_starttls_auto: true }
+    if ENV["SMTP_USERNAME"].present?
+      smtp.merge!(user_name: ENV["SMTP_USERNAME"], password: ENV["SMTP_PASSWORD"],
+                  authentication: ENV.fetch("SMTP_AUTHENTICATION", "plain").to_sym)
+    end
+    config.action_mailer.smtp_settings = smtp
+  else
+    config.action_mailer.perform_deliveries = false
   end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
