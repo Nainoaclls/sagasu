@@ -22,7 +22,7 @@ class Notification < ApplicationRecord
   scope :recent_first, -> { order(created_at: :desc) }
 
   after_commit :broadcast_count, on: %i[create update]
-  after_create_commit :deliver_email, if: -> { Rails.configuration.x.mail_notifications }
+  after_create_commit :deliver_email, if: -> { Rails.configuration.x.mail_notifications && user.email_notifications? }
 
   # Nobody is notified of what they did themselves.
   def self.notify!(user:, project:, kind:, actor:)

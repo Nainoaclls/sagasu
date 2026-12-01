@@ -1,0 +1,7 @@
+fr:
+  account_preferences:
+    language: "Langue"
+    follow_device: "Suivre cet appareil"
+    language_hint: "Utilisée sur tous les appareils où vous vous connectez, et pour les e-mails que Sagasu vous envoie."
+    email_notifications: "Recevoir mes notifications par e-mail"
+    email_hint: "Une copie de ce que montre la cloche, quand l'e-mail est configuré sur ce Sagasu. La cloche continue de fonctionner dans tous les cas."

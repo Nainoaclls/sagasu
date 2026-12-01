@@ -1,0 +1,7 @@
+ja:
+  account_preferences:
+    language: "言語"
+    follow_device: "この端末に合わせる"
+    language_hint: "ログインするどの端末でも、Sagasuから届くメールでも使われます。"
+    email_notifications: "通知をメールでも受け取る"
+    email_hint: "ベルに表示される内容のコピーです（このSagasuでメールが設定されている場合）。メールを止めてもベルは使えます。"

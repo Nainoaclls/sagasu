@@ -15,6 +15,12 @@
       <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
         <p class="form-text"><%= t("devise_views.registrations.edit.waiting_confirmation", email: resource.unconfirmed_email) %></p>
       <% end %>
+      <%# What the person chooses for themselves: their language (also for their e-mails) and the e-mail copies %>
+      <%= f.input :locale, label: t("account_preferences.language"), required: false,
+                  collection: [["English", "en"], ["Français", "fr"], ["日本語", "ja"]],
+                  include_blank: t("account_preferences.follow_device"), hint: t("account_preferences.language_hint") %>
+      <%= f.input :email_notifications, as: :boolean, label: t("account_preferences.email_notifications"),
+                  hint: t("account_preferences.email_hint") %>
       <%= f.input :password, label: t("devise_views.registrations.edit.new_password"), hint: t("devise_views.registrations.edit.new_password_hint"), required: false,
                   input_html: { autocomplete: "new-password" } %>
       <%= f.input :password_confirmation, label: t("devise_views.registrations.edit.confirm_password"), required: false, input_html: { autocomplete: "new-password" } %>

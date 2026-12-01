@@ -29,6 +29,14 @@ class User < ApplicationRecord
   has_many :approval_steps, foreign_key: :approver_id, inverse_of: :approver, dependent: :restrict_with_error
 
   validates :name, presence: true, length: { maximum: 80 }
+  # The language chosen for the screens and the e-mails; blank means "follow the device" (cookie, then English)
+  validates :locale, inclusion: { in: ->(_user) { I18n.available_locales.map(&:to_s) } }, allow_blank: true
+  normalizes :locale, with: ->(value) { value.to_s.strip.presence }
+
+  # The language to write this person's e-mails in
+  def mail_locale
+    locale.presence || I18n.default_locale.to_s
+  end
 
   def first_name
     name.split.first
