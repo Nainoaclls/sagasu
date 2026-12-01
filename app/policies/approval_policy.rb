@@ -33,6 +33,7 @@ class ApprovalPolicy < ApplicationPolicy
   def document?
     return false if record.withdrawn?
     return true if record.project.user_id == user.id
+    return true if user.auditor?
 
     record.steps.where(approver_id: user.id).exists? || record.approver_id == user.id
   end

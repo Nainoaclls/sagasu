@@ -16,7 +16,12 @@ class ApplicationController < ActionController::Base
   private
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: %i[name role])
+    # A role other than buyer or approver cannot be asked for at sign-up: it is dropped (the account is a buyer's)
+    devise_parameter_sanitizer.permit(:sign_up) do |user|
+      user.permit(:name, :email, :password, :password_confirmation, :role).tap do |permitted|
+        permitted.delete(:role) unless User::SELF_SERVICE_ROLES.include?(permitted[:role])
+      end
+    end
     devise_parameter_sanitizer.permit(:account_update, keys: [:name])
   end
 

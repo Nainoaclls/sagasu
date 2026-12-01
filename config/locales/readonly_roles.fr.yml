@@ -1,0 +1,10 @@
+fr:
+  readonly_roles:
+    subtitle: "Tous les projets soumis, en lecture seule. Les prix restent aux acheteurs."
+    banner:
+      auditor: "Vous lisez ce projet en tant qu'auditeur : son historique, ses décisions et sa conversation, sans les prix. Rien ici ne peut être modifié."
+      viewer: "Vous lisez ce projet en tant que lecteur : son contenu et où il en est, sans les prix. Rien ici ne peut être modifié."
+  users:
+    roles:
+      auditor: "Auditeur"
+      viewer: "Lecteur"

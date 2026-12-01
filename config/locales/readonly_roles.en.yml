@@ -1,0 +1,10 @@
+en:
+  readonly_roles:
+    subtitle: "Every submitted project, read only. Prices stay with the buyers."
+    banner:
+      auditor: "You read this project as an auditor: its history, decisions and conversation, without prices. Nothing here can be changed."
+      viewer: "You read this project as a viewer: its content and where it stands, without prices. Nothing here can be changed."
+  users:
+    roles:
+      auditor: "Auditor"
+      viewer: "Viewer"
