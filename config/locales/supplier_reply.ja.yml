@@ -1,0 +1,48 @@
+ja:
+  rfq_invitations:
+    reply_line: "アカウント不要で、オンラインから回答することもできます：%{url}"
+  notifications:
+    messages:
+      supplier_replied: "「%{project}」にサプライヤーから回答がありました"
+  supplier_reply:
+    language: "言語"
+    title: "見積依頼 — %{project}"
+    lead: "%{buyer}が%{supplier}に見積を依頼しています。アカウントは不要です。下のフォームから見積をお送りください。"
+    request: "依頼内容"
+    reference: "参照番号"
+    due: "回答期限"
+    materials: "依頼する資材"
+    received: "%{date}に回答を受け付けました。発注先が決まるまで、下のフォームで修正できます。"
+    declined_notice: "見積不可と購買担当者にお伝えしました。状況が変わった場合は、下のフォームから見積をお送りください。"
+    closed: "この依頼はすでに回答の受付を終了しています。ありがとうございました。"
+    private_note: "このページはあなた専用です。リンクを共有しないでください。"
+    form:
+      title: "見積の入力"
+      hint: "購買担当者は価格と納期を比較します。PDFの見積書（10MBまで）も添付できます。"
+      send: "見積を送信"
+      update: "見積を更新"
+    decline:
+      button: "見積できません"
+      confirm: "この依頼には見積できないと購買担当者に伝えますか？"
+    flash:
+      saved: "ありがとうございます。見積を購買担当者に送信しました。"
+      declined: "ありがとうございます。見積不可を購買担当者に伝えました。"
+    gone:
+      title: "このリンクは無効です"
+      text: "リンクが間違っているか、すでに存在しません。購買担当者に再送を依頼してください。"
+    limited:
+      title: "試行回数が多すぎます"
+      text: "数分待ってからもう一度お試しください。"
+    buyer:
+      title: "回答用リンク"
+      hint: "サプライヤーはアカウントなしで専用ページから回答します。リンクは文面の末尾に追加されます。このリンクを知っている人は、このサプライヤーとして回答できます。"
+      copy: "リンクをコピー"
+      preview: "サプライヤーから見える画面を開く"
+      via_link: "%{date}にサプライヤーが自分のリンクから送信"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            price:
+              needed: "を入力してください"

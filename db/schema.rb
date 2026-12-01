@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_072000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -167,6 +167,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_072000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "awarded_at"
+    t.string "source", default: "buyer", null: false
+    t.datetime "submitted_at"
     t.index ["approval_id", "supplier_id"], name: "index_offers_on_approval_id_and_supplier_id", unique: true
     t.index ["approval_id"], name: "index_offers_on_approval_id"
     t.index ["approval_id"], name: "index_offers_on_awarded_approval", unique: true, where: "awarded"
@@ -230,8 +232,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_072000) do
     t.datetime "updated_at", null: false
     t.datetime "declined_at"
     t.datetime "reminded_at"
+    t.string "reply_token"
     t.index ["approval_id", "supplier_id"], name: "index_rfq_invitations_on_approval_id_and_supplier_id", unique: true
     t.index ["approval_id"], name: "index_rfq_invitations_on_approval_id"
+    t.index ["reply_token"], name: "index_rfq_invitations_on_reply_token", unique: true
     t.index ["supplier_id"], name: "index_rfq_invitations_on_supplier_id"
     t.index ["user_id"], name: "index_rfq_invitations_on_user_id"
   end

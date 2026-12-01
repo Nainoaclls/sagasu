@@ -96,6 +96,19 @@
         <% else %>
           <p class="small text-body-secondary mb-0"><%= t("rfq_invitations.show.mailto_unavailable") %></p>
         <% end %>
+        <%# The supplier's private reply page: the link is already at the end of the text above %>
+        <div class="border rounded p-2 small" data-controller="clipboard" data-clipboard-text-value="<%= @reply_url %>"
+             data-clipboard-copied-label-value="<%= t("rfq_invitations.show.copied") %>">
+          <strong><%= icon("fa-reply") %> <%= t("supplier_reply.buyer.title") %></strong>
+          <p class="mb-2 text-body-secondary"><%= t("supplier_reply.buyer.hint") %></p>
+          <code class="d-block text-break mb-2"><%= @reply_url %></code>
+          <button type="button" class="btn btn-quiet btn-sm" data-action="clipboard#copy" data-clipboard-target="label">
+            <%= icon("fa-copy") %> <%= t("supplier_reply.buyer.copy") %>
+          </button>
+          <%= link_to @reply_url, class: "btn btn-quiet btn-sm", target: "_blank", rel: "noopener noreferrer" do %>
+            <%= icon("fa-up-right-from-square") %> <%= t("supplier_reply.buyer.preview") %>
+          <% end %>
+        </div>
         <%= link_to document_approval_path(@approval), class: "btn btn-quiet" do %>
           <%= icon("fa-file-pdf") %> <%= t("rfq_invitations.show.approval_pdf") %>
         <% end %>

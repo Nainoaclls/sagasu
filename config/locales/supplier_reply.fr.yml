@@ -1,0 +1,48 @@
+fr:
+  rfq_invitations:
+    reply_line: "Vous pouvez aussi répondre en ligne, sans compte : %{url}"
+  notifications:
+    messages:
+      supplier_replied: "Un fournisseur a répondu sur « %{project} »"
+  supplier_reply:
+    language: "Langue"
+    title: "Demande de prix — %{project}"
+    lead: "%{buyer} demande un prix à %{supplier}. Aucun compte n’est nécessaire : envoyez votre offre ci-dessous."
+    request: "La demande"
+    reference: "Référence"
+    due: "Merci de répondre avant le"
+    materials: "Matériaux demandés"
+    received: "Votre réponse a été reçue le %{date}. Vous pouvez la corriger ci-dessous jusqu’à l’attribution de la commande."
+    declined_notice: "Vous avez indiqué à l’acheteur que vous ne pouvez pas chiffrer. Si cela change, envoyez votre offre ci-dessous."
+    closed: "Cette demande n’accepte plus de réponses. Merci."
+    private_note: "Cette page est privée. Merci de ne pas partager le lien."
+    form:
+      title: "Votre offre"
+      hint: "Le prix et le délai sont ce que l’acheteur compare. Un devis en PDF (10 Mo maximum) est bienvenu."
+      send: "Envoyer mon offre"
+      update: "Mettre à jour mon offre"
+    decline:
+      button: "Nous ne pouvons pas chiffrer"
+      confirm: "Indiquer à l’acheteur que vous ne pouvez pas chiffrer cette demande ?"
+    flash:
+      saved: "Merci, votre offre a été envoyée à l’acheteur."
+      declined: "Merci, l’acheteur sait que vous ne pouvez pas chiffrer."
+    gone:
+      title: "Ce lien n’est pas valide"
+      text: "Le lien est erroné ou n’existe plus. Demandez à l’acheteur de vous le renvoyer."
+    limited:
+      title: "Trop de tentatives"
+      text: "Patientez quelques minutes puis réessayez."
+    buyer:
+      title: "Lien de réponse"
+      hint: "Le fournisseur répond sur une page privée, sans compte. Il est ajouté à la fin du texte. Toute personne qui a ce lien peut répondre pour ce fournisseur."
+      copy: "Copier le lien"
+      preview: "Ouvrir comme le voit le fournisseur"
+      via_link: "Envoyée par le fournisseur depuis son lien le %{date}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            price:
+              needed: "est nécessaire pour envoyer votre offre"

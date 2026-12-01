@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>" data-env="<%= Rails.env %>">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} · Sagasu" : "Sagasu" %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%# A private page: never indexed (the controller also sends X-Robots-Tag) %>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#326273">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag "tom-select.bootstrap5", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <%# The supplier is not signed in: no navigation into the buyer's app, only the brand and the language %>
+    <header class="sg-container py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span class="sg-brand-small">
+        <%= image_tag "sagasu-logo-mark.svg", alt: "", width: 24, height: 24 %> Sagasu
+      </span>
+      <nav class="d-flex align-items-center gap-2" aria-label="<%= t("supplier_reply.language") %>">
+        <span class="small text-body-secondary"><%= icon("fa-language") %> <%= t("supplier_reply.language") %></span>
+        <% { "ja" => t("shared.locale_switcher.japanese"), "en" => t("shared.locale_switcher.english"),
+             "fr" => t("shared.locale_switcher.french") }.each do |code, name| %>
+          <% next unless params[:token] %>
+          <%= link_to name, supplier_reply_path(params[:token], lang: code),
+                      class: "btn btn-sm #{I18n.locale.to_s == code ? 'btn-primary' : 'btn-outline-primary'}",
+                      "aria-current": (I18n.locale.to_s == code ? "true" : nil), lang: code %>
+        <% end %>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <%= yield %>
+    </main>
+
+    <%= render "shared/flashes" %>
+  </body>
+</html>

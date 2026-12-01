@@ -1,0 +1,86 @@
+<% invitation = @invitation %>
+<% approval = invitation.approval %>
+<% content_for :title, t("supplier_reply.title", project: @builder.project_title) %>
+
+<div class="sg-container sg-page">
+  <header class="mb-4">
+    <h1 class="h3"><%= icon("fa-file-invoice-dollar") %> <%= t("supplier_reply.title", project: @builder.project_title) %></h1>
+    <p class="text-body-secondary mb-0">
+      <%= t("supplier_reply.lead", buyer: @builder.buyer_name, supplier: invitation.supplier.name) %>
+    </p>
+  </header>
+
+  <section class="card card-body mb-4" aria-labelledby="request-title">
+    <h2 id="request-title" class="h5 mb-3"><%= icon("fa-clipboard-list") %> <%= t("supplier_reply.request") %></h2>
+    <dl class="row mb-2">
+      <dt class="col-sm-4"><%= t("supplier_reply.reference") %></dt>
+      <dd class="col-sm-8"><%= @builder.rfq_reference %></dd>
+      <% if approval.rfq_due_on %>
+        <dt class="col-sm-4"><%= t("supplier_reply.due") %></dt>
+        <dd class="col-sm-8"><%= l(approval.rfq_due_on, format: :long) %></dd>
+      <% end %>
+    </dl>
+    <h3 class="h6"><%= t("supplier_reply.materials") %></h3>
+    <ul class="mb-0">
+      <% @builder.material_lines.each do |line| %>
+        <li><%= line %></li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% if @offer.persisted? && @offer.from_supplier? %>
+    <div class="alert alert-success" role="status">
+      <%= icon("fa-circle-check") %>
+      <%= t("supplier_reply.received", date: l(@offer.submitted_at, format: :short)) %>
+    </div>
+  <% elsif invitation.declined? %>
+    <div class="alert alert-info" role="status">
+      <%= icon("fa-circle-info") %> <%= t("supplier_reply.declined_notice") %>
+    </div>
+  <% end %>
+
+  <% if invitation.accepting_replies? %>
+    <section class="card card-body mb-4" aria-labelledby="offer-title">
+      <h2 id="offer-title" class="h5 mb-1"><%= icon("fa-pen-to-square") %> <%= t("supplier_reply.form.title") %></h2>
+      <p class="small text-body-secondary"><%= t("supplier_reply.form.hint") %></p>
+      <%= simple_form_for @offer, url: supplier_reply_path(params[:token], lang: I18n.locale), method: :patch,
+                                  html: { multipart: true } do |f| %>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <%= f.input :price, label: t("offers.form.price"), required: true,
+                                input_html: { min: 0, step: "0.01", inputmode: "decimal" } %>
+          </div>
+          <div class="col-md-4">
+            <%= f.input :currency, label: t("offers.form.currency"), collection: Project::CURRENCIES,
+                                   include_blank: t("offers.form.currency_blank"), required: false %>
+          </div>
+          <div class="col-md-4">
+            <%= f.input :lead_time_days, label: t("offers.form.lead_time_days"), required: false,
+                                         input_html: { min: 0, step: 1 } %>
+          </div>
+        </div>
+        <%= f.input :comment, as: :text, label: t("offers.form.comment"), required: false,
+                              input_html: { rows: 3, maxlength: 1000 } %>
+        <%= f.input :document, as: :file, label: t("offers.form.document"), required: false,
+                               hint: (@offer.document.attached? ? t("offers.form.document_attached", name: @offer.document.filename) : t("offers.form.document_hint")),
+                               input_html: { accept: "application/pdf" } %>
+        <div class="d-flex justify-content-end">
+          <%= f.button :button, class: "btn btn-primary" do %>
+            <%= icon("fa-paper-plane") %> <%= t(@offer.persisted? ? "supplier_reply.form.update" : "supplier_reply.form.send") %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <% unless invitation.declined? %>
+      <%= button_to decline_supplier_reply_path(params[:token], lang: I18n.locale), method: :patch, class: "btn btn-quiet",
+                    form: { data: { turbo_confirm: t("supplier_reply.decline.confirm") } } do %>
+        <%= icon("fa-ban") %> <%= t("supplier_reply.decline.button") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="alert alert-secondary" role="status"><%= icon("fa-lock") %> <%= t("supplier_reply.closed") %></p>
+  <% end %>
+
+  <p class="small text-body-secondary mt-4"><%= icon("fa-shield-halved") %> <%= t("supplier_reply.private_note") %></p>
+</div>

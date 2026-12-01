@@ -8,6 +8,12 @@
     <% end %>
   </h2>
 
+  <% if offer.persisted? && offer.from_supplier? && offer.submitted_at %>
+    <p class="small text-body-secondary">
+      <%= icon("fa-reply") %> <%= t("supplier_reply.buyer.via_link", date: l(offer.submitted_at, format: :short)) %>
+    </p>
+  <% end %>
+
   <% if offer.awarded? %>
     <p class="mb-3">
       <%= link_to purchase_order_approval_path(approval, format: :pdf), class: "btn btn-primary btn-sm" do %>

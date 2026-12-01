@@ -1,0 +1,48 @@
+en:
+  rfq_invitations:
+    reply_line: "You can also answer online, without an account: %{url}"
+  notifications:
+    messages:
+      supplier_replied: "A supplier replied on “%{project}”"
+  supplier_reply:
+    language: "Language"
+    title: "Quote request — %{project}"
+    lead: "%{buyer} is asking %{supplier} for a quote. No account is needed: send your offer below."
+    request: "The request"
+    reference: "Reference"
+    due: "Please answer by"
+    materials: "Materials requested"
+    received: "Your answer was received on %{date}. You can correct it below until the order is awarded."
+    declined_notice: "You told the buyer you cannot quote. If that changes, send your offer below."
+    closed: "This request is no longer open for answers. Thank you."
+    private_note: "This page is private to you. Please do not share the link."
+    form:
+      title: "Your offer"
+      hint: "Price and lead time are what the buyer compares. A PDF quote (up to 10 MB) is welcome."
+      send: "Send my offer"
+      update: "Update my offer"
+    decline:
+      button: "We cannot quote"
+      confirm: "Tell the buyer that you cannot quote this request?"
+    flash:
+      saved: "Thank you, your offer was sent to the buyer."
+      declined: "Thank you, the buyer was told that you cannot quote."
+    gone:
+      title: "This link is not valid"
+      text: "The link is wrong or no longer exists. Please ask the buyer to send it again."
+    limited:
+      title: "Too many attempts"
+      text: "Please wait a few minutes and try again."
+    buyer:
+      title: "Reply link"
+      hint: "The supplier answers on a private page, without an account. It is added at the end of the text. Anyone who has this link can answer for this supplier."
+      copy: "Copy the link"
+      preview: "Open as the supplier sees it"
+      via_link: "Sent by the supplier from their link on %{date}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            price:
+              needed: "is needed to send your offer"

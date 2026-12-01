@@ -14,10 +14,12 @@ class RfqInvitationBuilder
   end
 
   # locale: the language of the text; nil follows the current language at the time the text is built
-  def initialize(approval:, supplier:, locale: nil)
+  # reply_url: the supplier's private reply page; when given, the texts end with a line pointing to it
+  def initialize(approval:, supplier:, locale: nil, reply_url: nil)
     @approval = approval
     @supplier = supplier
     @locale = locale
+    @reply_url = reply_url
   end
 
   def rfq_reference
@@ -57,8 +59,14 @@ class RfqInvitationBuilder
     list = material_list
     raise MissingMaterialList, "supplier ##{supplier.id} is on no group of approval ##{approval.id}" if list.blank?
 
-    I18n.t("rfq_invitations.body", locale: locale, supplier_name: supplier.name, rfq_reference: rfq_reference,
-                                   project_title: project_title, material_list: list, buyer_name: buyer_name)
+    with_reply_line(I18n.t("rfq_invitations.body", locale: locale, supplier_name: supplier.name,
+                                                   rfq_reference: rfq_reference, project_title: project_title,
+                                                   material_list: list, buyer_name: buyer_name))
+  end
+
+  # The frozen material lines, one per item, without the bullet (the supplier's reply page lists them)
+  def material_lines
+    material_list.split("\n").map { |line| line.delete_prefix("- ") }
   end
 
   # The follow-up for a supplier who has not answered: same language rules as the invitation
@@ -69,14 +77,21 @@ class RfqInvitationBuilder
 
   def reminder_body(due_on: nil)
     key = due_on ? "reminder_body_due" : "reminder_body"
-    I18n.t("rfq_invitations.#{key}", locale: locale, supplier_name: supplier.name, rfq_reference: rfq_reference,
-                                     project_title: project_title, buyer_name: buyer_name,
-                                     due_date: (I18n.l(due_on, format: :long, locale: locale) if due_on))
+    due_date = I18n.l(due_on, format: :long, locale: locale) if due_on
+    with_reply_line(I18n.t("rfq_invitations.#{key}", locale: locale, supplier_name: supplier.name,
+                                                     rfq_reference: rfq_reference, project_title: project_title,
+                                                     buyer_name: buyer_name, due_date: due_date))
   end
 
   private
 
-  attr_reader :approval, :supplier
+  attr_reader :approval, :supplier, :reply_url
+
+  def with_reply_line(text)
+    return text if reply_url.blank?
+
+    [text.rstrip, I18n.t("rfq_invitations.reply_line", locale: locale, url: reply_url)].join("\n\n")
+  end
 
   def locale
     @locale || I18n.locale

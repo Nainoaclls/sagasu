@@ -8,7 +8,12 @@ class Offer < ApplicationRecord
 
   has_one_attached :document # the supplier's quote, usually a PDF
 
+  # buyer: typed in by the buyer (phone call, e-mail). supplier: sent by the supplier from their reply link.
+  enum :source, { buyer: "buyer", supplier: "supplier" }, prefix: :from, validate: true
+
   validates :price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  # An answer sent from the reply link has to carry a price (the buyer's own notes may be price-less)
+  validates :price, presence: { message: :needed }, on: :supplier_reply
   validates :currency, inclusion: { in: Project::CURRENCIES }, allow_blank: true
   validates :lead_time_days, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :comment, length: { maximum: 1000 }
