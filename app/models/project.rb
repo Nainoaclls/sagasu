@@ -80,6 +80,12 @@ class Project < ApplicationRecord
     item_groups.reject { |group| group.group_suppliers.any?(&:selected?) }
   end
 
+  # The latest regrouping the buyer has not decided on yet, if it still fits the materials
+  def pending_grouping_proposal
+    run = ai_runs.grouping.proposal_pending.order(:created_at).last
+    run if run&.proposal_current?
+  end
+
   # Background AI work in progress (see GroupItemsJob, SuggestSuppliersJob)
   def grouping_in_progress?
     ai_runs.grouping.in_progress.exists?

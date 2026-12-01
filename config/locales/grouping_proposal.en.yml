@@ -1,0 +1,35 @@
+en:
+  grouping_proposal:
+    title: "Proposed groups"
+    ai: "AI"
+    offline: "Offline matching"
+    intro:
+      one: "Sagasu proposes 1 group. Nothing changes until you apply it: it replaces your current groups."
+      other: "Sagasu proposes %{count} groups. Nothing changes until you apply them: they replace your current groups."
+    loses_suppliers:
+      one: "The 1 supplier already chosen in your groups would be removed."
+      other: "The %{count} suppliers already chosen in your groups would be removed."
+    materials:
+      one: "1 material"
+      other: "%{count} materials"
+    apply: "Apply these groups"
+    dismiss: "Keep my groups"
+    confirm:
+      one: "Replace your groups? The supplier already chosen would be removed from the list."
+      other: "Replace your groups? The %{count} suppliers already chosen would be removed from the list."
+    flash:
+      applied:
+        one: "1 group applied."
+        other: "%{count} groups applied."
+      dismissed: "Your groups are unchanged."
+      stale: "The materials changed since this proposal. Group again to get a new one."
+  jobs:
+    group_items:
+      proposed:
+        one: "Sagasu proposes 1 group%{note}. Review it on the project page."
+        other: "Sagasu proposes %{count} groups%{note}. Review them on the project page."
+  next_action:
+    review_proposal:
+      title: "Review the proposed groups"
+      text: "Sagasu proposed another way to group your materials. Apply it, or keep your groups."
+      button: "Review the proposal"

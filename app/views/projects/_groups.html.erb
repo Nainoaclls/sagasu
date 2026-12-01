@@ -11,8 +11,7 @@
     <% if can_edit && project.items.any? && !project.grouping_in_progress? %>
       <%= button_to generate_project_item_groups_path(project),
             class: "btn #{project.item_groups.any? ? 'btn-outline-primary' : 'btn-accent'}",
-            data: { controller: "ripple", action: "click->ripple#burst", turbo_submits_with: t("projects.groups.starting") },
-            form: { data: { turbo_confirm: (t("projects.groups.regroup_confirm") if project.item_groups.any?) } } do %>
+            data: { controller: "ripple", action: "click->ripple#burst", turbo_submits_with: t("projects.groups.starting") } do %>
         <%= icon("fa-wand-magic-sparkles") %> <%= project.item_groups.any? ? t("projects.groups.regroup") : t("projects.groups.group") %>
       <% end %>
     <% end %>
@@ -24,6 +23,9 @@
   </div>
 
   <div id="groups-body" data-group-fold-target="body">
+    <% if can_edit && (proposal = project.pending_grouping_proposal) %>
+      <%= render "projects/grouping_proposal", project: project, run: proposal %>
+    <% end %>
     <% if project.grouping_in_progress? %>
       <%= render "shared/ai_working", message: ai_overlay_message(:grouping) %>
     <% elsif project.item_groups.empty? %>

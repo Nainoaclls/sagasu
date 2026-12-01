@@ -17,5 +17,21 @@ class AiRun < ApplicationRecord
   enum :status, { running: "running", succeeded: "succeeded", fallback: "fallback", failed: "failed" },
        default: "running", validate: true
 
+  # Only for a regrouping: the proposed groups wait for the buyer (pending), who applies or dismisses them
+  enum :proposal_state, { pending: "pending", applied: "applied", dismissed: "dismissed" }, prefix: :proposal
+
   scope :in_progress, -> { running.where(created_at: STALE_AFTER.ago..) }
+
+  # The groups a grouping run proposed: [{ "title", "description", "reason", "item_ids" }]
+  def proposed_groups
+    Array(JSON.parse(output.to_s)["groups"])
+  rescue JSON::ParserError
+    []
+  end
+
+  # A proposal only makes sense for the materials it was made for
+  def proposal_current?
+    proposed_ids = proposed_groups.flat_map { |group| Array(group["item_ids"]) }.sort
+    proposed_ids.present? && proposed_ids == project.items.pluck(:id).sort
+  end
 end

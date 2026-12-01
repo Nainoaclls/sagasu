@@ -10,9 +10,14 @@ module Ai
       @run = run || project.ai_runs.new(user: user, kind: :grouping)
     end
 
+    # The groups in the proposal no longer fit the materials (or it was already decided)
+    class StaleProposal < StandardError; end
+
     def call
       payload = { need: @project.scope, items: @items.map { |item| item_data(item) } }
       groups, status, model, output = ai_groups(payload) || local_groups
+      # Groups already exist (edited by hand, suppliers chosen): the result is a proposal, not a replacement
+      return propose(groups, status, model, payload) if @project.item_groups.exists?
 
       run = ActiveRecord::Base.transaction do
         replace_groups(groups)
@@ -27,7 +32,33 @@ module Ai
       run
     end
 
+    # The buyer accepted a proposal: the groups are replaced as in a direct grouping. Refused when the
+    # materials changed since, or the proposal was already decided.
+    def apply_proposal!(run)
+      ActiveRecord::Base.transaction do
+        @project.lock!
+        raise StaleProposal unless run.proposal_pending? && run.proposal_current?
+
+        replace_groups(run.proposed_groups)
+        run.update!(proposal_state: :applied)
+      end
+      @project.items.reset
+      @project.item_groups.reset
+      run
+    end
+
     private
+
+    # Records the proposal on the run and leaves the groups as they are; an older pending proposal is dropped
+    def propose(groups, status, model, payload)
+      ActiveRecord::Base.transaction do
+        @project.ai_runs.grouping.proposal_pending.where.not(id: @run.id).update_all(proposal_state: "dismissed")
+        @run.update!(model: model, status: status, proposal_state: :pending,
+                     prompt: "#{Prompts::GROUPING}\n#{payload.to_json}".first(20_000),
+                     output: { "groups" => groups }.to_json.first(20_000))
+      end
+      @run
+    end
 
     def item_data(item)
       { id: item.id, description: item.description, quantity: item.quantity_label }

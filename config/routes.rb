@@ -27,7 +27,11 @@ Rails.application.routes.draw do
       collection { post :restore }                               # undo of a removed material
     end
     resources :item_groups, only: [:create] do                   # 6 (manual group)
-      collection { post :generate }                              # 5 (AI)
+      collection do
+        post :generate                                           # 5 (AI)
+        post :apply_proposal                                     # the buyer accepts a regrouping the AI proposed
+        post :dismiss_proposal
+      end
     end
     resources :approvals, only: [:create]                        # 12
     resource :activity, only: [:show], controller: "project_activities" do # traceability (AI runs, decisions)

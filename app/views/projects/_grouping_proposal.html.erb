@@ -1,0 +1,34 @@
+<%# A regrouping the AI proposed: nothing changes until the buyer applies it. Applying replaces the current
+    groups (and the suppliers chosen in them). project = the project, run = the pending AiRun. %>
+<% items = project.items.index_by(&:id) %>
+<% lost = project.selected_suppliers_size %>
+<section id="grouping_proposal" class="card card-body mb-3 border-primary bg-primary-subtle" aria-labelledby="proposal-title">
+  <h3 id="proposal-title" class="h6 mb-2">
+    <%= icon("fa-wand-magic-sparkles") %> <%= t("grouping_proposal.title") %>
+    <%= badge(run.fallback? ? :neutral : :accent, "fa-robot", t(run.fallback? ? "grouping_proposal.offline" : "grouping_proposal.ai")) %>
+  </h3>
+  <p class="small mb-2">
+    <%= t("grouping_proposal.intro", count: run.proposed_groups.size) %>
+    <% if lost.positive? %><strong><%= t("grouping_proposal.loses_suppliers", count: lost) %></strong><% end %>
+  </p>
+  <ul class="small mb-3">
+    <% run.proposed_groups.each do |group| %>
+      <% descriptions = Array(group["item_ids"]).filter_map { |id| items[id]&.description } %>
+      <li>
+        <strong><%= group["title"] %></strong>
+        <span class="sg-caption">(<%= t("grouping_proposal.materials", count: descriptions.size) %>)</span>
+        — <%= descriptions.first(4).to_sentence %><%= " …" if descriptions.size > 4 %>
+        <% if group["reason"].present? %><span class="sg-caption d-block"><%= group["reason"] %></span><% end %>
+      </li>
+    <% end %>
+  </ul>
+  <div class="d-flex flex-wrap gap-2">
+    <%= button_to apply_proposal_project_item_groups_path(project), params: { run_id: run.id }, class: "btn btn-primary btn-sm",
+                  form: { data: { turbo_confirm: (t("grouping_proposal.confirm", count: lost) if lost.positive?) } } do %>
+      <%= icon("fa-check") %> <%= t("grouping_proposal.apply") %>
+    <% end %>
+    <%= button_to dismiss_proposal_project_item_groups_path(project), params: { run_id: run.id }, class: "btn btn-quiet btn-sm" do %>
+      <%= icon("fa-xmark") %> <%= t("grouping_proposal.dismiss") %>
+    <% end %>
+  </div>
+</section>

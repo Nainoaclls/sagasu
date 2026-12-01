@@ -1,0 +1,29 @@
+ja:
+  grouping_proposal:
+    title: "提案されたグループ"
+    ai: "AI"
+    offline: "オフラインマッチング"
+    intro:
+      other: "Sagasuが%{count}件のグループを提案しています。適用するまで何も変わりません。適用すると現在のグループが置き換わります。"
+    loses_suppliers:
+      other: "現在のグループで選択済みのサプライヤー%{count}社が外れます。"
+    materials:
+      other: "資材%{count}件"
+    apply: "このグループを適用"
+    dismiss: "今のグループを残す"
+    confirm:
+      other: "グループを置き換えますか？選択済みのサプライヤー%{count}社がリストから外れます。"
+    flash:
+      applied:
+        other: "%{count}件のグループを適用しました。"
+      dismissed: "グループは変更されていません。"
+      stale: "この提案の後に資材が変更されました。もう一度グループ化してください。"
+  jobs:
+    group_items:
+      proposed:
+        other: "Sagasuが%{count}件のグループを提案しています%{note}。プロジェクトページで確認してください。"
+  next_action:
+    review_proposal:
+      title: "提案されたグループを確認しましょう"
+      text: "Sagasuが資材の別のグループ分けを提案しています。適用するか、今のグループを残すか選べます。"
+      button: "提案を確認する"
