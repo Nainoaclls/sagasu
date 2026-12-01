@@ -12,10 +12,11 @@
     <%= csp_meta_tag %>
     <%# After an action, Turbo refreshes the page by morphing it: no flash, scroll position kept %>
     <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
-    <script>document.documentElement.classList.add("js")</script>
+    <%# Inline scripts carry the request's nonce (content security policy): nothing else inline may run %>
+    <%= javascript_tag(nonce: true) { 'document.documentElement.classList.add("js")'.html_safe } %>
     <%# Paint the right theme on the first frame: stored choice wins, else the OS preference.
         theme_controller.js keeps it in sync afterwards. %>
-    <script>
+    <%= javascript_tag(nonce: true) do %>
       (function () {
         var theme = null;
         try { theme = localStorage.getItem("sg-theme"); } catch (e) {}
@@ -26,7 +27,7 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "dark" ? "#121E25" : "#326273");
       })();
-    </script>
+    <% end %>
 
     <%= yield :head %>
 

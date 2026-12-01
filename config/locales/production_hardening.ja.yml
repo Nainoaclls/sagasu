@@ -1,0 +1,4 @@
+ja:
+  flashes:
+    application:
+      too_many_attempts: "試行回数が多すぎます。数分待ってからもう一度お試しください。"

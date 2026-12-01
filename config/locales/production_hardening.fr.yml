@@ -1,0 +1,4 @@
+fr:
+  flashes:
+    application:
+      too_many_attempts: "Trop de tentatives. Patientez quelques minutes puis réessayez."
