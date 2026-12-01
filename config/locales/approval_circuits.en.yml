@@ -1,0 +1,18 @@
+en:
+  approval_circuits:
+    use: "Use a saved circuit"
+    none: "— pick the approvers yourself —"
+    save_as: "Save this circuit as"
+    save_hint: "Optional: a name to find these approvers, in this order, next time. A circuit with the same name is replaced."
+    manage: "Saved circuits"
+    delete: "Forget this circuit"
+    delete_confirm: "Forget the circuit “%{name}”?"
+    flash:
+      deleted: "The circuit “%{name}” is forgotten."
+  activerecord:
+    errors:
+      models:
+        approval_circuit:
+          attributes:
+            approver_ids:
+              none: "needs at least one approver"
