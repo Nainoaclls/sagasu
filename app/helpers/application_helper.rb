@@ -73,6 +73,8 @@ module ApplicationHelper
     step_approved: "fa-check",
     invited: "fa-envelope-open-text", awarded: "fa-trophy", message: "fa-comment-dots",
     reminder: "fa-bell", delegated: "fa-people-arrows", ordered: "fa-box",
+    supplier_followup: "fa-envelope-open-text", decision_reminder: "fa-calendar-day",
+    approver_overdue: "fa-user-clock", approver_overdue_owner: "fa-bell",
     grouping: "fa-layer-group", suggestion: "fa-wand-magic-sparkles"
   }.freeze
 
