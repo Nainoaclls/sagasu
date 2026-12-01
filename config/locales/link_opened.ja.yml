@@ -1,0 +1,4 @@
+ja:
+  link_opened:
+    ago: "%{time}前にリンクを開きました"
+    badge: "%{date}にリンクを開きました"

@@ -13,6 +13,9 @@
       <%= badge(RfqTrackingHelper::STATE_BADGES.fetch(@state)[0], RfqTrackingHelper::STATE_BADGES.fetch(@state)[1],
                 t("reply_tracking.states.#{@state}")) %>
     <% end %>
+    <% if @invitation.opened? && %i[waiting late].include?(@state) %>
+      <span class="badge text-bg-info"><%= icon("fa-eye") %> <%= t("link_opened.badge", date: l(@invitation.opened_at, format: :short)) %></span>
+    <% end %>
     <% if @invitation.sent? %>
       <span class="badge text-bg-success"><%= icon("fa-check") %> <%= t("rfq_invitations.index.sent_at", date: l(@invitation.sent_at, format: :short)) %></span>
     <% end %>
