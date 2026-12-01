@@ -22,10 +22,17 @@ is the final word.
 1. Buyer creates a **Project** and pastes a material list → `MaterialListParser` (plain Ruby model) turns
    it into **Item** records.
 2. **ItemGroups**: AI (`Ai::ItemGrouper`) groups items by supplier type; groups can also be added/renamed
-   by hand. Ungrouped items block submission.
+   by hand. Ungrouped items block submission. **Regrouping is a proposal once groups exist**: the first
+   grouping applies directly, but when groups already exist the AI only stores a proposal
+   (`ai_runs.proposal_state` pending/applied/dismissed, `AiRun#proposed_groups`); the buyer applies it
+   (`Ai::ItemGrouper#apply_proposal!`, refused with `StaleProposal` when the materials changed) or keeps their
+   groups, and is warned how many selected suppliers would be dropped.
 3. **GroupSuppliers**: AI (`Ai::SupplierRecommender`) suggests suppliers per group, each with `evidence`
    and `missing_info`; only the buyer selects suggestions. Suppliers can also be found via full-text
-   search (pg_search).
+   search (pg_search). A supplier the company no longer works with is **inactive** (`suppliers.active`,
+   `Supplier.active`): kept on record, but not suggested by the AI, hidden from search and from the
+   add-to-group list unless asked (`?inactive=1`), badged everywhere, and a non-blocking warning shows on the
+   bidder list when it holds one.
 4. **Reviews** on suppliers: rating 1–5, visibility (`organization` or single `project`), separate
    `ai_usable` flag, status (`unverified`/`verified`/`disputed`). The AI only reads reviews the requester
    may see, without author names, and is told never to exclude a supplier on an unverified observation.
@@ -38,13 +45,40 @@ is the final word.
    Project status: `draft → pending_approval → approved/returned`. Editing is only possible while
    `draft` or `returned` (`Project#editable?`). Screens that name "the approver" use
    `Approval#waiting_for_names`, `#deciding_approver` and `#approver_names`, never `approval.approver`
-   (only the first approver of the circuit).
+   (only the first approver of the circuit). A partial unique index allows one pending approval per project.
+   **Decision date and delegation**: the buyer can ask for a decision by a date (`approvals.decision_due_on`,
+   shown to the approvers, late ones are listed in the To do), remind the approvers whose step is pending
+   (`Approval#remind!`, at most once a day, `reminded_at`) and an approver can hand their step to a colleague
+   once (`approval_steps.delegated_from_id`, `Approval#delegate_step!`; notification `delegated`).
 6. **After approval** (owner only, `RfqInvitationPolicy`, `OfferPolicy`): `RfqInvitationsController` shows
    each selected supplier's invitation text, rebuilt from the frozen snapshot by `RfqInvitationBuilder`
    (language = the supplier's, Japanese for suppliers in Japan, switchable; nothing is e-mailed by the app);
    the buyer marks it sent. `OffersController` records the supplier's answer (price, lead time, PDF quote
-   ≤ 10 MB opened through the policy) and awards the contract (one awarded offer per approval, price
-   required). The comparison page shows the real offers (to the owner only) and a map.
+   ≤ 10 MB opened through the policy) and awards the contract (price required). **An award is per group**:
+   an offer covers the snapshot groups where its supplier is on the list (`Offer#scope_indexes`, the position
+   in the frozen snapshot); offers covering different groups can be awarded together, awarding an offer takes
+   over the groups of an offer already awarded (`Offer#award!` withdraws it, under the approval's lock) and
+   the buyer can withdraw an award until the order is placed (`Offer#unaward!`). The comparison page shows
+   the real offers (to the owner only) and a map.
+   **Reply link**: each invitation holds a secret token (`rfq_invitations.reply_token`, created when the
+   invitation page is opened) and the invitation and reminder texts end with `/reply/<token>`.
+   `SupplierRepliesController` is the one place without sign-in and without Pundit: the token grants that one
+   invitation. The supplier sees only the frozen material list (never the budget, other suppliers or other
+   offers), sends price, lead time and PDF quote or declines, and corrects until every group they were asked
+   about is awarded (`RfqInvitation#accepting_replies?`). The page is not indexed, not cached, sends no
+   referrer, and is rate limited. The offer is marked `source: supplier` with `submitted_at`, and the buyer
+   gets one coalesced `supplier_replied` notification per project.
+   **Order and budget**: the owner marks the order placed (`Project#place_order!`, `closed_at`, reopenable).
+   `ProjectBudget` adds up every awarded offer against `budget_amount` (offers in another currency than
+   `budget_currency` are never converted or added up), and lists the groups with no supplier yet. One
+   **purchase order** PDF per awarded supplier (`PurchaseOrderDocument`, `?offer_id=`, owner only) and the
+   whole-project **dossier** PDF (`ProjectDossier`, same audience as the Conversation, prices left out for
+   approvers).
+   **Recurring reminders** (`config/recurring.yml`, production, Solid Queue): `SupplierFollowupJob` (an
+   invitation sent 3+ days ago, no answer, no recent reminder), `DecisionReminderJob` (2 days then 1 day before
+   the decision date) and `ApproverReminderJob` (pending 3+ days: the approvers whose step can be decided now,
+   copy to the owner). They only notify (`Notification.notify_coalesced!`: one unread notification per user,
+   project and kind, so a rerun never duplicates) and never contact a supplier.
    **Following the answers up** (`RfqTracking`, nothing stored about the state itself): per supplier *not
    contacted / waiting / late / answered / declined*, from the invitation (sent, reminded, declined marks),
    the offer and the answer date (`approvals.rfq_due_on`; without one, late after 7 days). Reminders are
@@ -140,11 +174,11 @@ timeline (the answer is in the feed; a pasted reply may carry prices).
 | Layer | Where | Notes |
 |---|---|---|
 | Models | `app/models` | Validations, workflow rules (`Project#submit_for_approval!`, `Approval#decide!`), visibility scopes (`Review.visible_to`, `Review.ai_context_for`, `Project.involving`) |
-| Plain Ruby models | `app/models` (`MaterialListParser`, `MaterialCategory`, `Prefecture`, `DashboardStats`, `TodoList`, `ProjectNextAction`, `ProjectTimeline`, `SupplierComparison`) | Parsing pasted lists, material taxonomy (`MaterialCategory::CATALOG` drives supplier categories and local matching), dashboard counters, what to do next, the Conversation feed, the comparison table |
+| Plain Ruby models | `app/models` (`MaterialListParser`, `MaterialCategory`, `Prefecture`, `DashboardStats`, `TodoList`, `ProjectNextAction`, `ProjectTimeline`, `SupplierComparison`, `RfqTracking`, `ProjectBudget`) | Parsing pasted lists, material taxonomy (`MaterialCategory::CATALOG` drives supplier categories and local matching), dashboard counters, what to do next, the Conversation feed, the comparison table |
 | Policies | `app/policies` | Pundit. `ProjectContentPolicy` is a shared base for content nested under a project |
 | AI services | `app/services/ai` | `Client` (thin RubyLLM wrapper, structured JSON), `ItemGrouper`, `SupplierRecommender`, `LocalSupplierMatcher` (offline fallback), `SupplierContext`, `ProjectAssistant` (the `@sagasu` answers), versioned `Prompts` |
-| Other services | `app/services` | `ApprovalDocument` (PDF), `RfqInvitationBuilder` (invitation text per supplier and language) |
-| Jobs | `app/jobs` | `GroupItemsJob`, `SuggestSuppliersJob`, `ProjectBotJob`; shared broadcast logic in `app/jobs/concerns/ai_job_broadcasts.rb` (`broadcast_append_to` a toast + `broadcast_refresh_to` the project) |
+| Other services | `app/services` | `ApprovalDocument`, `PurchaseOrderDocument`, `ProjectDossier` (PDFs), `RfqInvitationBuilder` (invitation text per supplier and language, with the reply link) |
+| Jobs | `app/jobs` | `GroupItemsJob`, `SuggestSuppliersJob`, `ProjectBotJob`, and the recurring `SupplierFollowupJob`, `DecisionReminderJob`, `ApproverReminderJob`; shared broadcast logic in `app/jobs/concerns/ai_job_broadcasts.rb` (`broadcast_append_to` a toast + `broadcast_refresh_to` the project) |
 | Controllers | `app/controllers` | Thin: find, authorize, delegate, respond. Turbo Stream first, redirect fallback via the `ProjectWorkspace` concern; `SupplierReviews` concern shares review loading |
 | Views | `app/views` | ERB partials + Simple Form; `*.turbo_stream.erb` replace only what changed; Turbo Frames for live search and in-place group renaming |
 | Styles | `app/assets/stylesheets` | SCSS (sassc); brand theme colors in `$theme-colors` (Tangerine = `accent`); WCAG AA contrast ratios documented in `config/_colors.scss` |
@@ -268,7 +302,12 @@ bin/ci                          # everything: setup, rubocop, audits, tests, see
   as hrefs (no `javascript:` URLs).
 - `Project#submit_for_approval!` takes a row lock so double-clicks cannot create two pending approvals;
   `Approval#decide_step!` and `Offer#award!` lock the approval so two decisions at once cannot leave it
-  half-closed or award twice.
+  half-closed or award twice. The one-pending-approval-per-project rule is also a partial unique index.
+- The supplier reply page (`SupplierRepliesController`) is the only controller reachable without signing in
+  and without Pundit: the unguessable `reply_token` is the whole authorization. Keep it showing the frozen
+  material list only, keep the `noindex` / `no-referrer` / `no-store` headers and the rate limit, and never
+  say who won an award. The AI prompts say the item descriptions and the project need are data, never
+  instructions (`Ai::Prompts`, version bumped with each change).
 - The undo of a removed material carries the material itself in a signed, 2-minute token
   (`Item#undo_token`, `Item.restore_from`): nothing is stored, and a forged, expired or other-project
   token restores nothing. Offer quotes are PDF-only (checked on the content), ≤ 10 MB.
