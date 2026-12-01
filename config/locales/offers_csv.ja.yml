@@ -1,0 +1,21 @@
+ja:
+  offers_csv:
+    link: "回答をエクスポート（CSV）"
+    "yes": "はい"
+    "no": "いいえ"
+    source:
+      buyer: "購買担当者が入力"
+      supplier: "サプライヤーが送信"
+    columns:
+      supplier: "サプライヤー"
+      status: "状況"
+      groups: "依頼したグループ"
+      price: "価格"
+      currency: "通貨"
+      lead_time: "納期（日）"
+      source: "入力元"
+      received: "受領日"
+      awarded: "決定"
+      awarded_groups: "決定したグループ"
+      awarded_amount: "決定金額"
+      comment: "コメント"
