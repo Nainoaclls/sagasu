@@ -1,0 +1,41 @@
+<%# Questions and answers on the supplier's reply page: what the buyer answered to everyone (without saying who
+    asked), and this supplier's own questions. invitation = this supplier's invitation %>
+<% own = @own_questions %>
+<% published_ids = @published_questions.map(&:id) %>
+<% listed = (@published_questions.to_a + own.reject { |question| published_ids.include?(question.id) }).sort_by { |question| [question.created_at, question.id] } %>
+<section class="card card-body mb-4" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title" class="h5"><%= icon("fa-circle-question") %> <%= t("supplier_reply.questions.title") %></h2>
+  <p class="small text-body-secondary"><%= t("supplier_reply.questions.hint") %></p>
+
+  <% if listed.any? %>
+    <ul class="list-unstyled mb-3">
+      <% listed.each do |question| %>
+        <li class="mb-3">
+          <p class="mb-1 fw-bold">
+            <%= question.body %>
+            <% if own.include?(question) %><span class="badge text-bg-light border"><%= t("supplier_reply.questions.yours") %></span><% end %>
+          </p>
+          <% if question.answered? %>
+            <p class="mb-0 ms-3"><%= icon("fa-reply") %> <%= question.answer %>
+              <% if own.include?(question) && !question.shared? %><span class="small text-body-secondary"> · <%= t("supplier_reply.questions.private") %></span><% end %>
+            </p>
+          <% else %>
+            <p class="mb-0 ms-3 small text-body-secondary"><%= icon("fa-hourglass-half") %> <%= t("supplier_reply.questions.waiting") %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="small text-body-secondary"><%= t("supplier_reply.questions.none") %></p>
+  <% end %>
+
+  <% if invitation.accepting_replies? && own.size < SupplierQuestion::MAX_PER_SUPPLIER %>
+    <%= form_with url: supplier_reply_questions_path(params[:token], lang: I18n.locale), scope: :question, method: :post do |f| %>
+      <%= f.label :body, t("supplier_reply.questions.ask_label"), class: "form-label small" %>
+      <%= f.text_area :body, rows: 3, maxlength: 1000, required: true, class: "form-control mb-2" %>
+      <%= f.button class: "btn btn-outline-primary btn-sm", data: { turbo_submits_with: t("supplier_reply.questions.sending") } do %>
+        <%= icon("fa-paper-plane") %> <%= t("supplier_reply.questions.ask") %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

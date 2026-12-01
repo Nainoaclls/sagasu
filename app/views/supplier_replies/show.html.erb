@@ -85,5 +85,7 @@
     <p class="alert alert-secondary" role="status"><%= icon("fa-lock") %> <%= t("supplier_reply.closed") %></p>
   <% end %>
 
+  <%= render "supplier_replies/questions", invitation: invitation %>
+
   <p class="small text-body-secondary mt-4"><%= icon("fa-shield-halved") %> <%= t("supplier_reply.private_note") %></p>
 </div>

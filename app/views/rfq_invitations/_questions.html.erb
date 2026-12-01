@@ -1,0 +1,37 @@
+<%# What the suppliers asked, and the answers: the buyer answers once, and chooses whether every supplier invited
+    sees the answer (without who asked). approval = the approved approval; only its owner reaches this page. %>
+<% questions = approval.supplier_questions.includes(:supplier).oldest_first %>
+<% if questions.any? %>
+  <section class="card card-body mb-3" id="supplier-questions" aria-labelledby="sq-title">
+    <h2 id="sq-title" class="h6 mb-2"><%= icon("fa-circle-question") %> <%= t("supplier_questions.title") %>
+      <% open_count = questions.count { |question| !question.answered? } %>
+      <% if open_count.positive? %><%= badge(:warning, "fa-hourglass-half", t("supplier_questions.open", count: open_count)) %><% end %>
+    </h2>
+    <ul class="list-unstyled mb-0">
+      <% questions.each do |question| %>
+        <li class="mb-3">
+          <p class="mb-1"><strong><%= question.supplier.name %></strong>
+            <span class="small text-body-secondary">· <%= t("projects.index.time_ago", time: time_ago_in_words(question.created_at)) %></span></p>
+          <p class="mb-1"><%= question.body %></p>
+          <% if question.answered? %>
+            <p class="mb-0 ms-3"><%= icon("fa-reply") %> <%= question.answer %>
+              <%= badge(question.shared? ? :accent : :neutral, question.shared? ? "fa-users" : "fa-lock",
+                        t(question.shared? ? "supplier_questions.shared_badge" : "supplier_questions.private_badge")) %></p>
+          <% else %>
+            <%= form_with model: question, url: approval_supplier_question_path(approval, question), method: :patch,
+                          scope: :supplier_question, class: "ms-3" do |f| %>
+              <%= f.label :answer, t("supplier_questions.answer_label"), class: "visually-hidden" %>
+              <%= f.text_area :answer, rows: 2, maxlength: 2000, required: true, class: "form-control mb-2",
+                              placeholder: t("supplier_questions.answer_placeholder") %>
+              <div class="form-check mb-2">
+                <%= f.check_box :shared, { checked: true, class: "form-check-input", id: "shared_#{question.id}" }, "1", "0" %>
+                <%= f.label :shared, t("supplier_questions.share"), for: "shared_#{question.id}", class: "form-check-label small" %>
+              </div>
+              <%= f.button class: "btn btn-accent btn-sm" do %><%= icon("fa-reply") %> <%= t("supplier_questions.answer") %><% end %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

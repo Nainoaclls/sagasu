@@ -125,6 +125,12 @@ Rails.application.routes.draw do
     get "/", to: "supplier_replies#show", as: :supplier_reply
     patch "/", to: "supplier_replies#update"
     patch "decline", to: "supplier_replies#decline", as: :decline_supplier_reply
+    post "questions", to: "supplier_replies#ask", as: :supplier_reply_questions
+  end
+
+  # The buyer answers what a supplier asked from their reply page
+  resources :approvals, only: [] do
+    resources :supplier_questions, only: [:update]
   end
 
   # Purchase order of the awarded offer (PDF), owner only (OfferPolicy#purchase_order?)

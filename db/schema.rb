@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -258,6 +258,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_160000) do
     t.index ["user_id"], name: "index_rfq_invitations_on_user_id"
   end
 
+  create_table "supplier_questions", force: :cascade do |t|
+    t.bigint "approval_id", null: false
+    t.bigint "supplier_id", null: false
+    t.text "body", null: false
+    t.text "answer"
+    t.boolean "shared", default: true, null: false
+    t.datetime "answered_at"
+    t.bigint "answered_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["answered_by_id"], name: "index_supplier_questions_on_answered_by_id"
+    t.index ["approval_id", "supplier_id"], name: "index_supplier_questions_on_approval_id_and_supplier_id"
+    t.index ["approval_id"], name: "index_supplier_questions_on_approval_id"
+    t.index ["supplier_id"], name: "index_supplier_questions_on_supplier_id"
+  end
+
   create_table "suppliers", force: :cascade do |t|
     t.string "name", null: false
     t.string "country", default: "Japan", null: false
@@ -336,4 +352,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_160000) do
   add_foreign_key "rfq_invitations", "approvals"
   add_foreign_key "rfq_invitations", "suppliers"
   add_foreign_key "rfq_invitations", "users"
+  add_foreign_key "supplier_questions", "approvals"
+  add_foreign_key "supplier_questions", "suppliers"
+  add_foreign_key "supplier_questions", "users", column: "answered_by_id"
 end
