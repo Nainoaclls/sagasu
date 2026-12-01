@@ -18,7 +18,7 @@ jobs:
     name: Style and security
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Ruby (version from .ruby-version)
         uses: ruby/setup-ruby@v1
@@ -59,7 +59,7 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432
       # Tests force SAGASU_AI_DISABLED=1 themselves; no OpenAI key is ever needed
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Ruby (version from .ruby-version)
         uses: ruby/setup-ruby@v1
