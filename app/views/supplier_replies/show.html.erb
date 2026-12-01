@@ -31,7 +31,9 @@
   <% if @offer.persisted? && @offer.from_supplier? %>
     <div class="alert alert-success" role="status">
       <%= icon("fa-circle-check") %>
-      <%= t("supplier_reply.received", date: l(@offer.submitted_at, format: :short)) %>
+      <%# Once the groups are awarded the supplier can no longer correct the answer: do not say they can %>
+      <%= t(invitation.accepting_replies? ? "supplier_reply.received" : "supplier_reply.received_closed",
+            date: l(@offer.submitted_at, format: :short)) %>
     </div>
   <% elsif invitation.declined? %>
     <div class="alert alert-info" role="status">

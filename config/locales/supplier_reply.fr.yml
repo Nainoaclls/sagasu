@@ -13,6 +13,7 @@ fr:
     due: "Merci de répondre avant le"
     materials: "Matériaux demandés"
     received: "Votre réponse a été reçue le %{date}. Vous pouvez la corriger ci-dessous jusqu’à l’attribution de la commande."
+    received_closed: "Votre réponse a été reçue le %{date}. Merci."
     declined_notice: "Vous avez indiqué à l’acheteur que vous ne pouvez pas chiffrer. Si cela change, envoyez votre offre ci-dessous."
     closed: "Cette demande n’accepte plus de réponses. Merci."
     private_note: "Cette page est privée. Merci de ne pas partager le lien."

@@ -13,6 +13,7 @@ en:
     due: "Please answer by"
     materials: "Materials requested"
     received: "Your answer was received on %{date}. You can correct it below until the order is awarded."
+    received_closed: "Your answer was received on %{date}. Thank you."
     declined_notice: "You told the buyer you cannot quote. If that changes, send your offer below."
     closed: "This request is no longer open for answers. Thank you."
     private_note: "This page is private to you. Please do not share the link."
