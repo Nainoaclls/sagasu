@@ -1,0 +1,4 @@
+fr:
+  link_opened:
+    ago: "Lien ouvert il y a %{time}"
+    badge: "A ouvert le lien le %{date}"

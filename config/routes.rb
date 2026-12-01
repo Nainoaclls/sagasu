@@ -94,6 +94,7 @@ Rails.application.routes.draw do
       collection do
         post :read     # a pasted reply is read to prefill the form (nothing saved)
         post :announce # tell the suppliers how it ended: award notice + purchase order, thank-you to the others
+        get :export    # every supplier's answer as a CSV (opens in Excel), owner only
       end
       member do
         patch :award

@@ -1,0 +1,4 @@
+en:
+  link_opened:
+    ago: "Link opened %{time} ago"
+    badge: "Opened the link %{date}"

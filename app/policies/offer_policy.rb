@@ -27,6 +27,11 @@ class OfferPolicy < ApplicationPolicy
     Rails.configuration.x.supplier_mail && owner_of_approved? && record.approval.offers.exists?(awarded: true)
   end
 
+  # The CSV of every supplier's answer: prices, so the owner only (a built offer stands for the approval)
+  def export?
+    owner_of_approved?
+  end
+
   # Having a pasted reply read to prefill the form (nothing is saved)
   def read?
     owner_of_approved?

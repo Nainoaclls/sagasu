@@ -236,6 +236,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "declined_at"
     t.datetime "reminded_at"
     t.string "reply_token"
+    t.datetime "opened_at"
     t.index ["approval_id", "supplier_id"], name: "index_rfq_invitations_on_approval_id_and_supplier_id", unique: true
     t.index ["approval_id"], name: "index_rfq_invitations_on_approval_id"
     t.index ["reply_token"], name: "index_rfq_invitations_on_reply_token", unique: true

@@ -45,6 +45,15 @@ class RfqInvitation < ApplicationRecord
     update!(reminded_at: Time.current, user: user || by)
   end
 
+  def opened?
+    opened_at.present?
+  end
+
+  # The supplier opened their link: only the first time is kept (a plain column write, nothing else moves)
+  def opened!
+    update_column(:opened_at, Time.current) unless opened?
+  end
+
   def reply_token!
     regenerate_reply_token if reply_token.blank?
     reply_token

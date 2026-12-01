@@ -35,6 +35,11 @@
         <%= f.button t("reply_tracking.due.save"), class: "btn btn-outline-primary btn-sm" %>
       <% end %>
     </div>
+    <p class="mb-0 mt-3">
+      <%= link_to export_approval_offers_path(@approval, format: :csv), class: "btn btn-quiet btn-sm" do %>
+        <%= icon("fa-file-csv") %> <%= t("offers_csv.link") %>
+      <% end %>
+    </p>
     <% if @tracking.late_count.positive? %>
       <p class="small mb-0 mt-3" role="status"><%= icon("fa-triangle-exclamation") %> <%= t("reply_tracking.summary.late_hint", count: @tracking.late_count) %></p>
     <% end %>
@@ -56,6 +61,10 @@
             <% if (offer = row.offer) %>
               · <%= icon("fa-file-invoice-dollar") %> <%= offer.price.present? ? money(offer.price, offer.currency.presence || @approval.project.budget_currency) : t("offers.index.price_to_confirm") %>
               <% if offer.awarded? %><%= badge(:success, "fa-trophy", t("offers.section.awarded")) %><% end %>
+            <% end %>
+            <%# Read but not answered yet: the supplier opened their link %>
+            <% if invitation.opened? && %i[waiting late].include?(row.state) %>
+              · <%= icon("fa-eye") %> <%= t("link_opened.ago", time: time_ago_in_words(invitation.opened_at)) %>
             <% end %>
             <% if invitation.reminded? %>
               · <%= icon("fa-bell") %> <%= t("reply_tracking.reminded_ago", time: time_ago_in_words(invitation.reminded_at)) %>
