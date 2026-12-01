@@ -22,6 +22,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Telling the suppliers how it ended: once something is awarded, where mail is set up
+  def announce?
+    Rails.configuration.x.supplier_mail && owner_of_approved? && record.approval.offers.exists?(awarded: true)
+  end
+
   # Having a pasted reply read to prefill the form (nothing is saved)
   def read?
     owner_of_approved?

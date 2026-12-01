@@ -1,0 +1,38 @@
+fr:
+  outcome_mails:
+    button: "Informer les fournisseurs du résultat"
+    confirm: "Envoyer %{awards} avis d'attribution avec le bon de commande, et %{regrets} remerciement(s) aux fournisseurs non retenus ? Chaque fournisseur n'est informé qu'une fois."
+    all_told: "Les fournisseurs ont été informés du résultat."
+    flash:
+      sent:
+        one: "1 e-mail envoyé."
+        other: "%{count} e-mails envoyés."
+      skipped:
+        one: "1 fournisseur n'a pas d'adresse e-mail : prévenez-le autrement."
+        other: "%{count} fournisseurs n'ont pas d'adresse e-mail : prévenez-les autrement."
+      failed:
+        one: "1 e-mail n'a pas pu être envoyé : réessayez plus tard."
+        other: "%{count} e-mails n'ont pas pu être envoyés : réessayez plus tard."
+  rfq_outcome:
+    award:
+      subject: "Bon de commande — %{project_title}"
+      body: |
+        Bonjour %{supplier_name},
+
+        Merci pour votre offre pour %{rfq_reference} — %{project_title}. Nous avons le plaisir de vous attribuer : %{groups}, pour %{amount}.
+
+        Le bon de commande est joint. Merci d'en confirmer la réception en répondant à cet e-mail.
+
+        Cordialement,
+        %{buyer_name}
+    regret:
+      subject: "Votre offre — %{project_title}"
+      body: |
+        Bonjour %{supplier_name},
+
+        Merci d'avoir pris le temps de chiffrer %{rfq_reference} — %{project_title}. Après comparaison des offres, nous avons choisi un autre fournisseur cette fois.
+
+        Nous apprécions votre effort et espérons travailler avec vous sur un prochain projet.
+
+        Cordialement,
+        %{buyer_name}

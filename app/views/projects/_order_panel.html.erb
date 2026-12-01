@@ -37,6 +37,22 @@
       <p class="small text-warning-emphasis mb-2"><%= icon("fa-triangle-exclamation") %> <%= t("multi_award.uncovered", groups: uncovered.to_sentence) %></p>
     <% end %>
 
+    <%# Telling the suppliers how it ended: on a click, award notice with the purchase order, thanks to the others %>
+    <% approval = project.approvals.approved.last %>
+    <% if approval && policy(Offer.new(approval: approval)).announce? %>
+      <% announcement = OutcomeAnnouncement.new(approval) %>
+      <% awards = announcement.deliverable(announcement.awards).size %>
+      <% regrets = announcement.deliverable(announcement.regrets).size %>
+      <% if awards + regrets > 0 %>
+        <%= button_to announce_approval_offers_path(approval), method: :post, class: "btn btn-quiet btn-sm mb-2",
+                      form: { data: { turbo_confirm: t("outcome_mails.confirm", awards: awards, regrets: regrets) } } do %>
+          <%= icon("fa-paper-plane") %> <%= t("outcome_mails.button") %>
+        <% end %>
+      <% else %>
+        <p class="small text-body-secondary mb-2"><%= icon("fa-circle-check") %> <%= t("outcome_mails.all_told") %></p>
+      <% end %>
+    <% end %>
+
     <% if budget.comparable? %>
       <% percent = (budget.share * 100).round %>
       <div class="progress mb-1" role="progressbar" aria-label="<%= t("close_order.gauge_label", amount: money(budget.awarded, budget.currency), budget: money(budget.amount, budget.currency)) %>"

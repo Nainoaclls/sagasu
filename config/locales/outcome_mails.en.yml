@@ -1,0 +1,38 @@
+en:
+  outcome_mails:
+    button: "Tell the suppliers the outcome"
+    confirm: "Send %{awards} award notice(s) with the purchase order, and %{regrets} thank-you note(s) to the suppliers who were not chosen? Each supplier is told once."
+    all_told: "The suppliers have been told the outcome."
+    flash:
+      sent:
+        one: "1 e-mail sent."
+        other: "%{count} e-mails sent."
+      skipped:
+        one: "1 supplier has no e-mail address: tell them another way."
+        other: "%{count} suppliers have no e-mail address: tell them another way."
+      failed:
+        one: "1 e-mail could not be sent: try again later."
+        other: "%{count} e-mails could not be sent: try again later."
+  rfq_outcome:
+    award:
+      subject: "Purchase order — %{project_title}"
+      body: |
+        Hello %{supplier_name},
+
+        Thank you for your offer for %{rfq_reference} — %{project_title}. We are pleased to award you: %{groups}, at %{amount}.
+
+        The purchase order is attached. Please confirm receipt by replying to this e-mail.
+
+        Best regards,
+        %{buyer_name}
+    regret:
+      subject: "Your offer — %{project_title}"
+      body: |
+        Hello %{supplier_name},
+
+        Thank you for taking the time to quote for %{rfq_reference} — %{project_title}. After comparing the offers, we have decided to go with another supplier this time.
+
+        We appreciate your effort and hope to work with you on a future project.
+
+        Best regards,
+        %{buyer_name}

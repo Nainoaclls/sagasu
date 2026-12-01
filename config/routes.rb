@@ -91,7 +91,10 @@ Rails.application.routes.draw do
     end
     # Received offers: the buyer records each supplier's answer, then awards the contract.
     resources :offers, only: %i[create update] do
-      collection { post :read } # a pasted reply is read to prefill the form (nothing saved)
+      collection do
+        post :read     # a pasted reply is read to prefill the form (nothing saved)
+        post :announce # tell the suppliers how it ended: award notice + purchase order, thank-you to the others
+      end
       member do
         patch :award
         patch :unaward # the buyer takes an award back (the groups are open again)
