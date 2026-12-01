@@ -5,9 +5,12 @@ class SuppliersController < ApplicationController
 
   # Story 9: search. Also renders a compact result list inside a project group (turbo frame).
   def index
-    @suppliers = policy_scope(Supplier).filter_by(query: params[:query], category: params[:category],
-                                                  area: params[:area], certification: params[:certification],
-                                                  max_lead_time: params[:max_lead_time])
+    # Suppliers the company no longer works with only when asked for, and never in the list to add to a group
+    show_inactive = params[:inactive] == "1" && params[:item_group_id].blank?
+    suppliers = show_inactive ? policy_scope(Supplier) : policy_scope(Supplier).active
+    @suppliers = suppliers.filter_by(query: params[:query], category: params[:category],
+                                     area: params[:area], certification: params[:certification],
+                                     max_lead_time: params[:max_lead_time])
     return render_picker if params[:item_group_id].present?
 
     # Overview map of every geocoded supplier, independent of the current search
@@ -64,7 +67,7 @@ class SuppliersController < ApplicationController
   def supplier_params
     params.require(:supplier).permit(:name, :category, :description, :website, :erp_vendor_code, :city, :prefecture,
                                      :monthly_capacity, :capacity_unit, :lead_time_days, :certifications_text,
-                                     :contact_name, :email, :phone, delivery_areas: [])
+                                     :contact_name, :email, :phone, :active, delivery_areas: [])
   end
 
   # Compact results inside a project group, to add a supplier found by search

@@ -33,7 +33,7 @@ module Ai
     private
 
     def candidate_suppliers
-      pool = Supplier.where.not(id: @group.group_suppliers.select(:supplier_id))
+      pool = Supplier.active.where.not(id: @group.group_suppliers.select(:supplier_id))
       pool = if @group.category == MaterialCategory::OTHER
                keywords = @group.items.map(&:description).join(" ")
                keywords.present? ? pool.search_text(keywords) : pool.none

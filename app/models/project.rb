@@ -75,6 +75,12 @@ class Project < ApplicationRecord
     item_groups.sum { |group| group.group_suppliers.count(&:selected?) }
   end
 
+  # Suppliers on the bidder list that the company no longer works with (a warning, not a blocker)
+  def inactive_selected_suppliers
+    item_groups.flat_map { |group| group.group_suppliers.select(&:selected?).map(&:supplier) }
+               .reject(&:active?).uniq
+  end
+
   # Groups nobody was chosen for yet. Not a blocker (one supplier is enough to send), but worth a warning.
   def groups_without_suppliers
     item_groups.reject { |group| group.group_suppliers.any?(&:selected?) }
