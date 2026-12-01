@@ -21,6 +21,13 @@ class OffersController < ApplicationController
     save_and_respond
   end
 
+  # Every supplier's answer as a CSV (Excel), owner only: the offers hold prices
+  def export
+    authorize @approval.offers.build, :export?
+    export = OffersExport.new(@approval, locale: I18n.locale)
+    send_data export.render, filename: export.filename, type: "text/csv; charset=utf-8", disposition: "attachment"
+  end
+
   # The buyer pastes the supplier's reply: Sagasu proposes price, currency, lead time and conditions in the
   # form (AI, or a plain reader without it). Nothing is saved: the buyer checks the fields, then saves.
   def read

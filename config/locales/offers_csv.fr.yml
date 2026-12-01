@@ -1,0 +1,21 @@
+fr:
+  offers_csv:
+    link: "Exporter les réponses (CSV)"
+    "yes": "Oui"
+    "no": "Non"
+    source:
+      buyer: "Saisie par l'acheteur"
+      supplier: "Envoyée par le fournisseur"
+    columns:
+      supplier: "Fournisseur"
+      status: "Statut"
+      groups: "Groupes demandés"
+      price: "Prix"
+      currency: "Devise"
+      lead_time: "Délai (jours)"
+      source: "Origine"
+      received: "Reçue le"
+      awarded: "Attribué"
+      awarded_groups: "Groupes attribués"
+      awarded_amount: "Montant attribué"
+      comment: "Commentaire"

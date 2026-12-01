@@ -1,0 +1,21 @@
+en:
+  offers_csv:
+    link: "Export the answers (CSV)"
+    "yes": "Yes"
+    "no": "No"
+    source:
+      buyer: "Entered by the buyer"
+      supplier: "Sent by the supplier"
+    columns:
+      supplier: "Supplier"
+      status: "Status"
+      groups: "Groups asked about"
+      price: "Price"
+      currency: "Currency"
+      lead_time: "Lead time (days)"
+      source: "Source"
+      received: "Received on"
+      awarded: "Awarded"
+      awarded_groups: "Groups awarded"
+      awarded_amount: "Amount awarded"
+      comment: "Comment"

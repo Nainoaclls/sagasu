@@ -35,6 +35,11 @@
         <%= f.button t("reply_tracking.due.save"), class: "btn btn-outline-primary btn-sm" %>
       <% end %>
     </div>
+    <p class="mb-0 mt-3">
+      <%= link_to export_approval_offers_path(@approval, format: :csv), class: "btn btn-quiet btn-sm" do %>
+        <%= icon("fa-file-csv") %> <%= t("offers_csv.link") %>
+      <% end %>
+    </p>
     <% if @tracking.late_count.positive? %>
       <p class="small mb-0 mt-3" role="status"><%= icon("fa-triangle-exclamation") %> <%= t("reply_tracking.summary.late_hint", count: @tracking.late_count) %></p>
     <% end %>
