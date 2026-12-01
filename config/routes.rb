@@ -50,6 +50,7 @@ Rails.application.routes.draw do
 
   resources :item_groups, only: %i[edit update] do               # 6 (edit in place, Turbo Frame)
     resource :comparison, only: [:show], controller: "supplier_comparisons" # 7, 8 (compare candidates side by side)
+    resource :offer_analysis, only: [:create]                    # the offers read side by side (AI, or plain figures)
     resources :group_suppliers, only: [:create] do               # 9
       collection { post :suggest }                               # 7 (AI)
     end
