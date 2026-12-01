@@ -1,0 +1,7 @@
+en:
+  account_preferences:
+    language: "Language"
+    follow_device: "Follow this device"
+    language_hint: "Used on every device you sign in from, and for the e-mails Sagasu sends you."
+    email_notifications: "E-mail me my notifications"
+    email_hint: "A copy of what the bell shows, when e-mail is set up on this Sagasu. The bell keeps working either way."

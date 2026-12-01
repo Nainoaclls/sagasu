@@ -22,7 +22,7 @@ class ApplicationController < ActionController::Base
         permitted.delete(:role) unless User::SELF_SERVICE_ROLES.include?(permitted[:role])
       end
     end
-    devise_parameter_sanitizer.permit(:account_update, keys: [:name])
+    devise_parameter_sanitizer.permit(:account_update, keys: %i[name locale email_notifications])
   end
 
   def after_sign_in_path_for(resource)
@@ -41,9 +41,11 @@ class ApplicationController < ActionController::Base
     devise_controller? || params[:controller] =~ %r{(^(rails_)?admin)|(^pages$)|(^locales$)|(^rails/health$)}
   end
 
-  # Cookie-stored language choice, English by default (see LocalesController)
+  # The language: the one saved on the account when signed in, else the cookie (see LocalesController), else English
   def switch_locale(&)
-    locale = cookies[:locale].presence_in(I18n.available_locales.map(&:to_s)) || I18n.default_locale
+    available = I18n.available_locales.map(&:to_s)
+    saved = current_user.try(:locale)
+    locale = saved.presence_in(available) || cookies[:locale].presence_in(available) || I18n.default_locale
     I18n.with_locale(locale, &)
   end
 end
