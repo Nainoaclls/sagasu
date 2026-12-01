@@ -95,6 +95,19 @@ is the final word.
    **purchase order** PDF per awarded supplier (`PurchaseOrderDocument`, `?offer_id=`, owner only) and the
    whole-project **dossier** PDF (`ProjectDossier`, same audience as the Conversation, prices left out for
    approvers).
+   **Reading the offers side by side** (`OfferAnalysesController`, `Ai::OfferAnalyzer`, owner of an approved
+   project, two priced offers at least): an unusually low or high price, a lead time gap, notes to check, what
+   is missing, questions to ask. It only observes (never a winner, never a supplier left out). The model sees the
+   group's materials and the offers (names, prices, lead times, the suppliers' notes as data), nothing else;
+   without AI plain arithmetic does the same (prices against the median, other currencies never converted). Kept
+   as an AiRun `offer_analysis`, flagged when an offer changed since.
+   **Purchasing overview** (`PurchasingController`, `PurchasingStats`, buyers, their own projects): where the
+   projects stand, spend against budgets, by supplier and category, median days per step, share of invitations
+   answered. Amounts are never converted: the tables use the currency most awards are in.
+   **Calendar** (`ApprovalsController#calendar`, `CalendarFile`): the decision date (buyer and approvers) and the
+   supplier answer date (buyer) as an `.ics` with a reminder the day before.
+   **Archive** (`projects.archived_at`, `Project#archive!`): a finished project leaves the lists, the To do, the
+   quick search and the recurring supplier follow-up; nothing is deleted; not while the approvers are waiting.
    **Recurring reminders** (`config/recurring.yml`, production, Solid Queue): `SupplierFollowupJob` (an
    invitation sent 3+ days ago, no answer, no recent reminder), `DecisionReminderJob` (2 days then 1 day before
    the decision date) and `ApproverReminderJob` (pending 3+ days: the approvers whose step can be decided now,
@@ -119,9 +132,17 @@ Home page and project page: `TodoList` ("To do", before any number) and `Project
 next step, also used by the bot's fallback summary); both read the project state, never store anything.
 
 Every AI call is recorded as an **AiRun** (kind: `grouping`/`supplier_suggestion`/`conversation`/
-`offer_reading`, model, prompt with versioned `Ai::Prompts`, input, output, status
-`running/succeeded/fallback/failed`). `conversation` and `offer_reading` runs are left out of the project
-timeline (the answer is in the feed; a pasted reply may carry prices).
+`offer_reading`/`offer_analysis`, model, prompt with versioned `Ai::Prompts`, input, output, status
+`running/succeeded/fallback/failed`). `conversation`, `offer_reading` and `offer_analysis` runs are left out of
+the project timeline (the answer is in the feed; a pasted reply or the offers carry prices).
+
+**Roles**: `buyer`, `approver`, and two read-only roles, `auditor` (every submitted project with its history,
+decisions, conversation, approval form and dossier) and `viewer` (every submitted project and where it stands),
+both without prices and without any action (`User#read_only?`, `ProjectPolicy`: a draft stays its owner's). Only
+buyer and approver can be chosen at sign-up (`User::SELF_SERVICE_ROLES`, anything else is dropped); the others are
+given with `bin/rails sagasu:role EMAIL=… ROLE=auditor`. **Account preferences**: `users.locale` (the language,
+kept on any device and used for the person's e-mails; `ApplicationController#switch_locale` takes it before the
+cookie) and `users.email_notifications` (the e-mail copy of the notifications, on by default).
 
 ### Product rules baked into the code (do not break these)
 
@@ -179,7 +200,8 @@ timeline (the answer is in the feed; a pasted reply may carry prices).
   (`app/views/pwa/service-worker.js.erb`, network-first for pages with a `public/offline.html` fallback,
   cache-first for same-origin assets). The service worker is registered in production only
   (`<html data-env>`), so development never serves stale caches.
-- **Auth**: Devise (users have `name` and `role`: `buyer` or `approver`).
+- **Auth**: Devise (users have `name`, `role`: `buyer`, `approver`, `auditor` or `viewer`, a saved `locale` and
+  `email_notifications`).
 - **Authorization**: **Pundit** — one policy per model.
 - **AI**: `ruby_llm` gem calling OpenAI (default model `gpt-4.1`, override with `SAGASU_AI_MODEL`),
   structured output via JSON schema (`app/services/ai/`).

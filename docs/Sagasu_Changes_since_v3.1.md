@@ -21,6 +21,10 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `GET /approvals/:id/document` | `approvals#document` | The approval form as a PDF, one hanko per decided step |
 | `PATCH /approvals/:id/withdraw` | `approvals#withdraw` | The buyer takes a pending submission back |
 | `POST /approvals/:id/remind`, `PATCH /approvals/:id/delegate` | `approvals` | The buyer reminds the approvers whose decision is awaited (once a day); an approver hands their step to a colleague |
+| `GET /purchasing` (`?period=all|12m|90d`) | `purchasing#show` | The buyer's purchasing overview: spend against budgets, by supplier and category, how long each step takes |
+| `GET /approvals/:id/calendar` (`.ics`) | `approvals#calendar` | The decision date and the supplier answer date as a calendar file |
+| `PATCH /projects/:id/archive`, `PATCH …/unarchive` | `projects` | Put a finished project away (out of the lists, nothing lost) or bring it back |
+| `POST /item_groups/:id/offer_analysis` | `offer_analyses#create` | Have the offers received for a group read side by side (AI, or plain figures) |
 | `GET /approvals/:id/purchase_order` (`?offer_id=`) | `approvals#purchase_order` | The purchase order of an awarded offer as a PDF, one per supplier, owner only |
 | `GET /projects/:id/dossier` | `projects#dossier` | The whole project as one PDF (same audience as the Conversation; prices left out for approvers) |
 | `PATCH /projects/:id/place_order`, `PATCH …/reopen_order` | `projects` | The buyer marks the order as placed (the project is done), or reopens it |
@@ -55,7 +59,9 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `projects` | `budget_amount`, `budget_currency`, `closed_at` (the order is placed: the project stays approved, only a date says it is done) |
 | `ai_runs` (more) | `proposal_state` (`pending`/`applied`/`dismissed`) for a regrouping the AI proposed |
 | `approvals` index | One pending approval per project (partial unique index) |
-| `ai_runs` | `kind` gained `conversation` (Sagasu answering in the Conversation) and `offer_reading` (a pasted supplier reply read to prefill an offer) |
+| `ai_runs` | `kind` gained `conversation` (Sagasu answering in the Conversation), `offer_reading` (a pasted supplier reply read to prefill an offer) and `offer_analysis` (the offers of a group read side by side) |
+| `projects` (more) | `archived_at` (put away: out of the lists, nothing lost) |
+| `users` | `role` gained `auditor` and `viewer` (read-only, no prices; given with `bin/rails sagasu:role`, never chosen at sign-up); `locale` (the saved language, also for e-mails); `email_notifications` (the e-mail copy of the notifications, on by default) |
 | `active_storage_*` | The PDF quote attached to an offer (local disk: see the deployment note in `AGENTS.md`) |
 
 ## Behaviour added
@@ -99,5 +105,12 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 - **Send from Sagasu**: the invitation or its reminder by e-mail, on the buyer's click (where SMTP is set up).
 - **Before real users**: content security policy, SSL, allowed hosts, SMTP and S3 from the environment,
   sign-in rate limit (see "Before going live" in `AGENTS.md`).
+- **Offers read side by side** (AI, or plain figures): what deserves a look, never a winner.
+- **Purchasing overview** for the buyer, **calendar** file for the dates, **archive** for finished projects.
+- **Read-only roles**: auditor (history, decisions, conversation) and viewer, both without prices and without
+  actions, given by `bin/rails sagasu:role`.
+- **Account preferences**: a saved language (screens and e-mails) and the e-mail copies on or off.
+- **E-mail check**: `bin/rails sagasu:mail_test TO=you@example.com`; SMTP without a login; nothing is tried
+  without `SMTP_ADDRESS`.
 - **Recurring reminders** (production): supplier follow-ups after 3 days, the decision date two days and one
   day before, approvers late after 3 days. They only notify; nothing is sent to a supplier.
