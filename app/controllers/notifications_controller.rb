@@ -25,13 +25,13 @@ class NotificationsController < ApplicationController
   def destination_for(notification)
     project = notification.project
     return project_activity_path(project, anchor: "composer") if notification.message? && policy(project).activity?
-    return followup_destination(project) if notification.supplier_followup? && policy(project).show?
+    return followup_destination(project) if notification.about_invitations? && policy(project).show?
     return project_path(project) if policy(project).show?
 
     current_user.approver? ? approvals_path : projects_path
   end
 
-  # A supplier follow-up points straight to the invitations page of the approved submission.
+  # A supplier follow-up, or a supplier's question, points straight to the invitations page of the approved submission.
   def followup_destination(project)
     approval = project.latest_approval
     approval&.approved? ? approval_rfq_invitations_path(approval) : project_path(project)

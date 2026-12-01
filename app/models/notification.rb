@@ -13,7 +13,7 @@ class Notification < ApplicationRecord
   # supplier_followup / decision_reminder / approver_overdue(+_owner): the recurring reminder jobs
   enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
                 message: "message", reminder: "reminder", delegated: "delegated",
-                supplier_replied: "supplier_replied",
+                supplier_replied: "supplier_replied", supplier_question: "supplier_question",
                 supplier_followup: "supplier_followup", decision_reminder: "decision_reminder",
                 approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner" },
        validate: true
@@ -60,6 +60,11 @@ class Notification < ApplicationRecord
   # A supplier answered (nobody is the actor). Answers come in bursts too: one unread line per project.
   def self.notify_supplier_reply!(project:)
     notify_coalesced!(user: project.user, project: project, kind: :supplier_replied)
+  end
+
+  # What the buyer does about it is on the invitations page: chase a supplier, answer a question
+  def about_invitations?
+    supplier_followup? || supplier_question?
   end
 
   # The notifications text to use: Sagasu's own answer has no author

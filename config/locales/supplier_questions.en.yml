@@ -1,0 +1,38 @@
+en:
+  notifications:
+    messages:
+      supplier_question: "A supplier asked a question on “%{project}”"
+  supplier_questions:
+    title: "Questions from the suppliers"
+    open:
+      one: "1 to answer"
+      other: "%{count} to answer"
+    answer_label: "Your answer"
+    answer_placeholder: "Your answer"
+    share: "Share the answer with every supplier invited (without saying who asked), so that the offers stay comparable"
+    answer: "Answer"
+    shared_badge: "Shared with all"
+    private_badge: "Only to them"
+    flash:
+      shared: "Answered. Every supplier invited can read it."
+      private: "Answered. Only the supplier who asked can read it."
+      empty: "Write an answer first."
+  supplier_reply:
+    questions:
+      title: "Questions and answers"
+      hint: "Ask the buyer anything the request does not say. An answer that matters to everyone is shared with all the suppliers invited, without saying who asked."
+      yours: "Your question"
+      private: "only for you"
+      waiting: "Waiting for the buyer's answer"
+      none: "No question yet."
+      ask_label: "Your question"
+      ask: "Send my question"
+      sending: "Sending…"
+      sent: "Thank you, your question was sent to the buyer."
+  activerecord:
+    errors:
+      models:
+        supplier_question:
+          attributes:
+            base:
+              too_many: "You can ask %{count} questions: please wait for the answers."

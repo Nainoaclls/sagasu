@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
     t.index ["project_id", "proposal_state"], name: "index_ai_runs_on_project_and_proposal_state", where: "(proposal_state IS NOT NULL)"
     t.index ["project_id"], name: "index_ai_runs_on_project_id"
     t.index ["user_id"], name: "index_ai_runs_on_user_id"
+  end
+
+  create_table "approval_circuits", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "circuit", default: "parallel", null: false
+    t.bigint "approver_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower((name)::text)", name: "index_approval_circuits_on_user_and_lower_name", unique: true
+    t.index ["user_id"], name: "index_approval_circuits_on_user_id"
   end
 
   create_table "approval_steps", force: :cascade do |t|
@@ -206,6 +217,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
     t.datetime "updated_at", null: false
     t.datetime "closed_at"
     t.datetime "archived_at"
+    t.jsonb "exchange_rates", default: {}, null: false
     t.index ["archived_at"], name: "index_projects_on_archived_at"
     t.index ["status"], name: "index_projects_on_status"
     t.index ["user_id"], name: "index_projects_on_user_id"
@@ -244,6 +256,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
     t.index ["reply_token"], name: "index_rfq_invitations_on_reply_token", unique: true
     t.index ["supplier_id"], name: "index_rfq_invitations_on_supplier_id"
     t.index ["user_id"], name: "index_rfq_invitations_on_user_id"
+  end
+
+  create_table "supplier_questions", force: :cascade do |t|
+    t.bigint "approval_id", null: false
+    t.bigint "supplier_id", null: false
+    t.text "body", null: false
+    t.text "answer"
+    t.boolean "shared", default: true, null: false
+    t.datetime "answered_at"
+    t.bigint "answered_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["answered_by_id"], name: "index_supplier_questions_on_answered_by_id"
+    t.index ["approval_id", "supplier_id"], name: "index_supplier_questions_on_approval_id_and_supplier_id"
+    t.index ["approval_id"], name: "index_supplier_questions_on_approval_id"
+    t.index ["supplier_id"], name: "index_supplier_questions_on_supplier_id"
   end
 
   create_table "suppliers", force: :cascade do |t|
@@ -297,6 +325,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
   add_foreign_key "ai_runs", "item_groups", on_delete: :nullify
   add_foreign_key "ai_runs", "projects"
   add_foreign_key "ai_runs", "users"
+  add_foreign_key "approval_circuits", "users"
   add_foreign_key "approval_steps", "approvals"
   add_foreign_key "approval_steps", "users", column: "approver_id"
   add_foreign_key "approval_steps", "users", column: "delegated_from_id"
@@ -323,4 +352,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
   add_foreign_key "rfq_invitations", "approvals"
   add_foreign_key "rfq_invitations", "suppliers"
   add_foreign_key "rfq_invitations", "users"
+  add_foreign_key "supplier_questions", "approvals"
+  add_foreign_key "supplier_questions", "suppliers"
+  add_foreign_key "supplier_questions", "users", column: "answered_by_id"
 end

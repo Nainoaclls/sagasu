@@ -15,6 +15,8 @@
 
   <%= render "projects/order_panel", project: @approval.project %>
 
+  <%= render "rfq_invitations/questions", approval: @approval %>
+
   <%# Where everyone stands, and the date suppliers are asked to answer by %>
   <section class="card card-body mb-3" aria-labelledby="tracking-title">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
