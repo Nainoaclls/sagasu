@@ -9,8 +9,12 @@ class Notification < ApplicationRecord
   # message: something new in the project conversation (a person's message, or Sagasu's answer when actor is nil)
   # reminder: the buyer nudges an approver whose decision is awaited
   # delegated: an approver handed their decision to a colleague (the buyer is told)
+  # supplier_followup / decision_reminder / approver_overdue(+_owner): the recurring reminder jobs
   enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
-                message: "message", reminder: "reminder", delegated: "delegated" }, validate: true
+                message: "message", reminder: "reminder", delegated: "delegated",
+                supplier_followup: "supplier_followup", decision_reminder: "decision_reminder",
+                approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner" },
+       validate: true
 
   scope :unread, -> { where(read_at: nil) }
   scope :recent_first, -> { order(created_at: :desc) }
@@ -35,6 +39,19 @@ class Notification < ApplicationRecord
       existing.update!(actor: actor, created_at: Time.current)
     else
       create!(user: user, project: project, kind: :message, actor: actor)
+    end
+  end
+
+  # Recurring reminder jobs run daily and must stay idempotent: one unread notification per user,
+  # project and kind, refreshed (new actor, moved to the top) instead of duplicated on every run.
+  def self.notify_coalesced!(user:, project:, kind:, actor: nil)
+    return if user == actor
+
+    existing = user.notifications.unread.where(kind: kind).find_by(project: project)
+    if existing
+      existing.update!(actor: actor, created_at: Time.current)
+    else
+      create!(user: user, project: project, kind: kind, actor: actor)
     end
   end
 
