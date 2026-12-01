@@ -1,0 +1,16 @@
+ja:
+  multi_award:
+    covers: "対象：%{groups}"
+    award_confirm: "%{name}に発注先を決定しますか？ほかのグループは別のサプライヤーに決められます。"
+    award_replaces_confirm: "%{name}に発注先を決定しますか？%{others}のグループを引き継ぎ、その決定は取り消されます。"
+    unaward: "決定を取り消す"
+    unaward_confirm: "%{name}への決定を取り消しますか？対象のグループは未決定に戻ります。"
+    total_html:
+      other: "<strong>%{count}社</strong>に分けて発注、合計<strong>%{total}</strong>です。"
+    count_html:
+      other: "<strong>%{count}社</strong>に分けて発注します。通貨が異なるため合計は出していません。"
+    uncovered: "まだサプライヤーが決まっていません：%{groups}。合計は案件の一部だけです。"
+    uncovered_confirm: "%{groups}はまだ発注先が決まっていません。"
+  offers:
+    flash:
+      unawarded: "%{name}への決定を取り消しました。"

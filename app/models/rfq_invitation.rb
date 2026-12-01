@@ -50,10 +50,17 @@ class RfqInvitation < ApplicationRecord
     reply_token
   end
 
-  # The supplier can still answer until the contract is awarded or the order placed. Nothing more is said to
-  # them about why a request is closed (they must not learn who won).
+  # The supplier can still answer until every group they were asked about is awarded (to them or to someone
+  # else), or the order is placed. Nothing more is said to them about why a request is closed (they must not
+  # learn who won).
   def accepting_replies?
-    approval.approved? && !approval.project.closed? && !approval.offers.exists?(awarded: true)
+    approval.approved? && !approval.project.closed? && !fully_awarded?
+  end
+
+  def fully_awarded?
+    mine = approval.group_indexes_for(supplier_id)
+    awarded = approval.offers.where(awarded: true).flat_map(&:scope_indexes)
+    mine.any? && mine.all? { |index| awarded.include?(index) }
   end
 
   # The supplier answered from their link: they obviously got the invitation, and a "no" is taken back

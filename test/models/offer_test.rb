@@ -5,10 +5,12 @@ class OfferTest < ActiveSupport::TestCase
     @buyer = create_user(role: "buyer")
     @project = create_ready_project(user: @buyer)
     @project.update!(budget_amount: 1_000_000, budget_currency: "JPY")
+    @rival = create_supplier(name: "Second Mason") # on the same group as @supplier
+    @project.item_groups.first.group_suppliers.create!(supplier: @rival, selected: true)
     @project.submit_for_approval!(approver: create_user(role: "approver"))
     @approval = @project.latest_approval
     @approval.decide!(decision: "approved")
-    @supplier = @project.selected_group_suppliers.first.supplier
+    @supplier = @project.selected_group_suppliers.where.not(supplier: @rival).first.supplier
   end
 
   test "one offer per approval and supplier" do
@@ -19,10 +21,9 @@ class OfferTest < ActiveSupport::TestCase
     end
   end
 
-  test "award! is exclusive across the approval's offers" do
-    other = create_supplier(name: "Second Mason")
+  test "award! is exclusive for the groups two offers share" do
     first_offer = @approval.offers.create!(supplier: @supplier, awarded: true)
-    second_offer = @approval.offers.create!(supplier: other, price: 450_000)
+    second_offer = @approval.offers.create!(supplier: @rival, price: 450_000)
 
     second_offer.award!
 

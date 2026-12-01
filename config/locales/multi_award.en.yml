@@ -1,0 +1,16 @@
+en:
+  multi_award:
+    covers: "Covers: %{groups}"
+    award_confirm: "Award the contract to %{name}? Other suppliers can still be awarded the other groups."
+    award_replaces_confirm: "Award the contract to %{name}? This takes over the groups of %{others}, whose award is withdrawn."
+    unaward: "Withdraw the award"
+    unaward_confirm: "Withdraw the award to %{name}? Its groups are open again."
+    total_html:
+      other: "Contract split between <strong>%{count} suppliers</strong>, <strong>%{total}</strong> in total."
+    count_html:
+      other: "Contract split between <strong>%{count} suppliers</strong>. Their offers are in different currencies, so there is no total."
+    uncovered: "No supplier yet for: %{groups}. The total only covers part of the project."
+    uncovered_confirm: "No supplier is awarded yet for %{groups}."
+  offers:
+    flash:
+      unawarded: "The award to %{name} is withdrawn."

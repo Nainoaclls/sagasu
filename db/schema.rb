@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -171,7 +171,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_080000) do
     t.datetime "submitted_at"
     t.index ["approval_id", "supplier_id"], name: "index_offers_on_approval_id_and_supplier_id", unique: true
     t.index ["approval_id"], name: "index_offers_on_approval_id"
-    t.index ["approval_id"], name: "index_offers_on_awarded_approval", unique: true, where: "awarded"
     t.index ["supplier_id"], name: "index_offers_on_supplier_id"
   end
 

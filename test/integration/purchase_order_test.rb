@@ -27,12 +27,14 @@ class PurchaseOrderTest < ActionDispatch::IntegrationTest
   test "the button shows on the offer once it is awarded, not before" do
     sign_in_as @buyer
 
+    # One order per awarded supplier: the link names the offer
+    link = purchase_order_approval_path(@approval, offer_id: @offer.id, format: :pdf)
     get approval_rfq_invitation_path(@approval, @supplier)
-    assert_select "a[href=?]", purchase_order_approval_path(@approval, format: :pdf), 0
+    assert_select "a[href=?]", link, 0
 
     @offer.award!
     get approval_rfq_invitation_path(@approval, @supplier)
-    assert_select "a[href=?]", purchase_order_approval_path(@approval, format: :pdf)
+    assert_select "a[href=?]", link
   end
 
   test "there is no purchase order before an offer is awarded" do

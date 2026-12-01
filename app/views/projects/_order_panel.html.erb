@@ -1,17 +1,41 @@
 <%# The end of the journey, on the invitations page: what the contract represents against the budget, and
     placing the order. project = the project; only its owner reaches this page (RfqInvitationPolicy). %>
 <% budget = ProjectBudget.new(project) %>
-<% offer = budget.offer %>
+<% offers = budget.offers %>
+<% uncovered = budget.uncovered_titles %>
 <section class="card card-body mb-3" aria-labelledby="order-title">
   <h2 id="order-title" class="h6 mb-2"><%= icon("fa-box") %> <%= t("close_order.title") %>
     <% if project.closed? %><%= badge(:success, "fa-check", t("close_order.placed")) %><% end %>
   </h2>
 
-  <% if offer %>
-    <p class="mb-2">
-      <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.price.present? ? money(offer.price, budget.awarded_currency) : t("offers.index.price_to_confirm"))) %>
-      <% if offer.lead_time_days %> · <%= t("suppliers.show.lead_time_days", count: offer.lead_time_days) %><% end %>
-    </p>
+  <% if offers.any? %>
+    <% if offers.one? %>
+      <% offer = offers.first %>
+      <p class="mb-2">
+        <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.price.present? ? money(offer.price, budget.awarded_currency) : t("offers.index.price_to_confirm"))) %>
+        <% if offer.lead_time_days %> &middot; <%= t("suppliers.show.lead_time_days", count: offer.lead_time_days) %><% end %>
+      </p>
+    <% else %>
+      <%# The contract is split: one line per supplier, what each covers, and the total %>
+      <p class="mb-1">
+        <%= budget.awarded_currency ? t("multi_award.total_html", count: offers.size, total: money(budget.awarded, budget.awarded_currency)) : t("multi_award.count_html", count: offers.size) %>
+      </p>
+      <ul class="small mb-2">
+        <% offers.each do |awarded| %>
+          <li>
+            <strong><%= awarded.supplier.name %></strong> &middot;
+            <%= awarded.price.present? ? money(awarded.price, awarded.currency.presence || project.budget_currency) : t("offers.index.price_to_confirm") %>
+            <% if awarded.scope_titles.any? %> &middot; <%= awarded.scope_titles.to_sentence %><% end %>
+            <% if policy(awarded).purchase_order? %>
+              &middot; <%= link_to t("purchase_order.link"), purchase_order_approval_path(awarded.approval, offer_id: awarded.id, format: :pdf) %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if uncovered.any? && budget.offers.any? %>
+      <p class="small text-warning-emphasis mb-2"><%= icon("fa-triangle-exclamation") %> <%= t("multi_award.uncovered", groups: uncovered.to_sentence) %></p>
+    <% end %>
 
     <% if budget.comparable? %>
       <% percent = (budget.share * 100).round %>
@@ -45,7 +69,7 @@
       </p>
     <% elsif policy(project).place_order? %>
       <%= button_to place_order_project_path(project), method: :patch, class: "btn btn-accent btn-sm",
-                    form: { data: { turbo_confirm: t("close_order.confirm", name: offer.supplier.name) } } do %>
+                    form: { data: { turbo_confirm: [t("close_order.confirm", name: offers.map { |awarded| awarded.supplier.name }.to_sentence), (t("multi_award.uncovered_confirm", groups: uncovered.to_sentence) if uncovered.any?)].compact.join(" ") } } do %>
         <%= icon("fa-box") %> <%= t("close_order.place") %>
       <% end %>
     <% end %>

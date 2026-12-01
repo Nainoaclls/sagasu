@@ -6,11 +6,13 @@ class SupplierReplyTest < ActionDispatch::IntegrationTest
     @buyer = create_user(role: "buyer", name: "Aiko Buyer")
     @project = create_ready_project(user: @buyer)
     @project.update!(budget_amount: 900_000, budget_currency: "JPY")
+    @winner = create_supplier(name: "Winner Bricks") # on the same group: its award covers the supplier's group
+    @project.item_groups.first.group_suppliers.create!(supplier: @winner, selected: true)
     @approver = create_user(role: "approver")
     @project.submit_for_approval!(approver: @approver)
     @approval = @project.latest_approval
     @approval.decide!(decision: "approved")
-    @supplier = @project.selected_group_suppliers.first.supplier
+    @supplier = @project.selected_group_suppliers.where.not(supplier: @winner).first.supplier
   end
 
   # The buyer's invitation page creates the invitation row and its link
@@ -172,8 +174,7 @@ class SupplierReplyTest < ActionDispatch::IntegrationTest
 
   test "once the contract is awarded the link no longer takes answers, and says nothing about who won" do
     token = reply_token
-    other = create_supplier(name: "Winner Bricks")
-    @approval.offers.create!(supplier: other, price: 90_000).award!
+    @approval.offers.create!(supplier: @winner, price: 90_000).award!
 
     get supplier_reply_path(token, lang: "en")
     assert_select "form[action=?]", supplier_reply_path(token, lang: "en"), count: 0

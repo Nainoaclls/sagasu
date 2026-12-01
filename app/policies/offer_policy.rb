@@ -12,6 +12,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved?
   end
 
+  # Taking an award back: only while it stands and the order is not placed (reopen the order first)
+  def unaward?
+    owner_of_approved? && record.awarded? && !record.approval.project.closed?
+  end
+
   # Opening the attached quote: same audience as the offer itself
   def document?
     owner_of_approved?

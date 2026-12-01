@@ -47,7 +47,7 @@ class ProjectPolicy < ApplicationPolicy
 
   # The buyer places the order once the contract is awarded, and can take it back
   def place_order?
-    owner? && record.approved? && !record.closed? && record.awarded_offer.present?
+    owner? && record.approved? && !record.closed? && record.awarded_offers.exists?
   end
 
   def reopen_order?

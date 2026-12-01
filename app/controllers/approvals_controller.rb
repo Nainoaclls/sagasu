@@ -82,10 +82,13 @@ class ApprovalsController < ApplicationController
     end
   end
 
-  # Purchase order (PDF) of the awarded offer, owner only, generated on the fly (no AI)
+  # Purchase order (PDF) of an awarded offer, owner only, generated on the fly (no AI). One order per
+  # supplier: ?offer_id= picks it, the first award by default.
   def purchase_order
     @approval = Approval.find(params[:id])
-    @offer = @approval.offers.find_by(awarded: true) || @approval.offers.build
+    awarded = @approval.offers.where(awarded: true).order(:awarded_at, :id)
+    @offer = (params[:offer_id].present? ? awarded.find_by(id: params[:offer_id]) : awarded.first) ||
+             @approval.offers.build
     authorize @offer, :purchase_order?
 
     document = PurchaseOrderDocument.new(@offer, locale: I18n.locale)
