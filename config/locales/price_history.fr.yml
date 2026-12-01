@@ -1,0 +1,10 @@
+fr:
+  price_history:
+    title: "Attributions passées pour des matériaux voisins"
+    hint: "Ce que vous avez attribué avant dans vos autres projets, dans la devise de chaque attribution (rien n'est converti). Seules les attributions qu'on peut rattacher à ce type de groupe sont montrées."
+    date: "Attribué le"
+    project: "Projet"
+    supplier: "Fournisseur"
+    amount: "Montant"
+    unit_price: "Par unité"
+    unit: "unité"
