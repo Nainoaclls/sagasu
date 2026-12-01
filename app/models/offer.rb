@@ -30,9 +30,9 @@ class Offer < ApplicationRecord
   def budget_share
     budget = approval.project.budget_amount
     return if price.blank? || budget.blank? || budget.zero?
-    return unless currency.blank? || currency == approval.project.budget_currency
 
-    price / budget
+    converted = approval.project.in_budget_currency(price, currency)
+    converted / budget if converted
   end
 
   private
