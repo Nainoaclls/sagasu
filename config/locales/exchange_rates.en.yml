@@ -1,0 +1,14 @@
+en:
+  exchange_rates:
+    summary: "Exchange rates (optional)"
+    hint: "If offers come in another currency, type the rate you want to use: how much of the budget currency one unit is worth. Sagasu never guesses a rate; without one, such offers are not compared with the budget."
+    row: "1 %{currency} ="
+    converted: "Some amounts were converted at the rates you entered: %{rates}."
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            exchange_rates:
+              unknown_currency: "has no currency %{currency}"
+              not_a_rate: "for %{currency} must be a number above zero"

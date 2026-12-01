@@ -22,4 +22,21 @@
     <div class="col-md-5"><%= f.input :budget_amount, label: t("projects.new.budget_label"), input_html: { min: 0, step: 1000, inputmode: "decimal" } %></div>
     <div class="col-md-3"><%= f.input :budget_currency, label: t("projects.new.currency_label"), collection: Project::CURRENCIES, include_blank: false %></div>
   </div>
+  <%# Optional rates, typed in by the buyer: offers in another currency are then compared with the budget %>
+  <details class="mt-2" <%= "open" if f.object.exchange_rates.present? || f.object.errors[:exchange_rates].any? %>>
+    <summary class="small fw-bold"><%= icon("fa-scale-balanced") %> <%= t("exchange_rates.summary") %></summary>
+    <p class="small text-body-secondary mt-2"><%= t("exchange_rates.hint") %></p>
+    <div class="row g-2">
+      <% Project::CURRENCIES.each do |code| %>
+        <div class="col-6 col-md-3">
+          <%= label_tag "project_exchange_rates_#{code}", t("exchange_rates.row", currency: code), class: "form-label small" %>
+          <%= number_field_tag "project[exchange_rates][#{code}]", f.object.exchange_rates[code], id: "project_exchange_rates_#{code}",
+                               min: 0, step: "any", inputmode: "decimal", class: "form-control form-control-sm" %>
+        </div>
+      <% end %>
+    </div>
+    <% f.object.errors.full_messages_for(:exchange_rates).each do |message| %>
+      <p class="text-danger small mt-1 mb-0" role="alert"><%= message %></p>
+    <% end %>
+  </details>
 </fieldset>

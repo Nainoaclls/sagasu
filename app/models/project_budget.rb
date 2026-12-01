@@ -28,15 +28,43 @@ class ProjectBudget
     offers.first if offers.one?
   end
 
-  # The total of what the awards are worth (a partial award counts only the groups awarded)
-  def awarded
-    offers.sum { |awarded_offer| awarded_offer.awarded_amount || 0 } if offers.any?
+  # Every awarded offer can be put in the budget currency: it is in it, or the buyer typed in a rate for its own
+  def convertible?
+    offers.any? && offers.all? { |awarded_offer| @project.budget_rate_for(awarded_offer.currency) }
   end
 
-  # The common currency of the awarded offers: nil when they differ (a blank one is the project's)
+  # Some of the amounts were converted at the buyer's rates (so the total is in the budget currency)
+  def converted?
+    convertible? && !rates_used.empty?
+  end
+
+  # The rates used, for the note under the total: { "USD" => 150 } for the currencies of the awarded offers
+  def rates_used
+    offers.filter_map { |awarded_offer| awarded_offer.currency.presence }.uniq.excluding(currency)
+          .index_with { |code| @project.budget_rate_for(code) }.compact
+  end
+
+  # The total of what the awards are worth (a partial award counts only the groups awarded), in the budget currency
+  # when every amount can be put in it, else the plain sum of amounts that are not all in one currency
+  def awarded
+    return unless offers.any?
+    return offers.sum { |awarded_offer| in_budget_currency(awarded_offer) } if convertible?
+
+    offers.sum { |awarded_offer| awarded_offer.awarded_amount || 0 }
+  end
+
+  # The currency of the total: the budget's when it could be converted, else the common currency of the awarded
+  # offers, nil when they differ (a blank one is the project's)
   def awarded_currency
+    return currency if convertible?
+
     currencies = offers.map { |awarded_offer| awarded_offer.currency.presence || currency }.uniq
     currencies.first if currencies.one?
+  end
+
+  # What one awarded offer is worth in the budget currency (the amount awarded, converted when it has to be)
+  def in_budget_currency(awarded_offer)
+    @project.in_budget_currency(awarded_offer.awarded_amount || 0, awarded_offer.currency)
   end
 
   def comparable?

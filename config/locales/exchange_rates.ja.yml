@@ -1,0 +1,14 @@
+ja:
+  exchange_rates:
+    summary: "為替レート（任意）"
+    hint: "ほかの通貨で見積が届く場合は、使いたいレート（その通貨1単位が予算の通貨でいくらか）を入力してください。Sagasuがレートを推測することはありません。入力がない場合、その見積は予算と比較されません。"
+    row: "1 %{currency} ="
+    converted: "一部の金額は入力されたレートで換算されています：%{rates}。"
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            exchange_rates:
+              unknown_currency: "に通貨%{currency}はありません"
+              not_a_rate: "（%{currency}）は0より大きい数値にしてください"
