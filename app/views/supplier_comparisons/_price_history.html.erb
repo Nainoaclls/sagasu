@@ -1,0 +1,34 @@
+<%# What the buyer paid before for materials like these: their own past awards, never anyone else's. group = the item group %>
+<% if group.project.user_id == current_user.id %>
+  <% rows = PriceHistory.new(group, user: current_user).rows %>
+  <% if rows.any? %>
+    <section class="card card-body mt-4" id="price-history" aria-labelledby="history-title">
+      <h2 id="history-title" class="h5"><%= icon("fa-clock-rotate-left") %> <%= t("price_history.title") %></h2>
+      <p class="small text-body-secondary"><%= t("price_history.hint") %></p>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col"><%= t("price_history.date") %></th>
+              <th scope="col"><%= t("price_history.project") %></th>
+              <th scope="col"><%= t("price_history.supplier") %></th>
+              <th scope="col" class="text-end"><%= t("price_history.amount") %></th>
+              <th scope="col" class="text-end"><%= t("price_history.unit_price") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.each do |row| %>
+              <tr>
+                <td><%= l(row.awarded_at.to_date, format: :short) %></td>
+                <td><%= link_to row.project.title, project_path(row.project) %> <span class="text-body-secondary">· <%= row.group_title %></span></td>
+                <td><%= row.supplier.name %></td>
+                <td class="text-end"><%= money(row.amount, row.currency) %></td>
+                <td class="text-end"><%= row.unit_price ? "#{money(row.unit_price, row.currency)} / #{row.unit.presence || t('price_history.unit')}" : "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+<% end %>
