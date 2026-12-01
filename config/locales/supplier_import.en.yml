@@ -1,0 +1,56 @@
+en:
+  supplier_import:
+    link: "Import from CSV"
+    title: "Import suppliers from a CSV"
+    back: "Suppliers"
+    lead: "Bring suppliers in from a spreadsheet. You see every line first — new, already on record, or with a problem — and nothing is created until you confirm."
+    file: "CSV file"
+    file_hint: "Excel “CSV” files work (UTF-8 or Shift-JIS). Up to %{rows} lines and %{size} KB."
+    reading: "Reading the file…"
+    preview_button: "Preview"
+    columns_title: "What the file needs"
+    columns_intro: "A first line with the column names, in any order (you can leave columns out):"
+    rule_required: "name is required, and so is category."
+    rule_category: "category is one of: %{categories} (or its English label)."
+    rule_lists: "certifications and delivery_areas hold several values separated by “;”."
+    rule_duplicates: "A supplier with the same vendor code, or the same name and e-mail, as one on record is skipped."
+    rule_map: "Imported suppliers are not looked up on the map: edit one to place it."
+    template: "Download a template"
+    preview:
+      title: "Preview of the import"
+      back: "Choose another file"
+      line: "Line"
+      name: "Name"
+      category: "Category"
+      result: "Result"
+      counts:
+        new:
+          one: "1 new"
+          other: "%{count} new"
+        duplicate:
+          one: "1 already on record"
+          other: "%{count} already on record"
+        invalid:
+          one: "1 with a problem"
+          other: "%{count} with a problem"
+      status:
+        new: "New"
+        duplicate: "Already on record"
+        invalid: "Problem"
+      duplicate_reason: "Same vendor code, or same name and e-mail, on record or earlier in the file."
+      truncated: "Only the first %{rows} lines are read."
+      only_new: "Only the new suppliers are created. Lines with a problem are left out: fix them in the file and import again."
+      nothing: "Nothing new to create."
+      create:
+        one: "Create 1 supplier"
+        other: "Create %{count} suppliers"
+      confirm:
+        one: "Create 1 supplier?"
+        other: "Create %{count} suppliers?"
+    flash:
+      no_file: "Choose a CSV file first."
+      too_big: "The file is too big."
+      no_name_column: "The first line must name the columns, with at least “name”."
+      malformed: "The file could not be read as a CSV."
+      expired: "The preview has expired: upload the file again."
+      done: "%{created} supplier(s) created, %{skipped} skipped."

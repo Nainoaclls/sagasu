@@ -1,0 +1,56 @@
+fr:
+  supplier_import:
+    link: "Importer un CSV"
+    title: "Importer des fournisseurs depuis un CSV"
+    back: "Fournisseurs"
+    lead: "Faites entrer des fournisseurs depuis un tableur. Vous voyez d'abord chaque ligne — nouvelle, déjà connue ou avec un problème — et rien n'est créé avant votre confirmation."
+    file: "Fichier CSV"
+    file_hint: "Les fichiers « CSV » d'Excel conviennent (UTF-8 ou Shift-JIS). Jusqu'à %{rows} lignes et %{size} Ko."
+    reading: "Lecture du fichier…"
+    preview_button: "Prévisualiser"
+    columns_title: "Ce que le fichier doit contenir"
+    columns_intro: "Une première ligne avec les noms de colonnes, dans n'importe quel ordre (des colonnes peuvent manquer) :"
+    rule_required: "name est obligatoire, ainsi que category."
+    rule_category: "category est l'une des valeurs : %{categories} (ou son libellé anglais)."
+    rule_lists: "certifications et delivery_areas contiennent plusieurs valeurs séparées par « ; »."
+    rule_duplicates: "Un fournisseur ayant le même code fournisseur, ou le même nom et le même e-mail, qu'un fournisseur existant est ignoré."
+    rule_map: "Les fournisseurs importés ne sont pas localisés sur la carte : modifiez-en un pour le placer."
+    template: "Télécharger un modèle"
+    preview:
+      title: "Aperçu de l'import"
+      back: "Choisir un autre fichier"
+      line: "Ligne"
+      name: "Nom"
+      category: "Catégorie"
+      result: "Résultat"
+      counts:
+        new:
+          one: "1 nouveau"
+          other: "%{count} nouveaux"
+        duplicate:
+          one: "1 déjà connu"
+          other: "%{count} déjà connus"
+        invalid:
+          one: "1 avec un problème"
+          other: "%{count} avec un problème"
+      status:
+        new: "Nouveau"
+        duplicate: "Déjà connu"
+        invalid: "Problème"
+      duplicate_reason: "Même code fournisseur, ou même nom et e-mail, déjà connu ou plus haut dans le fichier."
+      truncated: "Seules les %{rows} premières lignes sont lues."
+      only_new: "Seuls les nouveaux fournisseurs sont créés. Les lignes avec un problème sont laissées de côté : corrigez-les dans le fichier et importez à nouveau."
+      nothing: "Rien de nouveau à créer."
+      create:
+        one: "Créer 1 fournisseur"
+        other: "Créer %{count} fournisseurs"
+      confirm:
+        one: "Créer 1 fournisseur ?"
+        other: "Créer %{count} fournisseurs ?"
+    flash:
+      no_file: "Choisissez d'abord un fichier CSV."
+      too_big: "Le fichier est trop gros."
+      no_name_column: "La première ligne doit nommer les colonnes, avec au moins « name »."
+      malformed: "Le fichier n'a pas pu être lu comme un CSV."
+      expired: "L'aperçu a expiré : importez le fichier à nouveau."
+      done: "%{created} fournisseur(s) créé(s), %{skipped} ignoré(s)."
