@@ -139,7 +139,7 @@
         <dt class="col-sm-6"><%= t("purchasing.time.#{key}") %></dt>
         <dd class="col-sm-6">
           <%= timing.days ? t("purchasing.time.days", days: timing.days) : "—" %>
-          <span class="small text-body-secondary"><%= t("purchasing.time.on", count: timing.cases) %></span>
+          <span class="small text-body-secondary"><%= t("purchasing.time.cases", count: timing.cases) %></span>
         </dd>
       <% end %>
       <% if stats.reply_rate %>

@@ -48,7 +48,7 @@ ja:
       reply: "依頼の送信から見積の受領まで"
       award: "判断から発注先の決定まで"
       days: "%{days}日"
-      on:
+      cases:
         other: "（%{count}件）"
       reply_rate: "回答のあった依頼"
       of_invitations:

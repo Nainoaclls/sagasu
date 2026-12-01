@@ -51,7 +51,7 @@ en:
       reply: "Invitation sent to offer received"
       award: "Decision to award"
       days: "%{days} days"
-      on:
+      cases:
         one: "(1 case)"
         other: "(%{count} cases)"
       reply_rate: "Invitations answered"

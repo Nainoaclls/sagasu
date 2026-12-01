@@ -51,7 +51,7 @@ fr:
       reply: "De l'invitation envoyée à l'offre reçue"
       award: "De la décision à l'attribution"
       days: "%{days} jours"
-      on:
+      cases:
         one: "(1 cas)"
         other: "(%{count} cas)"
       reply_rate: "Invitations avec réponse"

@@ -129,8 +129,9 @@ class PurchasingTest < ActionDispatch::IntegrationTest
     assert_equal 1, invitation.reload.approval.rfq_invitations.count
 
     get purchasing_path
-    assert_select "dd", text: /2.0 days/
+    assert_select "dd", text: /2.0 days\s+\(1 case\)/
     assert_select "dd", text: /100%/
+    assert_no_match(/\bOn\b/, css_select("#time-title ~ dl").text)
   end
 
   test "suppliers who answered quickly more than once are listed" do
