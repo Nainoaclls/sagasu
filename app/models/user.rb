@@ -19,6 +19,7 @@ class User < ApplicationRecord
   end
 
   has_many :projects, dependent: :destroy
+  has_many :approval_circuits, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_many :ai_runs, dependent: :destroy
   has_many :notifications, dependent: :destroy

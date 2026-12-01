@@ -1,0 +1,18 @@
+fr:
+  approval_circuits:
+    use: "Utiliser un circuit enregistré"
+    none: "— choisir soi-même les approbateurs —"
+    save_as: "Enregistrer ce circuit sous le nom"
+    save_hint: "Facultatif : un nom pour retrouver ces approbateurs, dans cet ordre, la prochaine fois. Un circuit du même nom est remplacé."
+    manage: "Circuits enregistrés"
+    delete: "Oublier ce circuit"
+    delete_confirm: "Oublier le circuit « %{name} » ?"
+    flash:
+      deleted: "Le circuit « %{name} » est oublié."
+  activerecord:
+    errors:
+      models:
+        approval_circuit:
+          attributes:
+            approver_ids:
+              none: "demande au moins un approbateur"

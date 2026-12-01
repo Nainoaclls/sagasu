@@ -79,6 +79,8 @@ Rails.application.routes.draw do
     resources :project_messages, only: [:create]
   end
 
+  resources :approval_circuits, only: [:destroy] # forget a saved circuit
+
   resources :approvals, only: %i[index update] do # 13, 14
     member do
       get :document   # the frozen snapshot as a downloadable approval form (PDF)
