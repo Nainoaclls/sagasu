@@ -1,0 +1,14 @@
+fr:
+  group_prices:
+    legend: "Prix par groupe (facultatif)"
+    hint: "Renseignez tous les groupes, ou aucun. Le total est alors additionné, et l’acheteur peut n’attribuer qu’une partie des groupes."
+    award_legend: "Attribuer ces groupes à ce fournisseur"
+    awarded_for: "Attribué pour %{groups} : %{amount}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            group_prices:
+              invalid: "doivent être des montants, par exemple 120000"
+              incomplete: "doivent donner un prix pour chaque groupe, ou aucun"

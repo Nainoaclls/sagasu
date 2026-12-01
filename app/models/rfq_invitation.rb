@@ -59,7 +59,7 @@ class RfqInvitation < ApplicationRecord
 
   def fully_awarded?
     mine = approval.group_indexes_for(supplier_id)
-    awarded = approval.offers.where(awarded: true).flat_map(&:scope_indexes)
+    awarded = approval.offers.where(awarded: true).flat_map(&:awarded_scope)
     mine.any? && mine.all? { |index| awarded.include?(index) }
   end
 

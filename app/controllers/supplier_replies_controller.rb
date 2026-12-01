@@ -68,7 +68,7 @@ class SupplierRepliesController < ApplicationController
   end
 
   def offer_params
-    params.require(:offer).permit(:price, :currency, :lead_time_days, :comment, :document)
+    params.require(:offer).permit(:price, :currency, :lead_time_days, :comment, :document, group_prices: {})
   end
 
   # The address is a secret: not indexed, not kept in a cache, not leaked to a site the supplier clicks to

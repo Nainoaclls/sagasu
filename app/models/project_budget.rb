@@ -26,9 +26,9 @@ class ProjectBudget
     offers.first if offers.one?
   end
 
-  # The total of the awarded prices
+  # The total of what the awards are worth (a partial award counts only the groups awarded)
   def awarded
-    offers.sum { |awarded_offer| awarded_offer.price || 0 } if offers.any?
+    offers.sum { |awarded_offer| awarded_offer.awarded_amount || 0 } if offers.any?
   end
 
   # The common currency of the awarded offers: nil when they differ (a blank one is the project's)

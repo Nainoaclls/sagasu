@@ -12,7 +12,7 @@
     <% if offers.one? %>
       <% offer = offers.first %>
       <p class="mb-2">
-        <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.price.present? ? money(offer.price, budget.awarded_currency) : t("offers.index.price_to_confirm"))) %>
+        <%= t("close_order.awarded_html", name: offer.supplier.name, amount: (offer.awarded_amount.present? ? money(offer.awarded_amount, budget.awarded_currency) : t("offers.index.price_to_confirm"))) %>
         <% if offer.lead_time_days %> &middot; <%= t("suppliers.show.lead_time_days", count: offer.lead_time_days) %><% end %>
       </p>
     <% else %>
@@ -24,8 +24,8 @@
         <% offers.each do |awarded| %>
           <li>
             <strong><%= awarded.supplier.name %></strong> &middot;
-            <%= awarded.price.present? ? money(awarded.price, awarded.currency.presence || project.budget_currency) : t("offers.index.price_to_confirm") %>
-            <% if awarded.scope_titles.any? %> &middot; <%= awarded.scope_titles.to_sentence %><% end %>
+            <%= awarded.awarded_amount.present? ? money(awarded.awarded_amount, awarded.currency.presence || project.budget_currency) : t("offers.index.price_to_confirm") %>
+            <% titles = awarded.scope_titles(awarded.awarded_scope) %><% if titles.any? %> &middot; <%= titles.to_sentence %><% end %>
             <% if policy(awarded).purchase_order? %>
               &middot; <%= link_to t("purchase_order.link"), purchase_order_approval_path(awarded.approval, offer_id: awarded.id, format: :pdf) %>
             <% end %>
