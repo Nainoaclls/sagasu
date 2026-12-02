@@ -40,9 +40,22 @@ module Ai
            fact("#{prefix}-certs",
                 "Certified: #{supplier.certifications.first(3).join(', ')}")
          end),
+        homologation_fact(prefix, supplier),
         reviews_fact(prefix, supplier),
         *track_record_facts(prefix, supplier)
       ].compact
+    end
+
+    # Only certificates still valid: an expired one is not evidence
+    def homologation_fact(prefix, supplier)
+      current = supplier.homologations.select(&:current?).first(2)
+      return if current.empty?
+
+      texts = current.map do |homologation|
+        until_date = " until #{homologation.expires_on.iso8601}" if homologation.expires_on
+        "#{homologation.certificate}#{until_date}"
+      end
+      fact("#{prefix}-homologation", "Valid certificate: #{texts.join(', ')}")
     end
 
     def reviews_fact(prefix, supplier)

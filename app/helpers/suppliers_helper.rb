@@ -36,6 +36,24 @@ module SuppliersHelper
     end
   end
 
+  # Badge tone + icon per certificate state (Homologation#state)
+  HOMOLOGATION_STATES = {
+    valid: [:success, "fa-circle-check"], expiring: [:warning, "fa-hourglass-half"],
+    expired: [:danger, "fa-circle-xmark"], open: [:outline, "fa-infinity"]
+  }.freeze
+
+  def homologation_badge(homologation)
+    state = homologation.state
+    tone, icon_name = HOMOLOGATION_STATES.fetch(state)
+    badge(tone, icon_name, t("homologations.states.#{state}"))
+  end
+
+  # The worst news among a supplier's certificates, for the supplier list: :expired, :expiring or nil
+  def homologation_alert(supplier)
+    states = supplier.homologations.map(&:state)
+    (%i[expired expiring] & states).first
+  end
+
   # Defense in depth on top of the model validation: only http(s) URLs become links
   def safe_external_url(url)
     url if url.to_s.match?(%r{\Ahttps?://[^\s<>"]+\z}i)

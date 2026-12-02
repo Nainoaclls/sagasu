@@ -1,0 +1,46 @@
+fr:
+  homologations:
+    title: "Certificats"
+    hint: "Les certificats du fournisseur, avec leurs dates : un certificat expiré est signalé et ne compte plus comme preuve pour l'IA."
+    empty: "Aucun certificat enregistré."
+    add: "Ajouter un certificat"
+    number: "N° %{number}"
+    issued: "délivré le %{date}"
+    expires: "valide jusqu'au %{date}"
+    no_expiry: "sans date d'expiration"
+    remove_confirm: "Retirer le certificat « %{certificate} » ?"
+    remove_label: "Retirer le certificat %{certificate}"
+    states:
+      valid: "Valide"
+      expiring: "Expire bientôt"
+      expired: "Expiré"
+      open: "Sans expiration"
+    list_alert:
+      expiring: "Certificat bientôt expiré"
+      expired: "Certificat expiré"
+    form:
+      certificate: "Certificat"
+      issuer: "Délivré par"
+      number: "Numéro"
+      issued_on: "Délivré le"
+      expires_on: "Valide jusqu'au"
+      scope: "Périmètre"
+      save: "Enregistrer le certificat"
+    flash:
+      added: "Certificat « %{certificate} » ajouté."
+      removed: "Certificat « %{certificate} » retiré."
+  activerecord:
+    attributes:
+      homologation:
+        certificate: "Certificat"
+        issuer: "Délivré par"
+        number: "Numéro"
+        scope: "Périmètre"
+        issued_on: "Délivré le"
+        expires_on: "Valide jusqu'au"
+    errors:
+      models:
+        homologation:
+          attributes:
+            expires_on:
+              before_issue: "ne peut pas précéder la date de délivrance"
