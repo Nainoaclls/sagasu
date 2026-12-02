@@ -1,0 +1,4 @@
+es:
+  safe_deletion:
+    has_reviews: "Se escribieron reseñas para este proyecto, así que no se puede eliminar: archívalo en su lugar."
+    refused: "No se pudo eliminar el proyecto: se envió a aprobación o recibió reseñas mientras tanto. Archívalo en su lugar."

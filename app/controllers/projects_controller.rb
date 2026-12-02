@@ -65,9 +65,14 @@ class ProjectsController < ApplicationController
   def destroy
     project = Project.find(params[:id])
     authorize project
-    project.destroy!
+    # Under a row lock, checked again: a submission or a review arriving at the same moment is never lost with it
+    deleted = project.with_lock { policy(project).destroy? && project.destroy }
+    return deletion_refused(project) unless deleted
+
     redirect_to projects_path, notice: t("project_management.flashes.deleted", title: project.title),
                                status: :see_other
+  rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordNotDestroyed
+    deletion_refused(project)
   end
 
   def duplicate
@@ -110,6 +115,10 @@ class ProjectsController < ApplicationController
   end
 
   private
+
+  def deletion_refused(project)
+    redirect_to project_path(project), alert: t("safe_deletion.refused"), status: :see_other
+  end
 
   def project_params
     params.require(:project).permit(:title, :scope, :client_name, :client_area, :erp_rfq,

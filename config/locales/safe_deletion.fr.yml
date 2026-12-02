@@ -1,0 +1,4 @@
+fr:
+  safe_deletion:
+    has_reviews: "Des avis ont été écrits pour ce projet : il ne peut pas être supprimé, archivez-le plutôt."
+    refused: "Le projet n'a pas pu être supprimé : il a été envoyé en approbation ou a reçu des avis entre-temps. Archivez-le plutôt."
