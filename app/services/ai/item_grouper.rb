@@ -109,7 +109,7 @@ module Ai
 
     def local_groups
       groups = @items.group_by { |item| MaterialCategory.classify(item.description) }.map do |category, items|
-        { "title" => MaterialCategory.label(category),
+        { "title" => MaterialCategory.english_label(category),
           "description" => "#{items.size} item#{'s' if items.size > 1} usually bought from the same type of supplier.",
           "reason" => local_reason(category, items),
           "item_ids" => items.map(&:id) }

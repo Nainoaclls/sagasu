@@ -76,8 +76,9 @@ class Supplier < ApplicationRecord
     distinct.pluck(Arel.sql("unnest(certifications)")).sort
   end
 
-  def category_label
-    MaterialCategory.label(category)
+  # In the reader's language; the AI gets the English one (MaterialCategory.english_label)
+  def category_label(locale: I18n.locale)
+    MaterialCategory.label(category, locale: locale)
   end
 
   # The form edits certifications as one comma-separated line.
@@ -110,10 +111,14 @@ class Supplier < ApplicationRecord
       (delivery_areas.include?(NATIONWIDE) && country == Country.home_of(area))
   end
 
-  def capacity_label
+  # "50,000 bricks / month", in the reader's language; the AI and stored evidence use locale: :en
+  def capacity_label(locale: I18n.locale)
     return unless monthly_capacity
 
-    "#{ActiveSupport::NumberHelper.number_to_delimited(monthly_capacity)} #{capacity_unit} / month".squish
+    I18n.t("material_categories.per_month", locale: locale,
+                                            amount: ActiveSupport::NumberHelper.number_to_delimited(monthly_capacity,
+                                                                                                    locale: locale),
+                                            unit: capacity_unit.to_s).squish
   end
 
   # What the geocoder resolves (city and prefecture are enough in Japan)

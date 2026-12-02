@@ -1,0 +1,16 @@
+ja:
+  material_categories:
+    masonry: "組積・れんが"
+    concrete: "コンクリート・セメント"
+    steel: "構造用鋼材・鉄筋"
+    timber: "木材"
+    insulation: "断熱材"
+    roofing: "屋根・防水"
+    glazing: "窓・ガラス"
+    electrical: "電気設備"
+    plumbing: "給排水設備"
+    hvac: "空調設備"
+    finishes: "内装仕上げ"
+    aggregates: "骨材・土工"
+    other: "その他の資材"
+    per_month: "月 %{amount} %{unit}"

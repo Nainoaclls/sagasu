@@ -34,8 +34,19 @@ class MaterialCategory
     CATALOG.keys
   end
 
-  def self.label(key)
+  # The label in the reader's language (config/locales/material_categories.*.yml)
+  def self.label(key, locale: I18n.locale)
+    I18n.t("material_categories.#{CATALOG.key?(key) ? key : OTHER}", locale: locale, default: english_label(key))
+  end
+
+  # The English label: what the AI reads and what Sagasu writes into stored data (group titles, evidence)
+  def self.english_label(key)
     CATALOG.dig(key, :label) || "Other materials"
+  end
+
+  # Every label a buyer may type for a category, in any language Sagasu speaks (the CSV import reads them)
+  def self.labels_for(key)
+    [english_label(key), *I18n.available_locales.map { |locale| label(key, locale: locale) }].uniq
   end
 
   def self.icon(key)
@@ -43,7 +54,7 @@ class MaterialCategory
   end
 
   def self.options
-    CATALOG.map { |key, data| [data[:label], key] }
+    CATALOG.keys.map { |key| [label(key), key] }
   end
 
   # Best category for a free-text description, by keyword hits. "other" when nothing matches.
