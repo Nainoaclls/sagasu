@@ -27,6 +27,15 @@ class SupplierTest < ActiveSupport::TestCase
     assert_equal [ geocoded ], Supplier.with_coordinates.to_a
   end
 
+  # where.not(a: nil, b: nil) would mean NOT (a nil AND b nil): half a position would reach the map
+  test "with_coordinates leaves out a supplier with only one of the two coordinates" do
+    geocoded = create_supplier(latitude: 35.5, longitude: 139.5)
+    half = create_supplier(city: "Ome", prefecture: "Tokyo")
+    half.update_columns(latitude: 35.8)
+
+    assert_equal [ geocoded ], Supplier.with_coordinates.to_a
+  end
+
   test "accepts a single valid contact email, or none" do
     assert create_supplier(email: "sales@akabane.example").persisted?
     assert create_supplier(email: "").persisted?

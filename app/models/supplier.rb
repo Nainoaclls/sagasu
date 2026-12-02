@@ -58,7 +58,7 @@ class Supplier < ApplicationRecord
   # A supplier with no known lead time is not "fast": it stays out until the buyer confirms it.
   scope :within_lead_time, ->(days) { days.to_i.positive? ? where(lead_time_days: ..days.to_i) : all }
   # Suppliers that can appear on the map
-  scope :with_coordinates, -> { where.not(latitude: nil, longitude: nil) }
+  scope :with_coordinates, -> { where.not(latitude: nil).where.not(longitude: nil) }
 
   LEAD_TIME_CHOICES = [3, 7, 14, 30].freeze
 
