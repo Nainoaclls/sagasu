@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -197,8 +197,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
     t.datetime "updated_at", null: false
     t.boolean "bot", default: false, null: false
     t.bigint "ai_run_id"
+    t.bigint "supplier_id"
     t.index ["ai_run_id"], name: "index_project_messages_on_ai_run_id"
     t.index ["project_id"], name: "index_project_messages_on_project_id"
+    t.index ["supplier_id"], name: "index_project_messages_on_supplier_id"
     t.index ["user_id"], name: "index_project_messages_on_user_id"
   end
 
@@ -347,6 +349,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   add_foreign_key "offers", "suppliers"
   add_foreign_key "project_messages", "ai_runs", on_delete: :nullify
   add_foreign_key "project_messages", "projects"
+  add_foreign_key "project_messages", "suppliers"
   add_foreign_key "project_messages", "users"
   add_foreign_key "projects", "users"
   add_foreign_key "reviews", "projects"

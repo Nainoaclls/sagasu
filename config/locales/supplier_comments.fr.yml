@@ -1,0 +1,18 @@
+fr:
+  supplier_comments:
+    title:
+      zero: "Commentaires"
+      one: "1 commentaire"
+      other: "%{count} commentaires"
+    empty: "Aucun commentaire sur ce fournisseur. L'acheteur et les approbateurs voient ce qui est écrit ici, et cela reste."
+    label: "Votre commentaire sur %{name}"
+    placeholder: "Une question ou une remarque sur ce fournisseur…"
+    send: "Commenter"
+    about: "À propos de %{name}"
+  activerecord:
+    errors:
+      models:
+        project_message:
+          attributes:
+            supplier:
+              not_on_project: "n'est pas un candidat de ce projet"

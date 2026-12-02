@@ -7,11 +7,15 @@ class ProjectMessage < ApplicationRecord
   belongs_to :project
   belongs_to :user, optional: true # a bot message has no author
   belongs_to :ai_run, optional: true # the run that wrote a bot message
+  # A comment about one supplier of the project (shown on its card); nil for the general conversation
+  belongs_to :supplier, optional: true
 
   validates :body, presence: true, length: { maximum: 2000 }
   validates :user, presence: true, unless: :bot?
+  validate :supplier_on_project
 
   scope :chronological, -> { order(:created_at, :id) }
+  scope :about, ->(supplier) { where(supplier: supplier) }
 
   # Live: every new message is appended to the conversation of everyone viewing it.
   after_create_commit -> { broadcast_append_to [project, :project_messages], target: "conversation_feed" }
@@ -33,6 +37,14 @@ class ProjectMessage < ApplicationRecord
   end
 
   private
+
+  # Only a supplier that is a candidate of this project's groups can be commented on here
+  def supplier_on_project
+    return if supplier_id.nil? || project.nil?
+    return if project.group_suppliers.exists?(supplier_id: supplier_id)
+
+    errors.add(:supplier, :not_on_project)
+  end
 
   # The others hear about a person's message; Sagasu's answer goes to whoever asked (they may have left)
   def notify_participants

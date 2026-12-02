@@ -1,0 +1,36 @@
+<%# What the buyer and the approvers said about one supplier of the project, on its card in the bidder list.
+    They are messages of the project Conversation (they show there too), never edited once written.
+    project, supplier; open = keep it unfolded (after posting) %>
+<% comments = project.project_messages.about(supplier).includes(:user).chronological.to_a %>
+<% can_comment = policy(ProjectMessage.new(project: project, user: current_user)).create? %>
+<% if comments.any? || can_comment %>
+  <details class="sg-supplier-comments mt-2 supplier-comments-<%= supplier.id %>" id="supplier-comments-<%= supplier.id %>"
+           <%= "open" if local_assigns[:open] %>>
+    <summary class="small">
+      <%= icon("fa-comments") %> <%= t("supplier_comments.title", count: comments.size) %>
+    </summary>
+    <% if comments.any? %>
+      <ol class="list-unstyled small mt-2 mb-2">
+        <% comments.each do |comment| %>
+          <li class="mb-2">
+            <strong><%= comment.author_name %></strong>
+            <time class="sg-caption" datetime="<%= comment.created_at.iso8601 %>">· <%= l(comment.created_at, format: :short) %></time>
+            <%= simple_format(comment.body, { class: "mb-0" }, wrapper_tag: "div") %>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="sg-caption mt-2 mb-2"><%= t("supplier_comments.empty") %></p>
+    <% end %>
+    <% if can_comment %>
+      <%= form_with model: ProjectMessage.new, url: project_project_messages_path(project), class: "d-flex flex-column gap-1" do |f| %>
+        <%= f.hidden_field :supplier_id, value: supplier.id, id: nil %>
+        <% field_id = "supplier_comment_#{supplier.id}_#{SecureRandom.hex(3)}" %>
+        <%= f.label :body, t("supplier_comments.label", name: supplier.name), class: "visually-hidden", for: field_id %>
+        <%= f.text_area :body, id: field_id, rows: 2, maxlength: 2000, required: true,
+                        class: "form-control form-control-sm", placeholder: t("supplier_comments.placeholder") %>
+        <div><%= f.button t("supplier_comments.send"), class: "btn btn-quiet btn-sm" %></div>
+      <% end %>
+    <% end %>
+  </details>
+<% end %>

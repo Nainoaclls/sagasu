@@ -1,0 +1,18 @@
+en:
+  supplier_comments:
+    title:
+      zero: "Comments"
+      one: "1 comment"
+      other: "%{count} comments"
+    empty: "No comment on this supplier yet. The buyer and the approvers see what is written here, and it stays."
+    label: "Your comment about %{name}"
+    placeholder: "A question or a remark about this supplier…"
+    send: "Comment"
+    about: "About %{name}"
+  activerecord:
+    errors:
+      models:
+        project_message:
+          attributes:
+            supplier:
+              not_on_project: "is not a candidate of this project"

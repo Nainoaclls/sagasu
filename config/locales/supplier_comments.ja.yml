@@ -1,0 +1,18 @@
+ja:
+  supplier_comments:
+    title:
+      zero: "コメント"
+      one: "コメント 1 件"
+      other: "コメント %{count} 件"
+    empty: "このサプライヤーへのコメントはまだありません。ここに書いた内容は購買担当と承認者が見ることができ、残ります。"
+    label: "%{name} へのコメント"
+    placeholder: "このサプライヤーについての質問や意見…"
+    send: "コメントする"
+    about: "%{name} について"
+  activerecord:
+    errors:
+      models:
+        project_message:
+          attributes:
+            supplier:
+              not_on_project: "はこのプロジェクトの候補ではありません"

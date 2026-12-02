@@ -8,8 +8,10 @@ class ProjectMessagesController < ApplicationController
 
   def create
     @project = Project.find(params[:project_id])
-    @message = @project.project_messages.build(user: current_user, body: params.dig(:project_message, :body))
+    @message = @project.project_messages.build(user: current_user, body: params.dig(:project_message, :body),
+                                               supplier_id: params.dig(:project_message, :supplier_id).presence)
     authorize @message
+    return supplier_comment if @message.supplier_id
 
     if @message.save
       respond_to do |format|
@@ -28,6 +30,29 @@ class ProjectMessagesController < ApplicationController
   end
 
   private
+
+  # A comment from a supplier's card: every card of that supplier on the page is refreshed (it may sit in two
+  # groups), open, with the new comment; without JavaScript, back to the project page at that supplier
+  def supplier_comment
+    saved = @message.save
+    respond_to do |format|
+      format.turbo_stream do
+        streams = [turbo_stream.replace_all(".supplier-comments-#{@message.supplier_id}",
+                                            partial: "project_messages/supplier_comments",
+                                            locals: { project: @project, supplier: @message.supplier, open: true })]
+        unless saved
+          streams << turbo_stream.append("toasts", partial: "shared/toast",
+                                                   locals: { type: :alert,
+                                                             message: @message.errors.full_messages.to_sentence })
+        end
+        render turbo_stream: streams, status: saved ? :ok : :unprocessable_entity
+      end
+      format.html do
+        redirect_to project_path(@project, anchor: "supplier-comments-#{@message.supplier_id}"),
+                    alert: (@message.errors.full_messages.to_sentence unless saved), status: :see_other
+      end
+    end
+  end
 
   # Swap the composer (fresh after a post, with errors after an invalid one)
   def form_stream(message)

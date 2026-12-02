@@ -13,6 +13,9 @@
         <% end %>
       <% end %>
     </p>
+    <% if project_message.supplier %>
+      <p class="sg-caption mb-1"><%= icon("fa-building") %> <%= t("supplier_comments.about", name: project_message.supplier.name) %></p>
+    <% end %>
     <%= simple_format(project_message.body, {}, wrapper_tag: "p") %>
     <time class="sg-caption d-block" datetime="<%= project_message.created_at.iso8601 %>"><%= l(project_message.created_at, format: :long) %></time>
   </div>

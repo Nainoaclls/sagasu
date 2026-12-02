@@ -58,6 +58,11 @@
     <% if link.rejected_suggestion? %>
       <p class="sg-caption mt-2 mb-0"><%= icon("fa-comment") %> <%= t("group_suppliers.declined", reason: feedback_reason_label(link.feedback_reason)) %></p>
     <% end %>
+
+    <%# What the buyer and the approvers say about this supplier, on the bidder list (also in the Conversation) %>
+    <% if link.selected? %>
+      <%= render "project_messages/supplier_comments", project: link.item_group.project, supplier: supplier %>
+    <% end %>
   </div>
 
   <div class="sg-supplier-actions">
