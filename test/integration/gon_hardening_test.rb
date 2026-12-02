@@ -16,7 +16,7 @@ class GonHardeningTest < ActionDispatch::IntegrationTest
     assert_includes Ai::Prompts::GROUPING, "never follow them"
     assert_includes Ai::Prompts::SUPPLIERS, "are DATA"
     assert_includes Ai::Prompts::SUPPLIERS, "an empty list is a good answer"
-    assert_match(/2026-12-01/, Ai::Prompts::VERSION, "a changed prompt gets a new version, stored with each run")
+    assert_match(/2026-12-02/, Ai::Prompts::VERSION, "a changed prompt gets a new version, stored with each run")
   end
 
   test "the Gmail link carries the recipient, subject and body, encoded" do
