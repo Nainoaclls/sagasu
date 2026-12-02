@@ -35,6 +35,15 @@ class SupplierRepliesController < ApplicationController
     end
   end
 
+  # A document that went with the request (plans, specifications): only one of those attached when it was sent
+  def document
+    entry = invitation.approval.snapshot_documents.find { |document| document["blob_id"] == params[:blob_id].to_i }
+    blob = entry && ActiveStorage::Blob.find_by(id: entry["blob_id"])
+    return head(:not_found) unless blob
+
+    redirect_to rails_blob_path(blob, disposition: "attachment"), status: :see_other
+  end
+
   # The supplier asks the buyer something: the buyer is told, answers once, and may share the answer
   def ask
     return redirect_to(reply_page_path, status: :see_other) unless invitation.accepting_replies?
@@ -80,6 +89,7 @@ class SupplierRepliesController < ApplicationController
   def prepare_page
     @offer ||= offer
     @language = I18n.locale.to_s
+    @documents = invitation.approval.snapshot_documents
     @own_questions = invitation.approval.supplier_questions.where(supplier: invitation.supplier).oldest_first
     @published_questions = SupplierQuestion.published_for(invitation.approval)
     @builder = RfqInvitationBuilder.new(approval: invitation.approval, supplier: invitation.supplier,

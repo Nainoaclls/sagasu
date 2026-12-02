@@ -1,0 +1,30 @@
+es:
+  project_documents:
+    title: "Documentos"
+    hint: "Planos, especificaciones: PDF, PNG o JPEG, %{max} como máximo, 10 MB cada uno. Los proveedores que invites reciben los adjuntos al enviar la lista."
+    none: "Aún no hay documentos."
+    add_label: "Añadir documentos"
+    add: "Añadir"
+    adding: "Añadiendo…"
+    remove: "Quitar este documento"
+    remove_confirm: "¿Quitar “%{name}”?"
+    flash:
+      none: "Elige primero un archivo."
+      added:
+        one: "1 documento añadido."
+        other: "%{count} documentos añadidos."
+      removed: "“%{name}” quitado."
+      in_use: "Este documento salió con una lista aprobada: los enlaces de los proveedores aún apuntan a él, así que se queda."
+      failed: "No se pudieron añadir los documentos."
+  supplier_reply:
+    documents:
+      title: "Documentos de la solicitud"
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            documents:
+              too_many: "están limitados a %{count} por proyecto"
+              type: "“%{name}” debe ser un PDF, PNG o JPEG"
+              too_big: "“%{name}” debe pesar %{size} MB o menos"

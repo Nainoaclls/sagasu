@@ -1,5 +1,9 @@
 class Project < ApplicationRecord
   CURRENCIES = Country::CURRENCIES
+  # Plans and specifications the suppliers get with the request: PDF or image, not too many, not too big
+  DOCUMENT_TYPES = %w[application/pdf image/png image/jpeg].freeze
+  MAX_DOCUMENTS = 10
+  MAX_DOCUMENT_SIZE = 10.megabytes
   RATE = /\A\d+(\.\d+)?\z/
 
   belongs_to :user
@@ -11,6 +15,7 @@ class Project < ApplicationRecord
   has_many :notifications, dependent: :destroy
   has_many :project_messages, dependent: :destroy
   has_many :reviews, dependent: :nullify
+  has_many_attached :documents
 
   enum :status, { draft: "draft", pending_approval: "pending_approval",
                   approved: "approved", returned: "returned" }, default: "draft", validate: true
@@ -20,6 +25,7 @@ class Project < ApplicationRecord
   validates :buyer_comment, length: { maximum: 1000 }
   validates :budget_currency, inclusion: { in: CURRENCIES }
   validates :budget_amount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validate :documents_are_acceptable
   validate :exchange_rates_are_rates
   # A rate is about the budget currency: changing it makes the typed rates meaningless
   before_validation { self.exchange_rates = {} if budget_currency_changed? && persisted? && !exchange_rates_changed? }
@@ -164,6 +170,17 @@ class Project < ApplicationRecord
     update!(archived_at: nil)
   end
 
+  def documents_are_acceptable
+    errors.add(:documents, :too_many, count: MAX_DOCUMENTS) if documents.size > MAX_DOCUMENTS
+    documents.each do |document|
+      name = document.filename.to_s
+      errors.add(:documents, :type, name: name) unless DOCUMENT_TYPES.include?(document.content_type)
+      next unless document.byte_size > MAX_DOCUMENT_SIZE
+
+      errors.add(:documents, :too_big, name: name, size: MAX_DOCUMENT_SIZE / 1.megabyte)
+    end
+  end
+
   def exchange_rates_are_rates
     exchange_rates.each do |code, rate|
       errors.add(:exchange_rates, :unknown_currency, currency: code) unless CURRENCIES.include?(code)
@@ -293,7 +310,12 @@ class Project < ApplicationRecord
       "title" => title,
       "buyer" => user.name,
       "buyer_comment" => buyer_comment,
-      "groups" => item_groups.includes(:items, group_suppliers: :supplier).map(&:to_snapshot)
+      "groups" => item_groups.includes(:items, group_suppliers: :supplier).map(&:to_snapshot),
+      # The documents attached when the list is sent: what the suppliers invited get, whatever happens to them later
+      "documents" => documents.attachments.includes(:blob).map do |document|
+        { "blob_id" => document.blob_id, "filename" => document.filename.to_s, "byte_size" => document.byte_size,
+          "content_type" => document.content_type }
+      end
     }
   end
 end

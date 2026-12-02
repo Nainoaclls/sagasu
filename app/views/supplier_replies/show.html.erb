@@ -28,6 +28,8 @@
     </ul>
   </section>
 
+  <%= render "supplier_replies/documents" %>
+
   <% if @offer.persisted? && @offer.from_supplier? %>
     <div class="alert alert-success" role="status">
       <%= icon("fa-circle-check") %>

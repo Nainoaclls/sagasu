@@ -1,0 +1,43 @@
+<%# The documents of the project (plans, specifications). The buyer adds and removes them while the list can be
+    edited; everyone who reads the project downloads them. can_edit = the owner of an editable project %>
+<% documents = project.documents.attachments.includes(:blob) %>
+<% if documents.any? || can_edit %>
+  <section class="card card-body mb-3" id="documents" aria-labelledby="documents-title">
+    <h2 id="documents-title" class="h5"><%= icon("fa-paperclip") %> <%= t("project_documents.title") %></h2>
+    <% if can_edit %><p class="small text-body-secondary"><%= t("project_documents.hint", max: Project::MAX_DOCUMENTS) %></p><% end %>
+
+    <% if documents.any? %>
+      <ul class="list-unstyled mb-2">
+        <% documents.each do |document| %>
+          <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <span>
+              <%= icon(document.content_type == "application/pdf" ? "fa-file-pdf" : "fa-file-image") %>
+              <%= link_to document.filename.to_s, project_document_path(project, document) %>
+              <span class="small text-body-secondary">· <%= number_to_human_size(document.byte_size) %></span>
+            </span>
+            <% if can_edit %>
+              <%= button_to project_document_path(project, document), method: :delete, class: "btn btn-link btn-sm text-danger p-0",
+                            form: { data: { turbo_confirm: t("project_documents.remove_confirm", name: document.filename.to_s) } } do %>
+                <%= icon("fa-trash") %> <span class="visually-hidden"><%= t("project_documents.remove") %></span>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% elsif can_edit %>
+      <p class="small text-body-secondary"><%= t("project_documents.none") %></p>
+    <% end %>
+
+    <% if can_edit && documents.size < Project::MAX_DOCUMENTS %>
+      <%= form_with url: project_documents_path(project), method: :post, multipart: true, class: "d-flex flex-wrap align-items-end gap-2" do |f| %>
+        <div class="flex-grow-1">
+          <%= f.label :documents, t("project_documents.add_label"), class: "form-label small mb-1" %>
+          <%= f.file_field :documents, multiple: true, required: true, accept: Project::DOCUMENT_TYPES.join(","), class: "form-control form-control-sm" %>
+        </div>
+        <%= f.button class: "btn btn-outline-primary btn-sm", data: { turbo_submits_with: t("project_documents.adding") } do %>
+          <%= icon("fa-upload") %> <%= t("project_documents.add") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

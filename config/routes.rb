@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       patch :archive     # put a finished project away (out of the lists, nothing lost)
       patch :unarchive
     end
+    resources :documents, only: %i[create show destroy], controller: "project_documents" # plans, specifications
     resources :items, only: [:create] do                         # 4
       collection { post :restore }                               # undo of a removed material
     end
@@ -125,6 +126,7 @@ Rails.application.routes.draw do
     get "/", to: "supplier_replies#show", as: :supplier_reply
     patch "/", to: "supplier_replies#update"
     patch "decline", to: "supplier_replies#decline", as: :decline_supplier_reply
+    get "documents/:blob_id", to: "supplier_replies#document", as: :supplier_reply_document, constraints: { blob_id: /\d+/ }
     post "questions", to: "supplier_replies#ask", as: :supplier_reply_questions
   end
 

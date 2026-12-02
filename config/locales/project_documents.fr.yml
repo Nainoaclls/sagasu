@@ -1,0 +1,30 @@
+fr:
+  project_documents:
+    title: "Documents"
+    hint: "Plans, cahier des charges : PDF, PNG ou JPEG, %{max} au plus, 10 Mo chacun. Les fournisseurs invités reçoivent ceux joints au moment de l'envoi de la liste."
+    none: "Aucun document pour l'instant."
+    add_label: "Ajouter des documents"
+    add: "Ajouter"
+    adding: "Ajout…"
+    remove: "Retirer ce document"
+    remove_confirm: "Retirer « %{name} » ?"
+    flash:
+      none: "Choisissez d'abord un fichier."
+      added:
+        one: "1 document ajouté."
+        other: "%{count} documents ajoutés."
+      removed: "« %{name} » retiré."
+      in_use: "Ce document est parti avec une liste approuvée : les liens des fournisseurs y mènent encore, il reste donc."
+      failed: "Les documents n'ont pas pu être ajoutés."
+  supplier_reply:
+    documents:
+      title: "Documents joints à la demande"
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            documents:
+              too_many: "sont limités à %{count} par projet"
+              type: "« %{name} » doit être un PDF, un PNG ou un JPEG"
+              too_big: "« %{name} » doit faire %{size} Mo ou moins"
