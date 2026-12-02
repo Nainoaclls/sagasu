@@ -1,0 +1,688 @@
+es:
+  activerecord:
+    models:
+      user: "usuario"
+      project: "proyecto"
+      item: "material"
+      item_group: "grupo"
+      group_supplier: "proveedor del grupo"
+      supplier: "proveedor"
+      review: "reseña"
+      approval: "aprobación"
+    attributes:
+      user:
+        name: "Nombre"
+        email: "Correo electrónico"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de la contraseña"
+        current_password: "Contraseña actual"
+        remember_me: "Recordarme"
+        role: "Rol"
+      project:
+        title: "Título del proyecto"
+        scope: "Descripción de la necesidad"
+        client_name: "Cliente"
+        client_area: "Zona de entrega"
+        erp_rfq: "Número RFQ del ERP"
+        budget_amount: "Presupuesto"
+        budget_currency: "Moneda"
+        buyer_comment: "Comentario para el aprobador"
+      item:
+        description: "Descripción"
+        quantity: "Cantidad"
+        unit_of_measure: "Unidad"
+        erp_material: "Referencia del ERP"
+        item_group: "Grupo"
+        item_group_id: "Grupo"
+      item_group:
+        title: "Nombre del grupo"
+        description: "Descripción"
+      group_supplier:
+        supplier_id: "Proveedor"
+        feedback_reason: "Motivo"
+        selected: "Seleccionado"
+      review:
+        rating: "Valoración"
+        comment: "Comentario"
+        visibility: "Visibilidad"
+        project: "Proyecto"
+        ai_usable: "Utilizable por la IA"
+      approval:
+        comment: "Comentario"
+        approver: "Aprobador"
+        approver_id: "Aprobador"
+        status: "Decisión"
+
+  common:
+    cancel: "Cancelar"
+    save: "Guardar"
+    close: "Cerrar"
+
+  layouts:
+    application:
+      tagline: "Encuentra a los proveedores adecuados"
+      description: "Sagasu ayuda a los compradores de la construcción a encontrar, comparar y aprobar a los proveedores adecuados, con una IA que muestra sus pruebas."
+      skip_to_content: "Ir al contenido"
+
+  shared:
+    navbar:
+      main_navigation: "Principal"
+      open_menu: "Abrir el menú"
+      home_label: "Inicio de Sagasu"
+      projects: "Proyectos"
+      suppliers: "Proveedores"
+      approvals: "Aprobaciones"
+      waiting: "pendientes"
+      new_project: "Nuevo proyecto"
+      account_menu: "Menú de la cuenta de %{name}"
+      account: "Cuenta"
+      log_out: "Cerrar sesión"
+      how_it_works: "Cómo funciona"
+      trust: "Confianza y pruebas"
+      log_in: "Iniciar sesión"
+      get_started: "Empezar"
+    footer:
+      tagline: "Encuentra a los proveedores adecuados, no solo resultados de búsqueda. · Le Wagon Tokyo, 2026"
+      ai_note: "Las sugerencias de la IA son un punto de partida. Las personas toman la decisión."
+    locale_switcher:
+      label: "Idioma"
+      english: "English"
+      french: "Français"
+      japanese: "日本語"
+      spanish: "Español"
+    toast:
+      dismiss: "Cerrar el mensaje"
+    ai_working:
+      title: "Sagasu está buscando"
+      body: "%{message}. Puedes seguir trabajando, esto se actualiza solo."
+    theme_toggle:
+      to_dark: "Cambiar al modo oscuro"
+      to_light: "Cambiar al modo claro"
+
+  helpers:
+    stars: "%{rating} de %{max} estrellas"
+    money_not_set: "Sin definir"
+    to_confirm: "Por confirmar"
+    toast_labels:
+      success: "Éxito"
+      alert: "Atención"
+
+  users:
+    roles:
+      buyer: "comprador"
+      approver: "aprobador"
+
+  pages:
+    home:
+      title: "Encuentra a los proveedores adecuados"
+      eyebrow: "Descubrimiento de proveedores con IA para compradores de la construcción"
+      heading_a: "Encuentra a los proveedores adecuados,"
+      heading_b: "no solo resultados de búsqueda."
+      lead: "Pega tu lista de materiales. Sagasu la agrupa, sugiere proveedores de tus propios registros con las pruebas de cada coincidencia, y envía una lista limpia de oferentes a tu responsable para su aprobación."
+      cta_projects: "Ir a mis proyectos"
+      cta_start: "Empezar un proyecto"
+      proof_evidence: "Las sugerencias vienen con pruebas"
+      proof_flagged: "Los datos que faltan se señalan"
+      proof_human: "Siempre aprueba una persona"
+      demo_aria: "Ejemplo: de la necesidad de un comprador a una lista de oferentes aprobada"
+      demo_need: "La necesidad"
+      demo_grouped: "Agrupado por tipo de proveedor"
+      demo_suppliers: "Proveedores sugeridos"
+      demo_selected: "Seleccionados"
+      demo_review: "Revisión"
+      demo_approved: "Lista de oferentes aprobada"
+      demo_approved_detail: "por el responsable de compras, con la lista congelada tal como se envió."
+      pain_eyebrow: "El problema"
+      pain_title: "“Una aguja en un pajar.”"
+      pain_lead: "El conocimiento sobre proveedores está disperso entre sitios web, registros del ERP y la memoria de los compañeros. Los compradores repiten la misma búsqueda en cada licitación."
+      stat_bricks: "ladrillos necesarios este mes"
+      stat_suppliers: "proveedores en la base de datos"
+      stat_shortlist: "en la lista corta, hasta Sagasu"
+      how_eyebrow: "Cómo funciona"
+      how_title: "De la lista de materiales a la lista de oferentes aprobada"
+      steps:
+        - title: "Describe la necesidad"
+          text: "Crea un proyecto de RFQ y pega tus materiales directamente desde Excel o tu ERP."
+        - title: "Agrupa con IA"
+          text: "Sagasu agrupa los materiales por tipo de proveedor y explica por qué. Renombra o mueve lo que quieras."
+        - title: "Revisa las sugerencias"
+          text: "Cada proveedor llega con pruebas y con lo que hay que confirmar. Conserva, rechaza o añade los tuyos."
+        - title: "Consigue la aprobación"
+          text: "Tu responsable aprueba o devuelve la lista con un comentario. Se conserva cada versión."
+      trust_eyebrow: "Hecho para la confianza"
+      trust_title: "Un asistente que muestra su trabajo"
+      mascot_alt: "El robot asistente de Sagasu, presentando con la mano abierta"
+      principles:
+        - title: "Pruebas antes que seguridad"
+          text: "Cada sugerencia enumera los hechos que la respaldan y señala la capacidad o los plazos de entrega que faltan."
+        - title: "Deciden las personas"
+          text: "La IA recomienda. Los compradores seleccionan, los responsables aprueban. No se envía nada automáticamente."
+        - title: "Sin listas negras silenciosas"
+          text: "Un solo comentario negativo sigue siendo una observación sin verificar hasta que se confirma."
+        - title: "Cada decisión es rastreable"
+          text: "Cada aprobación conserva una copia congelada de la lista, y cada llamada a la IA queda registrada."
+      cta_title: "Tu próxima lista de oferentes, en minutos."
+      cta_text_html: "<span class='sg-number'>%{suppliers}</span> fichas de proveedores en %{categories} categorías de materiales listas para buscar."
+      cta_open: "Abrir Sagasu"
+      cta_create: "Crear una cuenta gratuita"
+
+  projects:
+    statuses:
+      draft: "Borrador"
+      pending_approval: "Pendiente de aprobación"
+      approved: "Aprobado"
+      returned: "Devuelto"
+    steps:
+      materials: "Materiales"
+      groups: "Grupos"
+      suppliers: "Proveedores"
+      approval: "Aprobación"
+    step_states:
+      done: "hecho"
+      current: "paso actual"
+      todo: "por hacer"
+    ai_overlay:
+      grouping: "Leyendo tus materiales y agrupándolos por tipo de proveedor"
+      suggestion: "Comparando fichas de proveedores, pruebas y opiniones del equipo"
+    submission_blockers:
+      no_materials: "Añade al menos un material."
+      no_groups: "Agrupa tus materiales."
+      no_suppliers: "Selecciona al menos un proveedor para la lista de oferentes."
+      ungrouped:
+        one: "%{count} material todavía no está en un grupo."
+        other: "%{count} materiales todavía no están en un grupo."
+      cannot_submit: "Esta lista de oferentes no se puede enviar ahora"
+    index:
+      title: "Proyectos"
+      welcome: "Te damos la bienvenida, %{name}"
+      subtitle_buyer: "Tus proyectos de RFQ y listas de oferentes."
+      subtitle_approver: "Listas de oferentes que te pidieron revisar."
+      new_project: "Nuevo proyecto de RFQ"
+      summary_label: "Resumen"
+      kpi_active: "Proyectos activos"
+      kpi_shortlisted: "Proveedores en listas de oferentes"
+      kpi_pending: "Pendientes de aprobación"
+      kpi_ai_kept: "Sugerencias de la IA conservadas por los compradores"
+      empty_title: "Construyamos tu primera lista de oferentes"
+      empty_text: "Crea un proyecto de RFQ, pega tus materiales y Sagasu los agrupará y sugerirá proveedores."
+      overview_label: "Vista general"
+      donut_title: "Embudo por estado"
+      donut_total_html:
+        one: "<strong>%{count}</strong> proyecto"
+        other: "<strong>%{count}</strong> proyectos"
+      activity_title: "Actividad reciente"
+      activity:
+        created: "%{actor} creó %{project}"
+        submitted: "%{actor} envió %{project}"
+        approved: "%{actor} aprobó %{project}"
+        returned: "%{actor} devolvió %{project}"
+      time_ago: "hace %{time}"
+      filter_label: "Filtrar los proyectos por estado"
+      filters:
+        all: "Todos"
+        draft: "Borrador"
+        pending_approval: "Pendientes"
+        returned: "Devueltos"
+        approved: "Aprobados"
+      filter_empty: "Ningún proyecto con este estado."
+    card:
+      no_erp: "Aún sin RFQ del ERP"
+      client_to_set: "Cliente por definir"
+      area_to_set: "Zona por definir"
+      materials_html:
+        one: "<strong>%{count}</strong> material"
+        other: "<strong>%{count}</strong> materiales"
+      groups_html:
+        one: "<strong>%{count}</strong> grupo"
+        other: "<strong>%{count}</strong> grupos"
+      suppliers_html:
+        one: "<strong>%{count}</strong> proveedor seleccionado"
+        other: "<strong>%{count}</strong> proveedores seleccionados"
+      contents_label: "Contenido de la lista de oferentes"
+      progress_label: "Progreso"
+      by: "Por %{name}"
+      updated: "Actualizado hace %{time}"
+    new:
+      title: "Nuevo proyecto de RFQ"
+      lead: "Describe lo que necesitas. Puedes añadir o corregir materiales más tarde."
+      error_notification: "Revisa los campos de abajo."
+      need_legend: "La necesidad"
+      title_label: "Título del proyecto"
+      title_placeholder: "Torre de oficinas en Shinjuku, trabajos de fachada"
+      scope_label: "Describe la necesidad"
+      scope_hint: "Las palabras sencillas bastan. Sagasu lo usa para explicar la idoneidad de cada proveedor."
+      scope_placeholder: "Ladrillos de fachada entregados en Tokio, unos 50 000 al mes desde abril, más mortero."
+      client_legend: "Cliente y presupuesto"
+      client_label: "Cliente"
+      client_placeholder: "Aoyama Development"
+      area_label: "Zona de entrega"
+      area_prompt: "Elige una prefectura"
+      area_hint: "Sirve para comprobar qué proveedores entregan allí. Escribe para buscar."
+      area_search: "Escribe una prefectura…"
+      erp_label: "Número RFQ del ERP"
+      budget_label: "Presupuesto"
+      currency_label: "Moneda"
+      materials_legend: "Materiales"
+      optional_now: "(opcional por ahora)"
+      paste_label: "Pega tu lista de materiales"
+      paste_hint: "Un material por línea: descripción; cantidad; unidad. También sirven las columnas copiadas de Excel o de tu ERP."
+      paste_placeholder: "Ladrillos de fachada, rojos; 50000; uds\nMortero M4; 300; sacos"
+      use_example: "Usar una lista de ejemplo"
+      create: "Crear proyecto"
+      next_label: "Qué sucede después"
+      next_title: "Qué sucede después"
+      next_steps:
+        - title: "Agrupa con IA."
+          text: "Sagasu agrupa tus materiales por tipo de proveedor y explica por qué."
+        - title: "Revisa a los proveedores."
+          text: "Cada sugerencia muestra sus pruebas y lo que hay que confirmar."
+        - title: "Envía a aprobación."
+          text: "Tu responsable aprueba o devuelve la lista."
+    show:
+      all_projects: "Todos los proyectos"
+      rfq_default: "Proyecto de RFQ"
+      client_to_set: "Cliente por definir"
+      delivery: "Entrega: %{area}"
+      area_to_set: "por definir"
+      budget: "Presupuesto: %{amount}"
+      buyer: "Comprador: %{name}"
+      facts_label: "Detalles del proyecto"
+      bidder_list_label: "Lista de oferentes"
+    stepper:
+      label: "Progreso de la lista de oferentes"
+    materials:
+      title: "Materiales"
+      caption: "Materiales de esta RFQ y su grupo"
+      col_material: "Material"
+      col_quantity: "Cantidad"
+      col_group: "Grupo"
+      col_actions: "Acciones"
+      not_grouped: "Sin grupo"
+      group_for: "Grupo de %{item}"
+      move: "Mover"
+      remove_confirm: "¿Quitar “%{item}”?"
+      remove_label: "Quitar %{item}"
+      empty: "Aún no hay materiales."
+      add: "Añadir materiales"
+      paste_label: "Pega un material por línea"
+      paste_placeholder: "Ladrillos de fachada, rojos; 50000; uds\nMortero M4; 300; sacos"
+      add_to_project: "Añadir al proyecto"
+    groups:
+      title: "Grupos y proveedores"
+      regroup: "Reagrupar con IA"
+      group: "Agrupar con IA"
+      starting: "Iniciando…"
+      regroup_confirm: "¿Reagrupar todos los materiales? Los grupos actuales y sus proveedores se reemplazarán."
+      ready_title: "Listo para agrupar tus materiales"
+      ready_text: "Sagasu agrupa los materiales que un mismo tipo de proveedor puede cotizar juntos, y explica cada grupo."
+      need_materials_title: "Añade materiales primero"
+      need_materials_text: "Pega tu lista de materiales arriba y deja que Sagasu la agrupe."
+      ungrouped_title:
+        one: "%{count} material sin grupo"
+        other: "%{count} materiales sin grupo"
+      ungrouped_text: "Elige un grupo en la tabla de materiales antes de enviar a aprobación."
+      add_by_hand: "Añadir un grupo a mano"
+      group_name: "Nombre del grupo"
+      group_placeholder: "p. ej. Impermeabilización"
+      add_group: "Añadir grupo"
+    bidder_list:
+      title: "Lista de oferentes"
+      selected_label: "%{count} proveedores seleccionados"
+      empty_hint: "Tus proveedores seleccionados aparecerán aquí, grupo por grupo."
+      no_supplier_yet: "Aún no hay proveedor seleccionado"
+      send_title: "Enviar a aprobación"
+      approver_label: "Aprobador"
+      approver_prompt: "Elige un aprobador"
+      comment_label: "Comentario para el aprobador"
+      comment_placeholder: "Por qué estos oferentes, qué vigilar…"
+      send: "Enviar a aprobación"
+      checklist_title: "Antes de enviar a aprobación"
+      history_title: "Historial de aprobaciones"
+      sent: "Enviado hace %{time}"
+      decided: "decidido hace %{time}"
+      snapshot:
+        one: "Versión enviada (%{count} proveedor)"
+        other: "Versión enviada (%{count} proveedores)"
+    approval_banner:
+      waiting: "Esperando a %{name}"
+      waiting_text: "Enviado hace %{time}. La lista de oferentes queda bloqueada hasta que haya una decisión."
+      returned: "%{name} devolvió la lista"
+      returned_hint: "Ajusta la lista de oferentes y envíala de nuevo. La versión anterior se conserva en el historial."
+      approved: "Aprobado por %{name}"
+      approved_default: "La lista de oferentes es definitiva. Ya puedes contactar con los oferentes."
+
+  item_groups:
+    materials_count:
+      one: "%{count} material"
+      other: "%{count} materiales"
+    on_bidder_list: "%{count} en la lista de oferentes"
+    rename_label: "Renombrar el grupo %{title}"
+    group_name: "Nombre del grupo"
+    ai_note: "Por qué este grupo"
+    items_label: "Materiales de %{title}"
+    no_items: "Aún no hay materiales: mueve algunos aquí desde la tabla de materiales."
+    suppliers_title: "Proveedores"
+    suggest: "Sugerir proveedores"
+    suggest_more: "Sugerir más"
+    starting: "Iniciando…"
+    empty_editable: "Pide sugerencias a Sagasu, o busca un proveedor abajo."
+    empty_readonly: "Ningún proveedor para este grupo."
+    search_label: "Buscar un proveedor para añadir a %{title}"
+    search_placeholder: "Busca un proveedor para añadir (nombre, ciudad, material)…"
+    results_label: "Resultados de la búsqueda"
+
+  group_suppliers:
+    ai_badge: "Sugerencia de la IA"
+    manual_badge: "Añadido por el comprador"
+    evidence: "Pruebas"
+    to_confirm: "Por confirmar"
+    declined: "Rechazado: %{reason}"
+    on_bidder_list: "En la lista de oferentes"
+    remove: "Quitar"
+    remove_label: "Quitar a %{name} de la lista de oferentes"
+    add_label: "Añadir a %{name} a la lista de oferentes"
+    add_to_list: "Añadir a la lista"
+    decline: "Rechazar"
+    decline_title: "¿Por qué no %{name}?"
+    decline_text: "Opcional. Tu motivo ayuda a Sagasu a sugerir mejores proveedores. Es una pista, nunca una lista negra."
+    reason_legend: "Motivo"
+    remove_from_list: "Quitar de la lista"
+    decline_suggestion: "Rechazar la sugerencia"
+    feedback_reasons:
+      wrong_category: "No suministra esta categoría"
+      low_capacity: "Capacidad demasiado baja"
+      outside_area: "Fuera de nuestra zona de entrega"
+      long_lead_time: "Plazo de entrega demasiado largo"
+      quality_issues: "Problemas de calidad conocidos"
+      no_reason: "Sin motivo indicado"
+
+  reviews:
+    list:
+      title: "Reseñas del equipo"
+      caption: "Las observaciones sin verificar se muestran como contexto. Sagasu nunca excluye a un proveedor solo por una de ellas."
+      empty: "Aún no hay reseñas. Comparte lo que sepas de este proveedor."
+    form:
+      error_notification: "Corrige los campos de abajo."
+      rating: "Valoración"
+      stars:
+        one: "%{count} estrella"
+        other: "%{count} estrellas"
+      comment_label: "¿Qué pasó?"
+      comment_placeholder: "Los hechos ayudan más: entrega a tiempo, controles de calidad, capacidad de respuesta…"
+      visibility: "Quién puede verla"
+      organization: "Todos los compradores"
+      organization_hint: "Compartida en toda la organización."
+      project: "Solo un proyecto"
+      project_hint: "Solo las personas de esa lista de oferentes."
+      choose_project: "Elige un proyecto"
+      ai_usable: "La IA de Sagasu puede usarla al sugerir proveedores, sin mostrar mi nombre ni citarla."
+      submit: "Compartir la reseña"
+    statuses:
+      unverified: "Observación sin verificar"
+      verified: "Verificada"
+      disputed: "Disputada"
+    visibility:
+      project: "Proyecto: %{title}"
+      organization: "Organización"
+    author:
+      you: "Tú"
+      colleague: "Un compañero"
+    time_ago: "hace %{time}"
+
+  suppliers:
+    index:
+      title: "Proveedores"
+      lead: "Busca en tus fichas de proveedores por nombre, ciudad o material. Los datos que faltan se muestran como “por confirmar”."
+      search_label: "Buscar proveedores"
+      search_placeholder: "Ladrillos, Saitama, aislamiento…"
+      material_label: "Material"
+      all_materials: "Todos los materiales"
+      area_label: "Entrega en"
+      any_area: "Cualquier zona de entrega"
+      search: "Buscar"
+      map_title: "Tu red de proveedores"
+      results:
+        one: "proveedor"
+        other: "proveedores"
+      results_for: "para “%{query}”"
+      capacity_to_confirm: "Capacidad por confirmar"
+      lead_time:
+        one: "plazo de %{count} día"
+        other: "plazo de %{count} días"
+      lead_time_to_confirm: "Plazo por confirmar"
+      details_to_confirm:
+        one: "%{count} dato por confirmar"
+        other: "%{count} datos por confirmar"
+      complete_record: "Ficha completa"
+      pages_label: "Páginas"
+      previous: "Anterior"
+      next: "Siguiente"
+      page_of: "Página %{page} de %{pages}"
+      empty_title: "Ningún proveedor coincide"
+      empty_text: "Prueba con una palabra más amplia (por ejemplo “ladrillo” en lugar de un código de producto) u otra zona de entrega."
+      clear_search: "Borrar la búsqueda"
+    show:
+      all_suppliers: "Todos los proveedores"
+      website: "Sitio web"
+      new_tab: "(se abre en una pestaña nueva)"
+      verified_reviews:
+        one: "%{count} reseña verificada"
+        other: "%{count} reseñas verificadas"
+      no_verified: "Aún no hay reseñas verificadas"
+      map_title: "Ubicación"
+      record_title: "Ficha del proveedor"
+      facts:
+        capacity: "Capacidad mensual"
+        lead_time: "Plazo de entrega"
+        delivers_to: "Entrega en"
+        certifications: "Certificaciones"
+        tax_id: "Identificación fiscal"
+      lead_time_days:
+        one: "%{count} día"
+        other: "%{count} días"
+      source: "Fuente: %{url}"
+      review_form_title: "Compartir una observación"
+    picker:
+      no_match: "Ningún proveedor coincide con “%{query}”."
+      already_in_group: "Ya está en el grupo"
+      add_label: "Añadir a %{name} a %{title}"
+      add: "Añadir"
+    map:
+      aria_label: "Mapa de las ubicaciones de los proveedores"
+
+  approvals:
+    statuses:
+      pending: "Pendiente"
+      approved: "Aprobada"
+      returned: "Devuelta"
+    index:
+      title: "Aprobaciones"
+      lead: "Listas de oferentes enviadas a ti. Abre una para revisarla y luego apruébala o devuélvela con un comentario."
+      pending_title: "Esperan tu decisión"
+      rfq_default: "Proyecto de RFQ"
+      sent_ago: "enviada hace %{time}"
+      area_not_set: "Zona sin definir"
+      groups_html:
+        one: "<strong>%{count}</strong> grupo"
+        other: "<strong>%{count}</strong> grupos"
+      suppliers_html:
+        one: "<strong>%{count}</strong> proveedor"
+        other: "<strong>%{count}</strong> proveedores"
+      materials_html:
+        one: "<strong>%{count}</strong> material"
+        other: "<strong>%{count}</strong> materiales"
+      review: "Revisar"
+      caught_up_title: "Todo al día"
+      caught_up_text: "Ninguna lista de oferentes espera tu aprobación."
+      decided_title: "Decididas"
+      decided_caption: "Listas de oferentes sobre las que ya decidiste"
+      col_project: "Proyecto"
+      col_buyer: "Comprador"
+      col_decision: "Decisión"
+      col_date: "Fecha"
+      decided_empty: "Tus decisiones pasadas aparecerán aquí."
+    decision:
+      title: "Tu decisión"
+      sent: "%{name} envió esta lista de oferentes hace %{time}: %{suppliers} en %{groups}."
+      suppliers:
+        one: "%{count} proveedor"
+        other: "%{count} proveedores"
+      groups:
+        one: "%{count} grupo"
+        other: "%{count} grupos"
+      comment_label: "Comentario"
+      comment_hint: "El comprador ve tu comentario. Devolver la lista la desbloquea para modificarla."
+      comment_placeholder: "Obligatorio al devolver la lista: ¿qué debe cambiar el comprador?"
+      return: "Devolver al comprador"
+      approve: "Aprobar la lista de oferentes"
+
+  devise_views:
+    shared:
+      art_eyebrow: "Sagasu para compradores de la construcción"
+      art_title: "Encuentra a los proveedores adecuados, no solo resultados de búsqueda."
+      art_text: "Agrupa tus materiales, revisa las sugerencias de la IA con sus pruebas y consigue que aprueben tu lista de oferentes."
+      have_account: "¿Ya tienes una cuenta?"
+      log_in: "Iniciar sesión"
+      new_here: "¿Eres nuevo en Sagasu?"
+      create_account: "Crear una cuenta"
+      forgot_password: "¿Olvidaste tu contraseña?"
+    sessions:
+      title: "Iniciar sesión"
+      heading: "Te damos la bienvenida"
+      lead: "Inicia sesión para ver tus listas de oferentes."
+      remember_me: "Mantener la sesión iniciada"
+      log_in: "Iniciar sesión"
+      demo_accounts: "Cuentas de demostración (contraseña %{password})"
+      demo_buyer: "Comprador: %{email}"
+      demo_approver: "Aprobador: %{email}"
+    registrations:
+      new:
+        title: "Crear una cuenta"
+        heading: "Crea tu cuenta"
+        lead: "Lleva un minuto."
+        full_name: "Nombre completo"
+        password_hint: "Al menos %{count} caracteres"
+        role_legend: "Tu rol"
+        role_buyer: "Comprador"
+        role_buyer_hint: "Preparo listas de oferentes."
+        role_approver: "Aprobador"
+        role_approver_hint: "Valido listas de oferentes."
+        role_note: "En una empresa, un administrador asignaría los roles."
+        create: "Crear la cuenta"
+      edit:
+        title: "Cuenta"
+        heading: "Tu cuenta"
+        signed_in_as: "Sesión iniciada como %{email}"
+        full_name: "Nombre completo"
+        new_password: "Nueva contraseña"
+        new_password_hint: "Déjala en blanco si no quieres cambiarla"
+        confirm_password: "Confirma la nueva contraseña"
+        current_password_hint: "Necesaria para confirmar tus cambios"
+        waiting_confirmation: "Pendiente de confirmación para: %{email}"
+        save: "Guardar los cambios"
+        delete_title: "Eliminar la cuenta"
+        delete_text: "Esto elimina tus proyectos y reseñas. No se puede deshacer."
+        delete_button: "Eliminar mi cuenta"
+        delete_confirm: "¿Eliminar tu cuenta y todos tus proyectos? No se puede deshacer."
+    passwords:
+      new:
+        title: "Contraseña olvidada"
+        heading: "¿Olvidaste tu contraseña?"
+        lead: "Te enviaremos por correo un enlace para elegir una nueva."
+        submit: "Enviar el enlace de restablecimiento"
+      edit:
+        title: "Elige una nueva contraseña"
+        heading: "Elige una nueva contraseña"
+        new_password: "Nueva contraseña"
+        password_hint: "Al menos %{count} caracteres"
+        confirm_password: "Confirma la nueva contraseña"
+        submit: "Cambiar mi contraseña"
+
+  flashes:
+    application:
+      not_authorized: "No tienes acceso a eso."
+      not_found: "No encontramos esa página."
+      rate_limited: "Demasiadas solicitudes a la IA. Espera un minuto e inténtalo de nuevo."
+    projects:
+      created_with_materials:
+        one: "Proyecto creado con %{count} material."
+        other: "Proyecto creado con %{count} materiales."
+      created_empty: "Proyecto creado. Añade tus materiales para empezar."
+    items:
+      added:
+        one: "%{count} material añadido."
+        other: "%{count} materiales añadidos."
+      none_found: "No se encontró ningún material. Escribe un material por línea, p. ej. “Ladrillos de arcilla roja; 50000; uds”."
+      updated: "Material actualizado."
+      moved: "Movido a “%{group}”."
+      ungrouped: "Quitado de su grupo."
+      removed: "“%{item}” quitado."
+    item_groups:
+      need_materials: "Añade materiales antes de agruparlos."
+      already_grouping: "Sagasu ya está agrupando estos materiales."
+      grouping_started: "Sagasu está agrupando tus materiales."
+      added: "Grupo “%{title}” añadido."
+      renamed: "Grupo renombrado."
+    group_suppliers:
+      already_searching: "Sagasu ya está buscando para este grupo."
+      searching: "Sagasu está buscando proveedores para “%{title}”."
+      added: "%{name} añadido a “%{title}”."
+      added_to_list: "%{name} añadido a la lista de oferentes."
+      removed: "%{name} quitado de la lista de oferentes."
+      declined: "%{name} rechazado."
+      reason_thanks: " Gracias, tu motivo ayuda a futuras sugerencias."
+    approvals:
+      choose_approver: "Elige quién debe aprobar esta lista de oferentes."
+      sent: "Enviada a %{name} para su aprobación."
+      choose_decision: "Elige Aprobar o Devolver."
+      approved: "“%{title}” aprobado. El comprador ya puede contactar con los oferentes."
+      returned: "“%{title}” devuelto a %{buyer} con tu comentario."
+    reviews:
+      shared_project: "¡Gracias! Tu reseña se comparte con las personas de “%{title}”."
+      shared_organization: "¡Gracias! Tu reseña se comparte con los compradores de toda la organización."
+
+  jobs:
+    group_items:
+      done:
+        one: "%{count} grupo propuesto%{note}. Revísalo y ajústalo."
+        other: "%{count} grupos propuestos%{note}. Revísalos y ajústalos."
+      failed: "La agrupación falló. Inténtalo de nuevo."
+    suggest_suppliers:
+      failed: "Las sugerencias de proveedores fallaron. Inténtalo de nuevo."
+      none: "Ningún proveedor nuevo coincide con “%{group}”. Prueba la búsqueda para añadir uno."
+      done:
+        one: "%{count} proveedor sugerido para “%{group}”%{note}."
+        other: "%{count} proveedores sugeridos para “%{group}”%{note}."
+      offline_note: " (coincidencia sin conexión)"
+    fallback:
+      ai: " por la IA de Sagasu"
+      offline: " con la coincidencia sin conexión de Sagasu"
+
+  js:
+    materials:
+      empty: "Un material por línea"
+      count:
+        one: "%{count} material detectado"
+        other: "%{count} materiales detectados"
+
+  items:
+    quantity_to_confirm: "Cant. por confirmar"
+
+  simple_form:
+    "yes": "Sí"
+    "no": "No"
+    required:
+      text: "obligatorio"
+      mark: "*"
+    error_notification:
+      default_message: "Revisa los problemas de abajo:"
+
+  errors:
+    messages:
+      required_to_return: "es obligatorio para explicar qué cambiar"
+      required_for_project_visibility: "es obligatorio cuando la reseña se limita a un proyecto"
+      already_in_group: "ya está en este grupo"
+      same_project: "debe pertenecer al mismo proyecto"
+      approver_role: "debe tener el rol de aprobador"
+      already_pending: "Esta lista de oferentes ya está pendiente de aprobación"
+      cannot_submit: "Esta lista de oferentes no se puede enviar ahora"

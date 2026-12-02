@@ -11,7 +11,7 @@ class ApprovalDocumentTest < ActiveSupport::TestCase
   end
 
   test "renders a PDF in every UI locale" do
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       bytes = ApprovalDocument.new(@approval, locale: locale).render
       assert bytes.start_with?("%PDF"), "#{locale} should render a PDF"
       assert bytes.bytesize > 1_000, "#{locale} PDF should not be empty"
@@ -33,7 +33,7 @@ class ApprovalDocumentTest < ActiveSupport::TestCase
   end
 
   test "an unknown locale falls back to English" do
-    assert_equal "sagasu-approval-#{@approval.id}-en.pdf", ApprovalDocument.new(@approval, locale: :es).filename
+    assert_equal "sagasu-approval-#{@approval.id}-en.pdf", ApprovalDocument.new(@approval, locale: :de).filename
   end
 
   # Every decided step gets its hanko; a Japanese approver name must print on an EN/FR form too.
@@ -44,7 +44,7 @@ class ApprovalDocumentTest < ActiveSupport::TestCase
     approval = project.submit_for_approval!(approvers: approvers, circuit: "parallel")
     approvers.each { |approver| approval.decide_step!(approver: approver, decision: :approved) }
 
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       bytes = ApprovalDocument.new(approval.reload, locale: locale).render
       assert bytes.start_with?("%PDF"), "#{locale} should render a PDF"
     end
@@ -55,7 +55,7 @@ class ApprovalDocumentTest < ActiveSupport::TestCase
     project = create_ready_project(user: @buyer)
     approval = project.submit_for_approval!(approvers: approvers)
 
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       assert ApprovalDocument.new(approval, locale: locale).render.start_with?("%PDF")
     end
   end

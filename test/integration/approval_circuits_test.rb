@@ -110,7 +110,7 @@ class ApprovalCircuitsTest < ActionDispatch::IntegrationTest
     get project_path(@project)
 
     assert_select "[data-controller=saved-circuit] select[name='approval[saved_circuit_id]']"
-    option = css_select("option[value='#{circuit.id}']").first
+    option = css_select("select[name='approval[saved_circuit_id]'] option[value='#{circuit.id}']").first
     assert_equal "sequential", option["data-circuit"]
     assert_equal [@kenji.id, @marie.id], JSON.parse(option["data-approvers"])
     assert_select "input[name='approval[save_circuit_as]']"

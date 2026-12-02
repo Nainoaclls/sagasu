@@ -1,0 +1,17 @@
+<%# The optional ratings by criterion, inside the review form. f = the review form builder. %>
+<fieldset class="mb-3">
+  <legend class="form-label"><%= t("reviews.form.criteria_legend") %></legend>
+  <p class="form-text mt-0"><%= t("reviews.form.criteria_hint") %></p>
+  <div class="row g-2">
+    <% Review::CRITERIA.each do |key| %>
+      <div class="col-6">
+        <%= label_tag "review_criteria_#{key}", t("reviews.criteria.#{key}"), class: "form-label small mb-1" %>
+        <%= select_tag "review[criteria][#{key}]",
+                       options_for_select([[t("reviews.form.criteria_blank"), ""]] +
+                                          5.downto(1).map { |value| ["#{'★' * value} (#{value})", value] },
+                                          f.object.criterion(key)),
+                       id: "review_criteria_#{key}", class: "form-select form-select-sm" %>
+      </div>
+    <% end %>
+  </div>
+</fieldset>

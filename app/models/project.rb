@@ -1,5 +1,5 @@
 class Project < ApplicationRecord
-  CURRENCIES = %w[JPY USD EUR].freeze
+  CURRENCIES = Country::CURRENCIES
   # Plans and specifications the suppliers get with the request: PDF or image, not too many, not too big
   DOCUMENT_TYPES = %w[application/pdf image/png image/jpeg].freeze
   MAX_DOCUMENTS = 10
@@ -195,6 +195,22 @@ class Project < ApplicationRecord
     end
 
     update!(closed_at: Time.current)
+    # The order is placed: this is when the buyer knows how the supplier did, so they are asked to rate it
+    Notification.notify_coalesced!(user: user, project: self, kind: :review_request) if suppliers_to_review.any?
+  end
+
+  # The suppliers that were awarded a contract on this project and that the owner has not rated since the order
+  # was placed (a review shared with the whole organization counts, it need not be tied to the project)
+  def suppliers_to_review
+    return [] unless closed?
+
+    rated = Review.where(user_id: user_id, created_at: closed_at..).pluck(:supplier_id)
+    awarded_offers.map(&:supplier).uniq.reject { |supplier| rated.include?(supplier.id) }
+  end
+
+  # Where the buyer is asked for reviews: the order is placed (the contract is done), and not put away
+  def review_requested?
+    closed? && !archived?
   end
 
   def reopen_order!

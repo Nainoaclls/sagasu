@@ -1,0 +1,18 @@
+es:
+  approval_circuits:
+    use: "Usar un circuito guardado"
+    none: "— elige tú mismo a los aprobadores —"
+    save_as: "Guardar este circuito como"
+    save_hint: "Opcional: un nombre para encontrar a estos aprobadores, en este orden, la próxima vez. Un circuito con el mismo nombre se reemplaza."
+    manage: "Circuitos guardados"
+    delete: "Olvidar este circuito"
+    delete_confirm: "¿Olvidar el circuito “%{name}”?"
+    flash:
+      deleted: "El circuito “%{name}” se ha olvidado."
+  activerecord:
+    errors:
+      models:
+        approval_circuit:
+          attributes:
+            approver_ids:
+              none: "necesita al menos un aprobador"

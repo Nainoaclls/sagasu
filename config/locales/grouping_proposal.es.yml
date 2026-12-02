@@ -1,0 +1,35 @@
+es:
+  grouping_proposal:
+    title: "Grupos propuestos"
+    ai: "IA"
+    offline: "Coincidencia sin conexión"
+    intro:
+      one: "Sagasu propone 1 grupo. Nada cambia hasta que lo apliques: reemplaza tus grupos actuales."
+      other: "Sagasu propone %{count} grupos. Nada cambia hasta que los apliques: reemplazan tus grupos actuales."
+    loses_suppliers:
+      one: "Se quitaría el 1 proveedor ya elegido en tus grupos."
+      other: "Se quitarían los %{count} proveedores ya elegidos en tus grupos."
+    materials:
+      one: "1 material"
+      other: "%{count} materiales"
+    apply: "Aplicar estos grupos"
+    dismiss: "Conservar mis grupos"
+    confirm:
+      one: "¿Reemplazar tus grupos? El proveedor ya elegido se quitaría de la lista."
+      other: "¿Reemplazar tus grupos? Los %{count} proveedores ya elegidos se quitarían de la lista."
+    flash:
+      applied:
+        one: "1 grupo aplicado."
+        other: "%{count} grupos aplicados."
+      dismissed: "Tus grupos no han cambiado."
+      stale: "Los materiales cambiaron desde esta propuesta. Agrupa de nuevo para obtener otra."
+  jobs:
+    group_items:
+      proposed:
+        one: "Sagasu propone 1 grupo%{note}. Revísalo en la página del proyecto."
+        other: "Sagasu propone %{count} grupos%{note}. Revísalos en la página del proyecto."
+  next_action:
+    review_proposal:
+      title: "Revisa los grupos propuestos"
+      text: "Sagasu propuso otra forma de agrupar tus materiales. Aplícala o conserva tus grupos."
+      button: "Revisar la propuesta"

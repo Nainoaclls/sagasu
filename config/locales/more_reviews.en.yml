@@ -1,0 +1,25 @@
+en:
+  reviews:
+    criteria:
+      quality: "Quality"
+      delivery: "Delivery"
+      communication: "Communication"
+      price: "Price"
+    criteria_count:
+      one: "From 1 verified review"
+      other: "From %{count} verified reviews"
+    demo_badge: "Demo review"
+    form:
+      criteria_legend: "Rate by criterion (optional)"
+      criteria_hint: "Leave a criterion blank if you cannot judge it."
+      criteria_blank: "Not rated"
+  review_requests:
+    title: "Rate your suppliers"
+    hint: "The order is placed: tell your colleagues how the suppliers did. It takes a minute and makes the next search better. Nothing is mandatory."
+    rate: "Rate"
+    rated: "Rated"
+    rating_for: "You are rating this supplier for “%{project}”: your review is kept to the people on that project."
+  notifications:
+    messages:
+      review_request: "“%{project}” is ordered: how did the suppliers do? Rate them"
+      review_reminder: "A week on: have you rated the suppliers of “%{project}”?"

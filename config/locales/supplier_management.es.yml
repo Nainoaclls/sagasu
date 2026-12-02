@@ -1,0 +1,37 @@
+es:
+  supplier_management:
+    new_link: "Añadir un proveedor"
+    edit_link: "Editar la ficha"
+    new:
+      title: "Añadir un proveedor"
+      lead: "Añade una empresa a las fichas de proveedores de Sagasu. Deja lo que no sepas: los datos que faltan se muestran como “por confirmar”."
+    edit:
+      title: "Editar %{name}"
+      lead: "Mantén la ficha al día: la coincidencia de Sagasu y las pruebas que ven los compradores salen de ella."
+    flashes:
+      created: "%{name} añadido a las fichas de proveedores."
+      updated: "Ficha del proveedor actualizada."
+    form:
+      error_notification: "Corrige los campos resaltados."
+      identity: "Empresa"
+      name: "Nombre de la empresa"
+      category: "Materiales principales"
+      erp_vendor_code: "Código de proveedor del ERP"
+      description: "Qué suministra"
+      website: "Sitio web"
+      website_hint: "Una dirección completa que empiece por http:// o https://."
+      where: "Ubicación y entrega"
+      city: "Ciudad"
+      prefecture: "Prefectura"
+      prefecture_hint: "Sirve para el mapa y para la coincidencia de entregas."
+      delivery_areas: "Entrega en"
+      delivery_areas_hint: "Elige prefecturas, o “Todo el país”."
+      capacity: "Capacidad y certificaciones"
+      monthly_capacity: "Capacidad mensual"
+      capacity_unit: "Unidad de capacidad"
+      capacity_unit_hint: "Por ejemplo sacos, toneladas o m²."
+      lead_time_days: "Plazo (días)"
+      certifications: "Certificaciones"
+      certifications_hint: "Sepáralas con comas, por ejemplo JIS A 5210, ISO 9001."
+      missing_hint: "La capacidad, el plazo, las zonas de entrega y las certificaciones son pruebas para los compradores: rellena lo que puedas confirmar."
+      save: "Guardar el proveedor"

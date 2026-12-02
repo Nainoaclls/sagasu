@@ -1,0 +1,23 @@
+<%# After the order: ask the buyer to rate the suppliers that were awarded it (the order panel, owner only).
+    project = the project. Nothing here is mandatory, and rating is done on the supplier's page. %>
+<% awarded = project.awarded_offers.map(&:supplier).uniq %>
+<% pending = project.suppliers_to_review %>
+<% if awarded.any? %>
+  <div class="border-top pt-3 mt-3" id="review-requests">
+    <h3 class="h6 mb-1"><%= icon("fa-star") %> <%= t("review_requests.title") %></h3>
+    <p class="small text-body-secondary mb-2"><%= t("review_requests.hint") %></p>
+    <ul class="list-unstyled small mb-0">
+      <% awarded.each do |supplier| %>
+        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <strong><%= supplier.name %></strong>
+          <% if pending.include?(supplier) %>
+            <%= link_to supplier_path(supplier, project_id: project.id, anchor: "review-form-title"),
+                        class: "btn btn-quiet btn-sm" do %><%= icon("fa-pen-to-square") %> <%= t("review_requests.rate") %><% end %>
+          <% else %>
+            <%= badge(:success, "fa-circle-check", t("review_requests.rated")) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

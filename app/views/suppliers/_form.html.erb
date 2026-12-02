@@ -41,16 +41,28 @@
   <fieldset class="sg-fieldset">
     <legend><%= icon("fa-location-dot") %> <%= t("supplier_management.form.where") %></legend>
     <div class="row g-3">
-      <div class="col-md-6"><%= f.input :city, label: t("supplier_management.form.city"), required: false %></div>
-      <div class="col-md-6">
-        <%= f.input :prefecture, label: t("supplier_management.form.prefecture"), collection: Prefecture::ALL,
-                    include_blank: true, required: false,
-                    hint: t("supplier_management.form.prefecture_hint") %>
+      <div class="col-md-4">
+        <%= f.input :country, label: t("international.form.country"), required: false, include_blank: false,
+                    collection: Country::REGIONS.map { |region|
+                      [Country.region_label(region), Country::ALL.select { |entry| entry.region == region }
+                                                                 .map { |entry| [Country.label(entry.name), entry.name] }]
+                    }, as: :grouped_select, group_method: :last, group_label_method: :first,
+                    hint: t("international.form.country_hint") %>
+      </div>
+      <div class="col-md-4"><%= f.input :city, label: t("supplier_management.form.city"), required: false %></div>
+      <div class="col-md-4">
+        <%# A prefecture in Japan (checked against the list), a state, province or region elsewhere %>
+        <%= f.input :prefecture, label: t("international.form.state"), required: false,
+                    hint: t("international.form.state_hint"),
+                    input_html: { list: "supplier-prefectures", maxlength: 80 } %>
+        <datalist id="supplier-prefectures">
+          <% Prefecture::ALL.each do |prefecture| %><option value="<%= prefecture %>"><% end %>
+        </datalist>
       </div>
     </div>
     <%= f.input :delivery_areas, label: t("supplier_management.form.delivery_areas"),
-                collection: [Supplier::NATIONWIDE] + Prefecture::ALL, required: false,
-                hint: t("supplier_management.form.delivery_areas_hint"),
+                collection: [Supplier::NATIONWIDE] + Country.area_options, required: false,
+                hint: t("international.form.delivery_areas_hint"),
                 input_html: { multiple: true, data: { controller: "tom-select" } } %>
   </fieldset>
 

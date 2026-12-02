@@ -1,0 +1,7 @@
+es:
+  account_preferences:
+    language: "Idioma"
+    follow_device: "Seguir este dispositivo"
+    language_hint: "Se usa en todos los dispositivos desde los que inicies sesión y en los correos que Sagasu te envía."
+    email_notifications: "Enviarme mis notificaciones por correo"
+    email_hint: "Una copia de lo que muestra la campana, cuando el correo está configurado en este Sagasu. La campana funciona igualmente."

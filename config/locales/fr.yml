@@ -89,6 +89,7 @@ fr:
       english: "English"
       french: "Français"
       japanese: "日本語"
+      spanish: "Español"
     toast:
       dismiss: "Fermer le message"
     ai_working:

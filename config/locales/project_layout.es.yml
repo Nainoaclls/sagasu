@@ -1,0 +1,37 @@
+es:
+  project_layout:
+    toggle: "Mostrar u ocultar el grupo “%{title}”"
+    more: "+%{count} más"
+    no_suppliers: "Aún sin proveedores"
+    nav_label: "Ir a un grupo"
+    expand_all: "Expandir todo"
+    collapse_all: "Contraer todo"
+    key_facts: "Datos clave"
+    details: "Detalles"
+    to_review:
+      one: "%{count} por revisar"
+      other: "%{count} por revisar"
+    to_confirm_count:
+      one: "%{count} por confirmar"
+      other: "%{count} por confirmar"
+    sections:
+      all_grouped: "Todo agrupado"
+      ungrouped:
+        one: "%{count} sin agrupar"
+        other: "%{count} sin agrupar"
+      groups:
+        one: "%{count} grupo"
+        other: "%{count} grupos"
+    materials:
+      edit_label: "Editar “%{item}”"
+      edit_title: "Editar material"
+      edit_lead: "Corrige la descripción, la cantidad o la unidad. Su grupo no cambia."
+      description: "Material"
+      quantity: "Cantidad"
+      unit: "Unidad"
+      erp_code: "Código del ERP"
+      save: "Guardar"
+    blocks:
+      selected: "En la lista de oferentes"
+      to_review: "Sugerencias por revisar"
+      declined: "Sugerencias rechazadas"

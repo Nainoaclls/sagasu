@@ -8,6 +8,7 @@ class SuppliersController < ApplicationController
     # Suppliers the company no longer works with only when asked for, and never in the list to add to a group
     show_inactive = params[:inactive] == "1" && params[:item_group_id].blank?
     suppliers = show_inactive ? policy_scope(Supplier) : policy_scope(Supplier).active
+    suppliers = suppliers.in_region(params[:region])
     @suppliers = suppliers.filter_by(query: params[:query], category: params[:category],
                                      area: params[:area], certification: params[:certification],
                                      max_lead_time: params[:max_lead_time])
@@ -25,7 +26,7 @@ class SuppliersController < ApplicationController
     @supplier = Supplier.find(params[:id])
     authorize @supplier
     load_supplier_reviews(@supplier)
-    @review = Review.new(rating: 4, visibility: "organization", ai_usable: true)
+    @review = new_review
     @map_suppliers = @supplier.latitude.present? && @supplier.longitude.present? ? [@supplier] : []
   end
 
@@ -64,8 +65,20 @@ class SuppliersController < ApplicationController
 
   private
 
+  # Coming from "rate your suppliers" (?project_id=), the review is for that project and kept to its people;
+  # otherwise it is shared with the organization
+  def new_review
+    @rated_project = policy_scope(Project).find_by(id: params[:project_id]) if params[:project_id].present?
+    if @rated_project
+      Review.new(rating: 4, visibility: "project", project: @rated_project, ai_usable: true)
+    else
+      Review.new(rating: 4, visibility: "organization", ai_usable: true)
+    end
+  end
+
   def supplier_params
     params.require(:supplier).permit(:name, :category, :description, :website, :erp_vendor_code, :city, :prefecture,
+                                     :country,
                                      :monthly_capacity, :capacity_unit, :lead_time_days, :certifications_text,
                                      :contact_name, :email, :phone, :active, delivery_areas: [])
   end

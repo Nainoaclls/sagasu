@@ -1,0 +1,64 @@
+es:
+  purchasing:
+    title: "Resumen de compras"
+    lead: "Lo adjudicado frente a los presupuestos, con quién, y cuánto tarda cada paso. Solo tus propios proyectos."
+    empty: "Aún no hay nada adjudicado en este periodo: las cifras aparecen cuando se adjudica un contrato."
+    link: "Resumen de compras"
+    period:
+      label: "Periodo"
+      all: "Todo el tiempo"
+      12m: "Últimos 12 meses"
+      90d: "Últimos 90 días"
+    pipeline:
+      title: "Cómo van los proyectos"
+      draft: "Borradores"
+      returned: "Devueltos"
+      pending_approval: "Pendientes de aprobación"
+      in_progress: "En curso"
+      ordered: "Pedido realizado"
+    spend:
+      title: "Adjudicado"
+      awards:
+        one: "1 adjudicación"
+        other: "%{count} adjudicaciones"
+      other_currencies: "Abajo solo se cuentan las adjudicaciones en %{currency}: los importes en otras monedas nunca se convierten."
+    budget:
+      title: "Frente a los presupuestos"
+      summary:
+        one: "%{awarded} adjudicados frente a %{budget} de presupuesto (1 proyecto)."
+        other: "%{awarded} adjudicados frente a %{budget} de presupuesto (%{count} proyectos)."
+      over: "%{amount} por encima."
+      under: "%{amount} por debajo."
+      over_count:
+        one: "1 proyecto supera su presupuesto."
+        other: "%{count} proyectos superan su presupuesto."
+      project: "Proyecto"
+      budget_col: "Presupuesto"
+      awarded_col: "Adjudicado"
+      partial: "grupos aún abiertos"
+      none: "Ningún proyecto adjudicado tiene presupuesto en esta moneda."
+    category:
+      title: "Por categoría"
+    suppliers:
+      title: "Principales proveedores"
+      supplier: "Proveedor"
+      awards: "Adjudicaciones"
+      total: "Importe"
+    time:
+      title: "Cuánto se tarda"
+      hint: "Mediana de los proyectos del periodo."
+      approval: "Del envío a la decisión"
+      reply: "De la invitación enviada a la oferta recibida"
+      award: "De la decisión a la adjudicación"
+      days: "%{days} días"
+      cases:
+        one: "(1 caso)"
+        other: "(%{count} casos)"
+      reply_rate: "Invitaciones respondidas"
+      of_invitations:
+        one: "de 1 invitación"
+        other: "de %{count} invitaciones"
+      fastest: "Más rápidos en responder"
+      fast_row:
+        one: "%{name}: %{days} días (1 respuesta)"
+        other: "%{name}: %{days} días (%{count} respuestas)"

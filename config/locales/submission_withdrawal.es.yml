@@ -1,0 +1,18 @@
+es:
+  submission_withdrawal:
+    button: "Retirar el envío"
+    confirm: "¿Retirar esta lista de oferentes de %{name}? Vuelve a ser un borrador y %{name} dejará de verla."
+  approvals:
+    statuses:
+      withdrawn: "Retirada"
+  flashes:
+    approvals:
+      withdrawn: "Envío retirado. La lista de oferentes vuelve a ser un borrador."
+      cannot_withdraw: "Es demasiado tarde para retirarla: el aprobador ya decidió."
+  projects:
+    index:
+      activity:
+        withdrawn: "%{actor} retiró %{project}"
+  project_activities:
+    events:
+      withdrawn: "%{actor} retiró el envío"

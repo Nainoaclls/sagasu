@@ -1,0 +1,4 @@
+es:
+  rfq_invitations:
+    show:
+      language: "Idioma del mensaje"

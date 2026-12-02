@@ -47,7 +47,7 @@ class LocalesTest < ActionDispatch::IntegrationTest
     project.submit_for_approval!(approver: approver)
     supplier = project.selected_group_suppliers.first.supplier
 
-    %w[fr ja].each do |locale|
+    %w[fr ja es].each do |locale|
       get locale_path(locale)
       sign_in_as buyer
       [projects_path, project_path(project), suppliers_path, supplier_path(supplier), new_project_path].each do |path|

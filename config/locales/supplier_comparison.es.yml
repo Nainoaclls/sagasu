@@ -1,0 +1,26 @@
+es:
+  supplier_comparison:
+    link: "Comparar"
+    title: "Comparar proveedores · %{group}"
+    heading: "Comparar proveedores para “%{group}”"
+    lead: "Proveedores aún en juego para este grupo, lado a lado. Lo que falta se marca como “por confirmar”; solo las reseñas verificadas cuentan para la valoración."
+    back: "Volver a %{project}"
+    caption: "Comparación de los proveedores de %{group}"
+    criterion: "Criterio"
+    not_enough: "Añade al menos dos proveedores a este grupo (o pide sugerencias a Sagasu) para compararlos."
+    no_area: "la zona del proyecto"
+    unverified:
+      one: "+%{count} reseña sin verificar"
+      other: "+%{count} reseñas sin verificar"
+    rows:
+      status: "¿En tu lista?"
+      location: "Ubicación"
+      delivery: "Entrega en %{area}"
+      reviews: "Reseñas"
+    status:
+      selected: "En la lista de oferentes"
+      suggested: "Sugerido por la IA"
+      manual: "Añadido a mano"
+    delivers:
+      "yes": "Sí"
+      "no": "No figura"

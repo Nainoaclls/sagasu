@@ -1,0 +1,19 @@
+es:
+  palette:
+    open: "Buscar"
+    close: "Cerrar la búsqueda"
+    shortcut: "Ctrl K"
+    title: "Búsqueda rápida"
+    placeholder: "Encuentra un proyecto, una página o una acción…"
+    loading: "Cargando…"
+    results: "%{count} resultados"
+    search_suppliers: "Buscar proveedores para “%{query}”"
+    go_to: "Ir a"
+    projects: "Proyectos"
+    pages:
+      new_project: "Nuevo proyecto"
+      projects: "Todos los proyectos"
+      suppliers: "Proveedores"
+      approvals: "Aprobaciones"
+      notifications: "Notificaciones"
+      account: "Cuenta"

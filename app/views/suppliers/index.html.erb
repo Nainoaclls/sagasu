@@ -31,8 +31,14 @@
       </div>
       <div class="col-md-3">
         <%= f.label :area, t("suppliers.index.area_label"), class: "visually-hidden" %>
-        <%= f.select :area, Prefecture::ALL, { include_blank: t("suppliers.index.any_area"), selected: params[:area] },
+        <%= f.select :area, Country.area_options, { include_blank: t("suppliers.index.any_area"), selected: params[:area] },
                      class: "form-select", data: { controller: "tom-select", action: "change->autosubmit#now" } %>
+      </div>
+      <div class="col-md-3">
+        <%= f.label :region, t("international.region.label"), class: "visually-hidden" %>
+        <%= f.select :region, Country::REGIONS.map { |region| [Country.region_label(region), region] },
+                     { include_blank: t("international.region.any"), selected: params[:region] },
+                     class: "form-select", data: { action: "change->autosubmit#now" } %>
       </div>
     </div>
     <div class="row g-2 mt-0">
@@ -75,7 +81,8 @@
               <span class="sg-group-icon" aria-hidden="true"><%= icon(MaterialCategory.icon(supplier.category)) %></span>
               <div class="min-w-0">
                 <h2 class="h6 mb-1"><%= link_to supplier.name, supplier, class: "sg-stretched", data: { turbo_frame: "_top" } %>
-                  <% unless supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %></h2>
+                  <% unless supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %>
+                  <% if supplier.demo? %><%= badge(:info, "fa-flask", t("international.demo.badge")) %><% end %></h2>
                 <p class="sg-caption mb-0"><%= supplier.category_label %></p>
               </div>
             </div>

@@ -1,0 +1,32 @@
+es:
+  projects:
+    show:
+      more_actions: "Más"
+  next_action:
+    eyebrow: "Siguiente paso"
+    working: "Trabajando…"
+    add_materials:
+      title: "Añade tus materiales"
+      text: "Pega la lista del cliente o añade las líneas una a una."
+      button: "Añadir materiales"
+    grouping:
+      title: "La IA está agrupando tus materiales"
+      text: "Tarda unos segundos; la página se actualiza sola."
+    group:
+      title: "Agrupa tus materiales"
+      text: "Deja que la IA los ordene en grupos de compra. Después puedes editar los grupos."
+      button: "Agrupar con IA"
+    ungrouped:
+      title: "Ubica los materiales restantes"
+      text:
+        one: "1 material todavía no está en un grupo."
+        other: "%{count} materiales todavía no están en un grupo."
+      button: "Ver los materiales"
+    pick_suppliers:
+      title: "Elige tus proveedores"
+      text: "Abre un grupo y selecciona los proveedores a los que invitar a ofertar."
+      button: "Ir a los grupos"
+    send:
+      title: "Enviar a aprobación"
+      text: "Todo está listo: elige un aprobador y envía la lista de oferentes."
+      button: "Ir a la lista de oferentes"

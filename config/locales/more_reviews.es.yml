@@ -1,0 +1,25 @@
+es:
+  reviews:
+    criteria:
+      quality: "Calidad"
+      delivery: "Entrega"
+      communication: "Comunicación"
+      price: "Precio"
+    criteria_count:
+      one: "De 1 reseña verificada"
+      other: "De %{count} reseñas verificadas"
+    demo_badge: "Reseña de demostración"
+    form:
+      criteria_legend: "Valorar por criterio (opcional)"
+      criteria_hint: "Deja un criterio en blanco si no puedes juzgarlo."
+      criteria_blank: "Sin valorar"
+  review_requests:
+    title: "Valora a tus proveedores"
+    hint: "El pedido está realizado: cuéntales a tus compañeros cómo respondieron los proveedores. Lleva un minuto y mejora la próxima búsqueda. Nada es obligatorio."
+    rate: "Valorar"
+    rated: "Valorado"
+    rating_for: "Estás valorando a este proveedor para “%{project}”: tu reseña queda reservada a las personas de ese proyecto."
+  notifications:
+    messages:
+      review_request: "“%{project}” está pedido: ¿cómo respondieron los proveedores? Valóralos"
+      review_reminder: "Una semana después: ¿has valorado a los proveedores de “%{project}”?"

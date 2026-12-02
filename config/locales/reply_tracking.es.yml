@@ -1,0 +1,58 @@
+es:
+  reply_tracking:
+    states:
+      replied: "Respondió"
+      late: "Con retraso"
+      waiting: "En espera"
+      declined: "Declinó"
+      not_sent: "Sin contactar"
+    summary:
+      title: "Cómo van los proveedores"
+      late_hint:
+        one: "1 proveedor no ha respondido a tiempo: ábrelo para enviarle un recordatorio."
+        other: "%{count} proveedores no han respondido a tiempo: abre cada uno para enviarle un recordatorio."
+    due:
+      label: "Responder antes del"
+      save: "Guardar la fecha"
+    reminded_ago: "recordatorio hace %{time}"
+    reminder:
+      title: "Recordar a este proveedor"
+      due: "Respuesta esperada antes del %{date}."
+      no_due: "No hay fecha de respuesta: un proveedor cuenta como tardío tras 7 días."
+      mark: "Envié el recordatorio"
+    actions:
+      decline: "Marcar como declinado"
+      reopen: "Reabrir"
+    flash:
+      bad_date: "Elige una fecha a partir de hoy."
+      due_set: "Se pide a los proveedores que respondan antes del %{date}."
+      due_cleared: "Ya no hay fecha de respuesta."
+      declined: "%{name} marcado como declinado."
+      reopened: "%{name} vuelve a estar entre los proveedores de los que se espera respuesta."
+      reminded: "Recordatorio a %{name} anotado."
+  rfq_invitations:
+    reminder_subject: "Recordatorio: solicitud de cotización %{rfq_reference} — %{project_title}"
+    reminder_body: |
+      Hola %{supplier_name}:
+
+      Todavía no hemos recibido su respuesta a nuestra solicitud de cotización.
+
+      Referencia: %{rfq_reference}
+      Proyecto: %{project_title}
+
+      ¿Podrían enviarnos su precio y plazo de entrega lo antes posible? Si no pueden participar, basta con una breve nota.
+
+      Un cordial saludo,
+      %{buyer_name}
+    reminder_body_due: |
+      Hola %{supplier_name}:
+
+      Todavía no hemos recibido su respuesta a nuestra solicitud de cotización.
+
+      Referencia: %{rfq_reference}
+      Proyecto: %{project_title}
+
+      ¿Podrían enviarnos su precio y plazo de entrega antes del %{due_date}? Si no pueden participar, basta con una breve nota.
+
+      Un cordial saludo,
+      %{buyer_name}

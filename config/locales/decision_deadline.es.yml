@@ -1,0 +1,40 @@
+es:
+  decision_deadline:
+    form_label: "Decisión esperada antes del"
+    form_hint: "Opcional. Los aprobadores la ven y se te avisa cuando pasa."
+    wanted_by: "Decisión esperada antes del %{date}"
+    overdue:
+      one: "1 día de retraso"
+      other: "%{count} días de retraso"
+    remind: "Recordar a %{names}"
+    reminded_ago: "Aprobadores avisados hace %{time}. Puedes volver a avisarles mañana."
+    delegate:
+      summary: "Pasar esta decisión a un compañero"
+      label: "Compañero"
+      button: "Pasar"
+      confirm: "¿Pasar esta decisión? El compañero decidirá y tú dejarás de ver esta lista de oferentes."
+      hint: "Una decisión se puede pasar una sola vez: el compañero decide."
+    flash:
+      reminded: "Recordatorio enviado a %{names}."
+      too_soon: "Los aprobadores ya recibieron un recordatorio en las últimas 24 horas."
+      delegated: "Pasada a %{name}."
+  project_activities:
+    events:
+      delegated: "%{actor} pasó la decisión a %{approver}"
+  errors:
+    messages:
+      cannot_delegate: "Esta decisión no se puede pasar a ese compañero (ya se pasó, o ya está en el circuito)."
+  todo:
+    open_project: "Abrir el proyecto"
+    decision_late_html: "%{project} sigue esperando a %{names}."
+  notifications:
+    messages:
+      reminder: "%{actor} te recuerda que decidas sobre “%{project}”"
+      delegated: "%{actor} pasó la decisión sobre “%{project}” a un compañero"
+  activerecord:
+    errors:
+      models:
+        approval:
+          attributes:
+            decision_due_on:
+              past: "no puede estar en el pasado"

@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   root to: "pages#home" # 1, 2
 
   # UI language switch (navbar); the choice is kept in a cookie
-  get "locale/:locale" => "locales#update", as: :locale, constraints: { locale: /en|fr|ja/ }
+  get "locale/:locale" => "locales#update", as: :locale, constraints: { locale: /en|fr|ja|es/ }
 
   get "up" => "rails/health#show", as: :rails_health_check
 

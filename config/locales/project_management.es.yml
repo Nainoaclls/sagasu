@@ -1,0 +1,16 @@
+es:
+  project_management:
+    copy_title: "%{title} (copia)"
+    actions:
+      edit: "Editar los detalles"
+      duplicate: "Duplicar"
+      delete: "Eliminar"
+      delete_confirm: "¿Eliminar “%{title}”? Se quitarán sus materiales y grupos. No se puede deshacer."
+    edit:
+      title: "Editar el proyecto"
+      lead: "Cambia la necesidad, el cliente o el presupuesto. Los materiales y los grupos se editan en la página del proyecto."
+      save: "Guardar los cambios"
+    flashes:
+      updated: "Proyecto actualizado."
+      deleted: "Proyecto “%{title}” eliminado."
+      duplicated: "Proyecto duplicado. Se copiaron los materiales y los grupos; elige de nuevo los proveedores."

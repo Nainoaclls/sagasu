@@ -35,6 +35,7 @@ en:
       english: "English"
       french: "Français"
       japanese: "日本語"
+      spanish: "Español"
     toast:
       dismiss: "Dismiss message"
     ai_working:

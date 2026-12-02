@@ -1,0 +1,18 @@
+es:
+  project_archive:
+    archive: "Guardar (archivar)"
+    confirm: "¿Guardar “%{title}”? Sale de tus listas y de tus pendientes, y no se borra nada: puedes recuperarlo desde la lista de archivados."
+    unarchive: "Recuperarlo"
+    banner: "Este proyecto se guardó el %{date}. Está fuera de tus listas."
+    listing: "Proyectos archivados"
+    back: "Volver a tus proyectos"
+    none: "Ningún proyecto está guardado."
+    show_archived:
+      one: "1 proyecto archivado"
+      other: "%{count} proyectos archivados"
+    flash:
+      archived: "“%{title}” se ha guardado. Vuelve a encontrarlo en la lista de archivados."
+      unarchived: "El proyecto vuelve a estar en tus listas."
+  errors:
+    messages:
+      cannot_archive: "Un proyecto no se puede guardar mientras los aprobadores lo esperan."

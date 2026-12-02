@@ -11,7 +11,12 @@ module Ai
     TIMEOUT = 20 # seconds the buyer waits for the model at most
 
     # What the plain reader looks for (see #local_fields)
-    CURRENCY_MARKS = { "JPY" => /¥|￥|円|yen|JPY/i, "USD" => /\$|USD|dollars?/i, "EUR" => /€|EUR|euros?/i }.freeze
+    CURRENCY_MARKS = {
+      "JPY" => /¥|￥|円|yen|JPY/i, "USD" => /\$|USD|dollars?/i, "EUR" => /€|EUR|euros?/i,
+      "GBP" => /£|GBP|pounds?/i
+    }.merge(Country::CURRENCIES.excluding("JPY", "USD", "EUR", "GBP").to_h { |code| [code, /\b#{code}\b/] }).freeze
+    # The other currencies are recognised only as upper-case codes ("AED 12,000"): "try" or "pen" are words
+    OTHER_CODES = Country::CURRENCIES.excluding("JPY", "USD", "EUR", "GBP").join("|").freeze
     NUMBER = /\d{1,3}(?:[ ,  ]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/
     # "12月25日" is a date, not 25 days (hence the lookbehind); "valid 30 days" is not a lead time
     DURATION = /(?<![月\d])(\d+)\s*(?:(?:business|working|calendar)\s+)?(days?|jours?|営業日|日間|日|weeks?|semaines?|週間)/i
@@ -78,8 +83,9 @@ module Ai
       man = @text.match(/(#{NUMBER})\s*万\s*円/)
       return amount(man[1]) * 10_000 if man
 
-      match = @text.match(/(?:¥|￥|JPY|USD|EUR|\$|€)\s*(#{NUMBER})/i) ||
-              @text.match(/(#{NUMBER})\s*(?:円|yen|JPY|USD|EUR|dollars?|euros?|€)/i)
+      before = /(?:¥|￥|£|\$|€|(?i:JPY|USD|EUR|GBP)|\b(?:#{OTHER_CODES}))\s*(#{NUMBER})/
+      after = /(#{NUMBER})\s*(?:円|(?i:yen|JPY|USD|EUR|GBP|dollars?|euros?|pounds?)|€|£|\b(?:#{OTHER_CODES})\b)/
+      match = @text.match(before) || @text.match(after)
       amount(match[1]) if match && amount(match[1]).positive?
     end
 

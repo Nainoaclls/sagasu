@@ -33,7 +33,7 @@
         <nav class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="<%= t("rfq_invitations.show.language") %>">
           <span class="small text-body-secondary"><%= icon("fa-language") %> <%= t("rfq_invitations.show.language") %></span>
           <% { "ja" => t("shared.locale_switcher.japanese"), "en" => t("shared.locale_switcher.english"),
-               "fr" => t("shared.locale_switcher.french") }.each do |code, name| %>
+               "fr" => t("shared.locale_switcher.french"), "es" => t("shared.locale_switcher.spanish") }.each do |code, name| %>
             <%= link_to name, approval_rfq_invitation_path(@approval, @supplier, lang: code),
                         class: "btn btn-sm #{@language == code ? 'btn-primary' : 'btn-outline-primary'}",
                         "aria-current": (@language == code ? "true" : nil), lang: code %>

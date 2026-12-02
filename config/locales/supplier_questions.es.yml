@@ -1,0 +1,38 @@
+es:
+  notifications:
+    messages:
+      supplier_question: "Un proveedor hizo una pregunta en “%{project}”"
+  supplier_questions:
+    title: "Preguntas de los proveedores"
+    open:
+      one: "1 por responder"
+      other: "%{count} por responder"
+    answer_label: "Tu respuesta"
+    answer_placeholder: "Tu respuesta"
+    share: "Compartir la respuesta con todos los proveedores invitados (sin decir quién preguntó), para que las ofertas sigan siendo comparables"
+    answer: "Responder"
+    shared_badge: "Compartida con todos"
+    private_badge: "Solo para él"
+    flash:
+      shared: "Respondida. Todos los proveedores invitados pueden leerla."
+      private: "Respondida. Solo el proveedor que preguntó puede leerla."
+      empty: "Escribe primero una respuesta."
+  supplier_reply:
+    questions:
+      title: "Preguntas y respuestas"
+      hint: "Pregunte al comprador lo que la solicitud no diga. Una respuesta que importe a todos se comparte con todos los proveedores invitados, sin decir quién preguntó."
+      yours: "Su pregunta"
+      private: "solo para usted"
+      waiting: "Esperando la respuesta del comprador"
+      none: "Aún no hay preguntas."
+      ask_label: "Su pregunta"
+      ask: "Enviar mi pregunta"
+      sending: "Enviando…"
+      sent: "Gracias, su pregunta se envió al comprador."
+  activerecord:
+    errors:
+      models:
+        supplier_question:
+          attributes:
+            base:
+              too_many: "Puede hacer %{count} preguntas: espere las respuestas."

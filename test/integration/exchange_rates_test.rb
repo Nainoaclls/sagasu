@@ -47,9 +47,9 @@ class ExchangeRatesTest < ActionDispatch::IntegrationTest
       assert_not project.valid?, "#{bad} should be refused"
       assert project.errors.added?(:exchange_rates, :not_a_rate, currency: "USD")
     end
-    project = Project.new(user: @buyer, title: "x", exchange_rates: { "GBP" => "180" })
+    project = Project.new(user: @buyer, title: "x", exchange_rates: { "XYZ" => "180" })
     assert_not project.valid?
-    assert project.errors.added?(:exchange_rates, :unknown_currency, currency: "GBP")
+    assert project.errors.added?(:exchange_rates, :unknown_currency, currency: "XYZ")
   end
 
   test "changing the budget currency forgets the rates, which meant something else" do

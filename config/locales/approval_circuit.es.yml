@@ -1,0 +1,23 @@
+es:
+  approval_circuit:
+    form:
+      approvers_hint: "Uno o varios aprobadores; en secuencia, el orden es el que elijas."
+      circuit_label: "Circuito de aprobación"
+      parallel: "En paralelo: todos deciden a la vez"
+      sequential: "En secuencia: cada aprobador pasa el relevo al siguiente"
+    queue:
+      waiting:
+        one: "1 envío espera a otro aprobador antes que tú."
+        other: "%{count} envíos esperan a otro aprobador antes que tú."
+    flash:
+      step_approved: "Tu aprobación queda registrada. El envío sigue esperando a los demás aprobadores."
+    steps:
+      waiting: "Esperando al aprobador anterior"
+      pending: "Por decidir"
+      approved: "Aprobado"
+      returned: "Devuelto"
+      skipped: "Omitido"
+  errors:
+    messages:
+      invalid_circuit: "Elige al menos un aprobador (distintos, con el rol de aprobador)."
+      not_your_turn: "Este paso no espera tu decisión."
