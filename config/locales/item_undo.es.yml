@@ -1,0 +1,7 @@
+es:
+  item_undo:
+    message: "“%{item}” quitado."
+    button: "Deshacer"
+    restoring: "Restaurando…"
+    restored: "“%{item}” ha vuelto."
+    expired: "Ya no se puede deshacer. Añade el material de nuevo."

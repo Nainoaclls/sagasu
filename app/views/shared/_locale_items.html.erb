@@ -1,7 +1,7 @@
-<%# The three language links (current one marked); used by the language switcher and the account menu.
+<%# The language links (current one marked); used by the language switcher and the account menu.
     class_name = extra CSS classes for each link. The choice is stored in a cookie by LocalesController. %>
 <% { en: t("shared.locale_switcher.english"), fr: t("shared.locale_switcher.french"),
-     ja: t("shared.locale_switcher.japanese") }.each do |locale, name| %>
+     ja: t("shared.locale_switcher.japanese"), es: t("shared.locale_switcher.spanish") }.each do |locale, name| %>
   <li>
     <%= link_to locale_path(locale), class: "dropdown-item #{class_name} #{'active' if I18n.locale == locale}",
                 "aria-current": (I18n.locale == locale ? "true" : nil) do %>

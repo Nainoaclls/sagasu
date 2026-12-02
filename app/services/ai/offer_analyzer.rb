@@ -21,6 +21,9 @@ module Ai
     Observation = Struct.new(:supplier, :kind, :text, keyword_init: true)
     Analysis = Struct.new(:summary, :observations, :questions, :status, :run, keyword_init: true)
 
+    # The language the model is asked to write in, by interface locale
+    LANGUAGE_NAMES = { "en" => "English", "fr" => "French", "ja" => "Japanese", "es" => "Spanish" }.freeze
+
     # Not enough to compare: fewer than two offers with a price
     class NotEnoughOffers < StandardError; end
 
@@ -56,7 +59,7 @@ module Ai
 
     def payload
       @payload ||= {
-        language: { "en" => "English", "fr" => "French", "ja" => "Japanese" }.fetch(@locale, "English"),
+        language: LANGUAGE_NAMES.fetch(@locale, "English"),
         group: @item_group.title,
         materials: @item_group.items.map do |item|
           [item.description, item.quantity&.to_s, item.unit_of_measure].compact.join(" ")

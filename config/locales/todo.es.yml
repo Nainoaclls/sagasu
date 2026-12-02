@@ -1,0 +1,19 @@
+es:
+  todo:
+    title: "Pendientes"
+    empty: "Estás al día."
+    review: "Revisar"
+    continue: "Continuar"
+    open_queue: "Abrir la cola"
+    send_invitations: "Enviar invitaciones"
+    approvals:
+      one: "1 lista de oferentes espera tu decisión."
+      other: "%{count} listas de oferentes esperan tu decisión."
+    returned_html: "%{project} fue devuelto por %{approver}."
+    invitations_html: "Invita a los proveedores de %{project}."
+    invitations_progress: "%{sent} de %{total} invitaciones enviadas"
+    send_reminders: "Enviar recordatorios"
+    late_html: "Los proveedores de %{project} no han respondido."
+    late_count:
+      one: "1 proveedor va con retraso."
+      other: "%{count} proveedores van con retraso."

@@ -1,0 +1,16 @@
+es:
+  offers:
+    reading:
+      summary: "Pega la respuesta del proveedor"
+      label: "El correo o mensaje del proveedor"
+      placeholder: "Pega aquí la respuesta: Sagasu busca el precio, el plazo y las condiciones."
+      button: "Leer la respuesta"
+      reading: "Leyendo…"
+      privacy: "Solo se lee este texto, nada más de tu proyecto. No se guarda nada hasta que guardes la oferta."
+      by_ai: "Leída por Sagasu (IA)."
+      offline: "Leída por el lector simple de Sagasu (sin conexión): solo encuentra importes y duraciones."
+      check: "Comprueba cada campo antes de guardar. Rellenado:"
+      found: "Sagasu rellenó la oferta a partir de la respuesta. Compruébala y guárdala."
+      nothing: "No encontré ningún precio ni plazo en este texto. Rellena la oferta a mano."
+      empty: "Primero pega la respuesta del proveedor."
+      needs_javascript: "Leer una respuesta requiere JavaScript. Rellena la oferta a mano."

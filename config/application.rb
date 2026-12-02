@@ -29,8 +29,8 @@ module Sagasu
     # Sagasu's first users are buyers in Tokyo
     config.time_zone = "Tokyo"
 
-    # UI in English, French and Japanese; English stays the default
-    config.i18n.available_locales = %i[en fr ja]
+    # UI in English, French, Japanese and Spanish; English stays the default
+    config.i18n.available_locales = %i[en fr ja es]
     config.i18n.default_locale = :en
     # E-mail copies of notifications are off until SMTP is configured and this is switched on
     config.x.mail_notifications = ENV["SAGASU_MAIL_NOTIFICATIONS"] == "1"

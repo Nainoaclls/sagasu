@@ -37,7 +37,7 @@ class InvitationLanguageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "御中"
     assert_select "nav[aria-label='Message language'] a[aria-current=true]", text: "日本語"
-    assert_select "nav[aria-label='Message language'] a", 3
+    assert_select "nav[aria-label='Message language'] a", 4
   end
 
   test "the buyer switches language, and the copy text and the mail link follow" do

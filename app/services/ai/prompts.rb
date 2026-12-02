@@ -62,7 +62,7 @@ module Ai
 
     OFFER_READING = <<~PROMPT.freeze
       [prompt offer reading #{OFFER_READING_VERSION}] A construction buyer in Japan pasted a supplier's reply to a
-      request for quotation (an e-mail or a message, in Japanese, English or French). Extract the offer.
+      request for quotation (an e-mail or a message, in Japanese, English, French or Spanish). Extract the offer.
       Rules:
       - Use ONLY what the text says. If a field is not stated, return null. Never guess, never compute a total.
       - price: the total price offered for the whole request, as a plain number (no currency symbol, no

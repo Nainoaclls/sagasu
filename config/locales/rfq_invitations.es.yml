@@ -1,0 +1,43 @@
+es:
+  rfq_invitations:
+    default_reference: "RFQ"
+    subject: "Solicitud de cotización %{rfq_reference} — %{project_title}"
+    body: |
+      Hola %{supplier_name}:
+
+      Les invitamos a ofertar en la siguiente solicitud de cotización.
+
+      Referencia: %{rfq_reference}
+      Proyecto: %{project_title}
+
+      Materiales solicitados:
+      %{material_list}
+
+      Les rogamos que respondan con su mejor precio y plazo de entrega.
+
+      Un cordial saludo,
+      %{buyer_name}
+    index:
+      title: "Invitaciones a proveedores"
+      back: "%{title}"
+      intro: "La lista de oferentes de “%{title}” está aprobada. Contacta con cada proveedor con el texto de la instantánea congelada y luego márcalo como enviado."
+      no_email: "Sin dirección de correo registrada"
+      sent_at: "Enviada el %{date}"
+      open: "Invitación"
+    show:
+      title: "Invitación para %{name}"
+      back: "Todas las invitaciones"
+      message: "Texto de la invitación (de la instantánea de aprobación congelada)"
+      subject_label: "Asunto:"
+      copy: "Copiar el texto"
+      copied: "¡Copiado!"
+      actions: "Contactar con el proveedor"
+      mailto: "Abrir en mi aplicación de correo"
+      mailto_unavailable: "Añade una dirección de correo en la ficha del proveedor para usar el botón de correo."
+      no_email: "Sin dirección de correo registrada: contacta con este proveedor de otra forma."
+      approval_pdf: "Formulario de aprobación (PDF)"
+      mark_sent: "Marcar como enviada"
+    flash:
+      sent: "%{name} marcado como contactado."
+    project:
+      link: "Contactar con los proveedores (invitaciones de RFQ)"

@@ -1,0 +1,52 @@
+es:
+  project_dossier:
+    title: "Expediente del proyecto"
+    link: "Expediente completo (PDF)"
+    prices_hidden: "Esta copia omite las ofertas recibidas: las ofertas y los precios pertenecen solo al propietario del proyecto."
+    labels:
+      client: "Cliente"
+      area: "Zona de entrega"
+      budget: "Presupuesto"
+      buyer: "Comprador"
+      generated_on: "Generado el"
+    status:
+      draft: "BORRADOR"
+      pending_approval: "PENDIENTE DE APROBACIÓN"
+      approved: "APROBADO"
+      returned: "DEVUELTO"
+    approval:
+      heading: "Aprobación"
+      bidder_list: "Lista de oferentes tal como se envió"
+      circuit:
+        parallel: "Circuito en paralelo"
+        sequential: "Circuito en secuencia"
+      status:
+        pending: "pendiente"
+        approved: "aprobada"
+        returned: "devuelta"
+        withdrawn: "retirada"
+      steps:
+        waiting: "esperando al aprobador anterior"
+        pending: "por decidir"
+        approved: "aprobado"
+        returned: "devuelto"
+        skipped: "omitido"
+    offers:
+      heading: "Ofertas recibidas"
+      awarded: "ADJUDICADA"
+      lead_time_value:
+        one: "%{count} día"
+        other: "%{count} días"
+      columns:
+        supplier: "Proveedor"
+        price: "Precio"
+        currency: "Moneda"
+        lead_time: "Plazo"
+        status: "Estado"
+        conditions: "Condiciones"
+    timeline:
+      heading: "Cronología"
+    messages:
+      heading: "Conversación"
+    footer:
+      generated_at: "Generado el %{time}"

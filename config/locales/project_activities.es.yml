@@ -1,0 +1,27 @@
+es:
+  project_activities:
+    show:
+      link: "Conversación"
+      link_count: "Conversación (%{count})"
+      title: "Conversación · %{project}"
+      back: "Volver a %{project}"
+      heading: "Conversación del proyecto"
+      lead: "Lo que pasó en este proyecto y lo que se dijo, de más antiguo a más reciente. Las ejecuciones de la IA muestran qué se ejecutó y cómo terminó, nunca los prompts."
+      list_label: "Historial y mensajes del proyecto"
+      model: "Modelo: %{model}"
+    events:
+      created: "%{actor} creó el proyecto"
+      grouping: "%{actor} inició la agrupación de los materiales con IA"
+      suggestion: "%{actor} pidió sugerencias de proveedores para “%{group}”"
+      suggestion_no_group: "%{actor} pidió sugerencias de proveedores para un grupo que luego se eliminó"
+      submitted: "%{actor} envió la lista de oferentes a %{approver} para su aprobación"
+      step_approved: "%{actor} aprobó su paso del circuito de aprobación"
+      approved: "%{actor} aprobó la lista de oferentes"
+      returned: "%{actor} devolvió la lista de oferentes"
+      invited: "%{actor} contactó con %{supplier} (invitación de RFQ)"
+      awarded: "%{actor} adjudicó el contrato a %{supplier}"
+    ai_status:
+      running: "En curso"
+      succeeded: "Hecho por la IA"
+      fallback: "Coincidencia sin conexión"
+      failed: "Falló"

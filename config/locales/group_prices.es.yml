@@ -1,0 +1,14 @@
+es:
+  group_prices:
+    legend: "Precio por grupo (opcional)"
+    hint: "Rellena todos los grupos o ninguno. Entonces se suma el total, y el comprador puede adjudicar solo algunos de los grupos."
+    award_legend: "Adjudicar estos grupos a este proveedor"
+    awarded_for: "Adjudicado para %{groups}: %{amount}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            group_prices:
+              invalid: "deben ser importes, como 120000"
+              incomplete: "deben indicar un precio para cada grupo, o ninguno"

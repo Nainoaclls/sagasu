@@ -74,7 +74,7 @@ class ProductionHardeningTest < ActionDispatch::IntegrationTest
   end
 
   test "the wording of the limit exists in the three languages" do
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       assert I18n.exists?("flashes.application.too_many_attempts", locale), locale
     end
   end

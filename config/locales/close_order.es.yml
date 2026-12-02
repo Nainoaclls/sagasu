@@ -1,0 +1,24 @@
+es:
+  close_order:
+    title: "Pedido y presupuesto"
+    placed: "Pedido realizado"
+    awarded_html: "Contrato adjudicado a <strong>%{name}</strong> por <strong>%{amount}</strong>."
+    gauge_label: "%{amount} del presupuesto de %{budget}"
+    over: "%{amount} por encima del presupuesto"
+    left: "Quedan %{amount}"
+    no_budget: "El proyecto no tiene presupuesto, así que no hay con qué comparar el contrato."
+    other_currency: "La oferta no está en %{currency}, la moneda del presupuesto: no se compara (no se adivina ningún tipo de cambio)."
+    none_yet: "Aún no se ha adjudicado ningún contrato. Adjudícalo desde la página de un proveedor cuando lleguen las ofertas."
+    place: "Marcar el pedido como realizado"
+    confirm: "¿Marcar el pedido con %{name} como realizado? El proyecto queda terminado y Sagasu deja de pedirte invitaciones y respuestas."
+    placed_on: "Pedido realizado el %{date}."
+    reopen: "Reabrir"
+    flash:
+      placed: "Pedido marcado como realizado."
+      reopened: "El pedido vuelve a estar abierto."
+  project_activities:
+    events:
+      ordered: "%{actor} realizó el pedido con %{supplier}"
+  errors:
+    messages:
+      cannot_place_order: "El pedido se puede realizar cuando el contrato esté adjudicado."

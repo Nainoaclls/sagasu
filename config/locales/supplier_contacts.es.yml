@@ -1,0 +1,12 @@
+es:
+  supplier_contacts:
+    form:
+      legend: "Contacto"
+      contact_name: "Persona de contacto"
+      email: "Correo de contacto"
+      email_hint: "Una sola dirección: se usa para el enlace mailto de la invitación tras la aprobación."
+      phone: "Teléfono"
+    show:
+      contact_name: "Persona de contacto"
+      email: "Correo electrónico"
+      phone: "Teléfono"

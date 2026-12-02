@@ -1,0 +1,39 @@
+es:
+  offers:
+    section:
+      title: "Oferta recibida"
+      awarded: "Adjudicada"
+      award: "Adjudicar el contrato a este proveedor"
+      award_confirm: "¿Adjudicar el contrato a %{name}? Esto reemplaza cualquier adjudicación anterior."
+      award_needs_price: "Añade el precio ofertado para poder adjudicar el contrato a este proveedor."
+    form:
+      price: "Precio ofertado"
+      currency: "Moneda"
+      currency_blank: "La misma que el presupuesto del proyecto"
+      lead_time_days: "Plazo (días)"
+      comment: "Comentario"
+      document: "Cotización (PDF)"
+      document_hint: "Opcional, solo PDF, 10 MB como máximo."
+      document_open: "Abrir la cotización (PDF)"
+      document_attached: "Archivo actual: %{name}: elige otro para reemplazarlo."
+      save: "Guardar la oferta"
+    index:
+      price_to_confirm: "precio por confirmar"
+    comparison:
+      offer: "Oferta recibida"
+      budget_share: "%{share} del presupuesto del proyecto"
+      offered_lead_time: "Plazo ofertado"
+      cheapest: "Precio más bajo"
+      fastest: "Plazo más corto"
+    flash:
+      saved: "Oferta de %{name} guardada."
+      awarded: "Contrato adjudicado a %{name}."
+      needs_price: "Una oferta necesita un precio antes de poder adjudicar el contrato."
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            document:
+              pdf_only: "debe ser un PDF"
+              too_big: "debe pesar 10 MB o menos"

@@ -17,7 +17,7 @@ class PurchaseOrderDocumentTest < ActiveSupport::TestCase
   end
 
   test "renders a PDF in every UI locale" do
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       bytes = PurchaseOrderDocument.new(@offer, locale: locale).render
       assert bytes.start_with?("%PDF"), "#{locale} should render a PDF"
       assert bytes.bytesize > 1_000, "#{locale} PDF should not be empty"

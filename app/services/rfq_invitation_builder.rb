@@ -6,7 +6,7 @@ class RfqInvitationBuilder
   class MissingMaterialList < StandardError; end
 
   # The languages an invitation can be written in (the texts live in the rfq_invitations locales)
-  LANGUAGES = %w[ja en fr].freeze
+  LANGUAGES = %w[ja en fr es].freeze
 
   # The supplier's own language: Japanese for suppliers in Japan, English otherwise
   def self.default_language(supplier)

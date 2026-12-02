@@ -1,0 +1,49 @@
+es:
+  rfq_invitations:
+    reply_line: "También puede responder en línea, sin cuenta: %{url}"
+  notifications:
+    messages:
+      supplier_replied: "Un proveedor respondió en “%{project}”"
+  supplier_reply:
+    language: "Idioma"
+    title: "Solicitud de cotización — %{project}"
+    lead: "%{buyer} solicita una cotización a %{supplier}. No hace falta cuenta: envíe su oferta abajo."
+    request: "La solicitud"
+    reference: "Referencia"
+    due: "Responda antes del"
+    materials: "Materiales solicitados"
+    received: "Su respuesta se recibió el %{date}. Puede corregirla abajo hasta que se adjudique el pedido."
+    received_closed: "Su respuesta se recibió el %{date}. Gracias."
+    declined_notice: "Usted indicó al comprador que no puede cotizar. Si eso cambia, envíe su oferta abajo."
+    closed: "Esta solicitud ya no admite respuestas. Gracias."
+    private_note: "Esta página es privada para usted. Por favor, no comparta el enlace."
+    form:
+      title: "Su oferta"
+      hint: "El precio y el plazo de entrega son lo que el comprador compara. Se agradece una cotización en PDF (hasta 10 MB)."
+      send: "Enviar mi oferta"
+      update: "Actualizar mi oferta"
+    decline:
+      button: "No podemos cotizar"
+      confirm: "¿Indicar al comprador que no puede cotizar esta solicitud?"
+    flash:
+      saved: "Gracias, su oferta se envió al comprador."
+      declined: "Gracias, se informó al comprador de que no puede cotizar."
+    gone:
+      title: "Este enlace no es válido"
+      text: "El enlace es incorrecto o ya no existe. Pida al comprador que lo envíe de nuevo."
+    limited:
+      title: "Demasiados intentos"
+      text: "Espere unos minutos e inténtelo de nuevo."
+    buyer:
+      title: "Enlace de respuesta"
+      hint: "El proveedor responde en una página privada, sin cuenta. Se añade al final del texto. Cualquiera que tenga este enlace puede responder en nombre de este proveedor."
+      copy: "Copiar el enlace"
+      preview: "Abrir como lo ve el proveedor"
+      via_link: "Enviada por el proveedor desde su enlace el %{date}"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            price:
+              needed: "es necesario para enviar su oferta"

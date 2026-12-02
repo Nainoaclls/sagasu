@@ -1,0 +1,9 @@
+es:
+  supplier_filters:
+    certification_label: "Certificación"
+    any_certification: "Cualquier certificación"
+    lead_time_label: "Plazo de entrega"
+    any_lead_time: "Cualquier plazo"
+    within_days:
+      one: "En %{count} día"
+      other: "En %{count} días"

@@ -14,7 +14,7 @@ class ProjectDossierTest < ActiveSupport::TestCase
   end
 
   test "renders a PDF in every UI locale, prices included for the owner" do
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       bytes = ProjectDossier.new(@project, include_prices: true, locale: locale).render
       assert bytes.start_with?("%PDF"), "#{locale} should render a PDF"
       assert bytes.bytesize > 2_000, "#{locale} dossier should cover several sections"
@@ -23,7 +23,7 @@ class ProjectDossierTest < ActiveSupport::TestCase
 
   # The approver's copy: same dossier, amounts left out
   test "renders a PDF without prices in every UI locale" do
-    %w[en fr ja].each do |locale|
+    %w[en fr ja es].each do |locale|
       bytes = ProjectDossier.new(@project, include_prices: false, locale: locale).render
       assert bytes.start_with?("%PDF"), "#{locale} should render a PDF"
     end

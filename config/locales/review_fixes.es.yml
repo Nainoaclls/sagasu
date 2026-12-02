@@ -1,0 +1,6 @@
+es:
+  projects:
+    bidder_list:
+      empty_groups:
+        one: "1 grupo todavía no tiene proveedor en la lista. Puedes enviar igualmente, o elegir uno antes."
+        other: "%{count} grupos todavía no tienen proveedor en la lista. Puedes enviar igualmente, o elegir algunos antes."

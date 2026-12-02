@@ -39,7 +39,7 @@ class RfqInvitationBuilderTest < ActiveSupport::TestCase
 
   test "renders subject and body in every locale" do
     builder = RfqInvitationBuilder.new(approval: @approval, supplier: @supplier)
-    %i[en fr ja].each do |locale|
+    %i[en fr ja es].each do |locale|
       I18n.with_locale(locale) do
         assert builder.subject.present?
         assert_includes builder.body, @supplier.name

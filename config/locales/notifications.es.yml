@@ -1,0 +1,21 @@
+es:
+  notifications:
+    bell: "Notificaciones"
+    title: "Notificaciones"
+    lead: "Lo que pasó en tus proyectos: envíos que te esperan, decisiones, retiradas y mensajes nuevos."
+    list_label: "Notificaciones, las más recientes primero"
+    mark_all_read: "Marcar todo como leído"
+    new: "Nueva"
+    empty: "Todavía nada. Aquí aparecerán los envíos, las decisiones y las retiradas."
+    someone: "Alguien"
+    messages:
+      submitted: "%{actor} te envió “%{project}” para su aprobación"
+      approved: "%{actor} aprobó “%{project}”"
+      returned: "%{actor} devolvió “%{project}” con un comentario"
+      withdrawn: "%{actor} retiró “%{project}”"
+      message: "%{actor} escribió en la conversación de “%{project}”"
+      message_bot: "Sagasu respondió a tu pregunta sobre “%{project}”"
+    flashes:
+      all_read: "Todas las notificaciones marcadas como leídas."
+    mailer:
+      open: "Abrir en Sagasu"

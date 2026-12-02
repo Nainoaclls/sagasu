@@ -33,8 +33,10 @@ class Item < ApplicationRecord
 
     number = BigDecimal(value.to_s)
     number = number.to_i if number.frac.zero?
-    fr = locale.to_s == "fr"
-    ActiveSupport::NumberHelper.number_to_delimited(number, delimiter: fr ? " " : ",", separator: fr ? "," : ".")
+    # French and Spanish: space before thousands, comma for decimals ("47 000", which the parser reads back)
+    comma_decimal = %w[fr es].include?(locale.to_s)
+    ActiveSupport::NumberHelper.number_to_delimited(number, delimiter: comma_decimal ? " " : ",",
+                                                            separator: comma_decimal ? "," : ".")
   rescue ArgumentError
     value.to_s
   end

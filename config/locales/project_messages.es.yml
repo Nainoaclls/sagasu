@@ -1,0 +1,5 @@
+es:
+  project_messages:
+    thread:
+      placeholder: "Escribe un mensaje a las personas que participan en este proyecto…"
+      send: "Enviar"

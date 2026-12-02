@@ -1,0 +1,36 @@
+es:
+  approval_document:
+    title: "Formulario de aprobación de ofertas"
+    status:
+      pending: "ENVIADO A APROBACIÓN"
+      approved: "APROBADO"
+      returned: "DEVUELTO"
+    labels:
+      project: "Proyecto"
+      buyer: "Comprador"
+      client: "Cliente"
+      area: "Zona de entrega"
+      budget: "Presupuesto"
+      submitted_at: "Enviado el"
+      buyer_comment: "Comentario del comprador"
+      materials: "Materiales"
+      selected_suppliers: "Proveedores seleccionados"
+    columns:
+      description: "Descripción"
+      quantity: "Cant."
+      unit: "Unidad"
+      supplier: "Proveedor"
+      origin: "Origen"
+      strengths: "Puntos fuertes"
+      to_confirm: "Por confirmar"
+    origin:
+      ai: "Sugerencia de la IA"
+      manual: "Manual"
+    decision:
+      heading: "Decisión"
+      pending: "Esperando la decisión de: %{names}."
+      approved: "Aprobado"
+      returned: "Devuelto"
+    footer:
+      generated_at: "Generado el %{time}"
+    link: "Formulario de aprobación (PDF)"

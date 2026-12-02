@@ -1,0 +1,29 @@
+es:
+  purchase_order:
+    title: "Orden de compra"
+    link: "Orden de compra (PDF)"
+    labels:
+      project: "Proyecto"
+      rfq: "RFQ"
+      rfq_value: "Aprobación n.º %{id} del %{date}"
+      buyer: "Comprador"
+      issued_on: "Emitida el"
+      supplier: "Proveedor"
+      supplier_name: "Nombre"
+      address: "Dirección"
+      contact: "Contacto"
+      terms: "Condiciones"
+      price: "Precio"
+      lead_time: "Plazo propuesto"
+      lead_time_value:
+        one: "%{count} día"
+        other: "%{count} días"
+      awarded_on: "Adjudicada el"
+      conditions: "Condiciones de la oferta"
+      buyer_approval: "Aprobación del comprador"
+    columns:
+      description: "Descripción"
+      quantity: "Cant."
+      unit: "Unidad"
+    footer:
+      generated_at: "Generado el %{time}"

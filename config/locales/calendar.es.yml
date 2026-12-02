@@ -1,0 +1,9 @@
+es:
+  calendar:
+    link: "Añadir al calendario"
+    none: "No hay ninguna fecha que añadir a un calendario."
+    event:
+      decision: "Decisión esperada: %{project}"
+      decision_text: "La lista de oferentes espera una decisión en Sagasu."
+      answers: "Respuestas de proveedores esperadas: %{project}"
+      answers_text: "La fecha en que se pidió a los proveedores que respondieran."
