@@ -1,0 +1,19 @@
+<%# The supplier's track record on the projects the reader may open (SupplierScorecard): counts and a median,
+    never a project name or a price. scorecard = the SupplierScorecard %>
+<section class="card card-body mb-4" aria-labelledby="scorecard-title" id="scorecard">
+  <h2 id="scorecard-title" class="h5 mb-1"><%= icon("fa-chart-simple") %> <%= t("supplier_scorecard.title") %></h2>
+  <p class="sg-caption mb-3"><%= t("supplier_scorecard.hint") %></p>
+  <% if scorecard.any? %>
+    <dl class="sg-facts">
+      <%= supplier_fact(t("supplier_scorecard.invited"), t("supplier_scorecard.times", count: scorecard.invited)) %>
+      <%= supplier_fact(t("supplier_scorecard.answered"),
+                        (scorecard.answer_rate && t("supplier_scorecard.answered_value", count: scorecard.answered, rate: scorecard.answer_rate))) %>
+      <%= supplier_fact(t("supplier_scorecard.declined"), t("supplier_scorecard.times", count: scorecard.declined)) %>
+      <%= supplier_fact(t("supplier_scorecard.reply_days"),
+                        (scorecard.reply_days && t("supplier_scorecard.days", days: number_with_precision(scorecard.reply_days, precision: 1, strip_insignificant_zeros: true)))) %>
+      <%= supplier_fact(t("supplier_scorecard.won"), t("supplier_scorecard.won_value", won: scorecard.won, count: scorecard.quoted)) %>
+    </dl>
+  <% else %>
+    <p class="sg-empty-compact mb-0"><%= t("supplier_scorecard.empty") %></p>
+  <% end %>
+</section>

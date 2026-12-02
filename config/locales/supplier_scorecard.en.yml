@@ -1,0 +1,20 @@
+en:
+  supplier_scorecard:
+    title: "Track record"
+    hint: "From the invitations and offers of the projects you can open. Counts only: no project or price is shown."
+    empty: "This supplier has not been invited on any project you can open yet."
+    invited: "Invited"
+    answered: "Answered with an offer"
+    declined: "Declined"
+    reply_days: "Usual time to answer"
+    won: "Contracts won"
+    times:
+      one: "1 time"
+      other: "%{count} times"
+    answered_value:
+      one: "1 time (%{rate}%)"
+      other: "%{count} times (%{rate}%)"
+    days: "%{days} days (median)"
+    won_value:
+      one: "%{won} of 1 priced offer"
+      other: "%{won} of %{count} priced offers"

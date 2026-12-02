@@ -1,0 +1,20 @@
+ja:
+  supplier_scorecard:
+    title: "取引実績"
+    hint: "あなたが閲覧できるプロジェクトの見積依頼と見積から集計しています。件数のみで、プロジェクト名や価格は表示されません。"
+    empty: "このサプライヤーは、あなたが閲覧できるプロジェクトでまだ見積依頼を受けていません。"
+    invited: "見積依頼"
+    answered: "見積の回答"
+    declined: "辞退"
+    reply_days: "通常の回答日数"
+    won: "受注した契約"
+    times:
+      one: "1回"
+      other: "%{count}回"
+    answered_value:
+      one: "1回(%{rate}%)"
+      other: "%{count}回(%{rate}%)"
+    days: "%{days}日(中央値)"
+    won_value:
+      one: "価格付き見積1件中 %{won}件"
+      other: "価格付き見積%{count}件中 %{won}件"

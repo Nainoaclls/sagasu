@@ -1,0 +1,20 @@
+fr:
+  supplier_scorecard:
+    title: "Historique"
+    hint: "D'après les invitations et les offres des projets que vous pouvez ouvrir. Uniquement des chiffres : aucun projet ni prix n'est montré."
+    empty: "Ce fournisseur n'a encore été invité sur aucun projet que vous pouvez ouvrir."
+    invited: "Invité"
+    answered: "A répondu par une offre"
+    declined: "A décliné"
+    reply_days: "Délai de réponse habituel"
+    won: "Contrats gagnés"
+    times:
+      one: "1 fois"
+      other: "%{count} fois"
+    answered_value:
+      one: "1 fois (%{rate} %)"
+      other: "%{count} fois (%{rate} %)"
+    days: "%{days} jours (médiane)"
+    won_value:
+      one: "%{won} sur 1 offre chiffrée"
+      other: "%{won} sur %{count} offres chiffrées"
