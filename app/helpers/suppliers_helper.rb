@@ -27,6 +27,15 @@ module SuppliersHelper
     t("reviews.author.colleague")
   end
 
+  # The average of each criterion over the given reviews (only those that rated it): [[key, average, count], …],
+  # in the order of Review::CRITERIA, left out when nobody rated it
+  def criteria_averages(reviews)
+    Review::CRITERIA.filter_map do |key|
+      scores = reviews.filter_map { |review| review.criterion(key) }
+      [key, scores.sum.fdiv(scores.size), scores.size] if scores.any?
+    end
+  end
+
   # Defense in depth on top of the model validation: only http(s) URLs become links
   def safe_external_url(url)
     url if url.to_s.match?(%r{\Ahttps?://[^\s<>"]+\z}i)

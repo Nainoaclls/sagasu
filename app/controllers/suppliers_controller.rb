@@ -26,7 +26,7 @@ class SuppliersController < ApplicationController
     @supplier = Supplier.find(params[:id])
     authorize @supplier
     load_supplier_reviews(@supplier)
-    @review = Review.new(rating: 4, visibility: "organization", ai_usable: true)
+    @review = new_review
     @map_suppliers = @supplier.latitude.present? && @supplier.longitude.present? ? [@supplier] : []
   end
 
@@ -64,6 +64,17 @@ class SuppliersController < ApplicationController
   end
 
   private
+
+  # Coming from "rate your suppliers" (?project_id=), the review is for that project and kept to its people;
+  # otherwise it is shared with the organization
+  def new_review
+    @rated_project = policy_scope(Project).find_by(id: params[:project_id]) if params[:project_id].present?
+    if @rated_project
+      Review.new(rating: 4, visibility: "project", project: @rated_project, ai_usable: true)
+    else
+      Review.new(rating: 4, visibility: "organization", ai_usable: true)
+    end
+  end
 
   def supplier_params
     params.require(:supplier).permit(:name, :category, :description, :website, :erp_vendor_code, :city, :prefecture,

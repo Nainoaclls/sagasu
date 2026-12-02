@@ -25,7 +25,9 @@ class NotificationsController < ApplicationController
   def destination_for(notification)
     project = notification.project
     return project_activity_path(project, anchor: "composer") if notification.message? && policy(project).activity?
-    return followup_destination(project) if notification.about_invitations? && policy(project).show?
+    if (notification.about_invitations? || notification.about_reviews?) && policy(project).show?
+      return followup_destination(project)
+    end
     return project_path(project) if policy(project).show?
 
     current_user.approver? ? approvals_path : projects_path

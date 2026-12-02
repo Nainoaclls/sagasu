@@ -1,0 +1,25 @@
+ja:
+  reviews:
+    criteria:
+      quality: "品質"
+      delivery: "納期"
+      communication: "対応"
+      price: "価格"
+    criteria_count:
+      one: "確認済みレビュー1件より"
+      other: "確認済みレビュー%{count}件より"
+    demo_badge: "デモのレビュー"
+    form:
+      criteria_legend: "項目ごとに評価(任意)"
+      criteria_hint: "判断できない項目は空欄のままにしてください。"
+      criteria_blank: "評価しない"
+  review_requests:
+    title: "サプライヤーを評価する"
+    hint: "発注が完了しました。サプライヤーの対応を同僚に共有しましょう。1分ほどで済み、次の検索が良くなります。必須ではありません。"
+    rate: "評価する"
+    rated: "評価済み"
+    rating_for: "「%{project}」のためにこのサプライヤーを評価しています。レビューはそのプロジェクトの関係者だけに公開されます。"
+  notifications:
+    messages:
+      review_request: "「%{project}」を発注しました。サプライヤーの対応はいかがでしたか?評価してください"
+      review_reminder: "1週間経ちました。「%{project}」のサプライヤーを評価しましたか?"

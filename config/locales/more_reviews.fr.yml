@@ -1,0 +1,25 @@
+fr:
+  reviews:
+    criteria:
+      quality: "Qualité"
+      delivery: "Livraison"
+      communication: "Communication"
+      price: "Prix"
+    criteria_count:
+      one: "D'après 1 avis vérifié"
+      other: "D'après %{count} avis vérifiés"
+    demo_badge: "Avis de démo"
+    form:
+      criteria_legend: "Noter par critère (facultatif)"
+      criteria_hint: "Laissez un critère vide si vous ne pouvez pas en juger."
+      criteria_blank: "Non noté"
+  review_requests:
+    title: "Notez vos fournisseurs"
+    hint: "La commande est passée : dites à vos collègues comment les fournisseurs s'en sont sortis. Cela prend une minute et améliore la prochaine recherche. Rien n'est obligatoire."
+    rate: "Noter"
+    rated: "Noté"
+    rating_for: "Vous notez ce fournisseur pour « %{project} » : votre avis reste réservé aux personnes de ce projet."
+  notifications:
+    messages:
+      review_request: "« %{project} » est commandé : comment les fournisseurs se sont-ils comportés ? Notez-les"
+      review_reminder: "Une semaine plus tard : avez-vous noté les fournisseurs de « %{project} » ?"
