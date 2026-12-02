@@ -148,7 +148,9 @@ class SupplierCsvImport
   # "masonry" or "Masonry & bricks": either names the category; anything else stays as written (and is refused)
   def category_key(value)
     text = value.to_s.strip.downcase
-    MaterialCategory.keys.find { |key| key == text || MaterialCategory.label(key).downcase == text } || value
+    MaterialCategory.keys.find do |key|
+      key == text || MaterialCategory.labels_for(key).map(&:downcase).include?(text)
+    end || value
   end
 
   # What makes a line the same supplier as another: the vendor code, or the name with the e-mail

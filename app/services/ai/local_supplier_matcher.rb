@@ -40,9 +40,9 @@ module Ai
     end
 
     def reason(supplier)
-      parts = ["Specialises in #{supplier.category_label.downcase}"]
+      parts = ["Specialises in #{supplier.category_label(locale: :en).downcase}"]
       parts << "delivers to #{@area}" if supplier.delivers_to?(@area)
-      parts << "reports #{supplier.capacity_label}" if supplier.capacity_label
+      parts << "reports #{supplier.capacity_label(locale: :en)}" if supplier.capacity_label
       parts << "quotes #{supplier.lead_time_days}-day lead times" if supplier.lead_time_days
       "#{parts.to_sentence}."
     end
@@ -51,7 +51,7 @@ module Ai
       [
         "Based in #{supplier.location}",
         ("Delivers to #{@area}" if supplier.delivers_to?(@area)),
-        ("Capacity: #{supplier.capacity_label}" if supplier.capacity_label),
+        ("Capacity: #{supplier.capacity_label(locale: :en)}" if supplier.capacity_label),
         ("Lead time: #{supplier.lead_time_days} days" if supplier.lead_time_days),
         ("Certified: #{supplier.certifications.first(2).join(', ')}" if supplier.certifications.any?)
       ].compact.first(4)

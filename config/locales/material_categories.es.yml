@@ -1,0 +1,16 @@
+es:
+  material_categories:
+    masonry: "Albañilería y ladrillos"
+    concrete: "Hormigón y cemento"
+    steel: "Acero estructural y armaduras"
+    timber: "Madera"
+    insulation: "Aislamiento"
+    roofing: "Cubiertas e impermeabilización"
+    glazing: "Ventanas y acristalamiento"
+    electrical: "Electricidad"
+    plumbing: "Fontanería"
+    hvac: "Climatización"
+    finishes: "Acabados interiores"
+    aggregates: "Áridos y movimiento de tierras"
+    other: "Otros materiales"
+    per_month: "%{amount} %{unit} / mes"
