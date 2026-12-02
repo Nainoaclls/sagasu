@@ -24,7 +24,10 @@ class Supplier < ApplicationRecord
   # One address a mailto: link can carry — no address lists or header tricks.
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :email, format: { without: /[\r\n,;?&#]/ }, allow_blank: true
-  validates :prefecture, inclusion: { in: Prefecture::ALL }, allow_blank: true
+  validates :country, inclusion: { in: Country.names }
+  # A prefecture is a fixed list in Japan; elsewhere it is the state, province or region, written as it is
+  validates :prefecture, inclusion: { in: Prefecture::ALL }, allow_blank: true, if: :in_japan?
+  validates :prefecture, length: { maximum: 80 }, unless: :in_japan?
   validate :known_delivery_areas
 
   # A blank vendor code is "no code": the unique index only covers real codes.
@@ -32,15 +35,24 @@ class Supplier < ApplicationRecord
   before_validation { self.delivery_areas = delivery_areas.compact_blank.uniq }
 
   pg_search_scope :search_text,
-                  against: { name: "A", category: "B", city: "B", prefecture: "B", description: "C" },
+                  against: { name: "A", category: "B", city: "B", prefecture: "B", country: "C", description: "C" },
                   using: { tsearch: { prefix: true, any_word: true } }
 
   scope :in_category, ->(category) { category.present? ? where(category: category) : all }
+  # An area is a prefecture of Japan or a country. A supplier delivers there when it is based there, says so, or
+  # delivers "Nationwide" in the country the area belongs to (Japan for every prefecture).
   scope :delivering_to, lambda { |area|
     next all if area.blank?
 
-    where("prefecture = :area OR :area = ANY(delivery_areas) OR :nation = ANY(delivery_areas)",
-          area: area, nation: NATIONWIDE)
+    where("prefecture = :area OR country = :area OR :area = ANY(delivery_areas) " \
+          "OR (:nation = ANY(delivery_areas) AND country = :home)",
+          area: area, nation: NATIONWIDE, home: Country.home_of(area))
+  }
+  # Made-up suppliers of the demo set (see DemoWorld): they carry a "Demo" mark and can be removed in one go
+  scope :demo, -> { where(demo: true) }
+  scope :in_region, lambda { |region|
+    names = Country::ALL.select { |entry| entry.region == region }.map(&:name)
+    names.any? ? where(country: names) : all
   }
   scope :certified, ->(certification) { certification.present? ? where("? = ANY(certifications)", certification) : all }
   # A supplier with no known lead time is not "fast": it stays out until the buyer confirms it.
@@ -77,14 +89,25 @@ class Supplier < ApplicationRecord
     self.certifications = text.to_s.split(/[,;\n]/).map(&:strip).compact_blank.uniq
   end
 
+  # "Koto, Tokyo" in Japan; abroad the country is named too ("Madrid, Comunidad de Madrid, España")
   def location
-    [city, prefecture].compact_blank.join(", ").presence || country
+    place = [city, prefecture, (country_label unless in_japan?)].compact_blank.uniq.join(", ")
+    place.presence || country_label
+  end
+
+  def in_japan?
+    country == Country::HOME
+  end
+
+  def country_label
+    Country.label(country)
   end
 
   def delivers_to?(area)
     return false if area.blank?
 
-    prefecture == area || delivery_areas.include?(area) || delivery_areas.include?(NATIONWIDE)
+    prefecture == area || country == area || delivery_areas.include?(area) ||
+      (delivery_areas.include?(NATIONWIDE) && country == Country.home_of(area))
   end
 
   def capacity_label
@@ -111,7 +134,7 @@ class Supplier < ApplicationRecord
   private
 
   def known_delivery_areas
-    unknown = delivery_areas - Prefecture::ALL - [NATIONWIDE]
+    unknown = delivery_areas - Country.area_options - [NATIONWIDE]
     errors.add(:delivery_areas, :inclusion) if unknown.any?
   end
 

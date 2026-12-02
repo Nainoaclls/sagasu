@@ -27,7 +27,9 @@ class InvitationLanguageTest < ActionDispatch::IntegrationTest
 
   test "the language follows the supplier's country" do
     assert_equal "ja", RfqInvitationBuilder.default_language(@supplier)
-    assert_equal "en", RfqInvitationBuilder.default_language(Supplier.new(country: "France"))
+    assert_equal "fr", RfqInvitationBuilder.default_language(Supplier.new(country: "France"))
+    assert_equal "es", RfqInvitationBuilder.default_language(Supplier.new(country: "Mexico"))
+    assert_equal "en", RfqInvitationBuilder.default_language(Supplier.new(country: "Germany"))
     assert_equal "en", RfqInvitationBuilder.default_language(Supplier.new(country: nil))
   end
 
@@ -50,14 +52,25 @@ class InvitationLanguageTest < ActionDispatch::IntegrationTest
     assert_select "a[href*='mailto:'][href*='Request%20for%20quotation']"
   end
 
-  test "a supplier outside Japan defaults to English; an unknown language falls back to the default" do
-    @supplier.update!(country: "France")
+  test "a supplier in a country with no invitation language of its own gets English; an unknown language falls back" do
+    @supplier.update!(country: "Germany")
 
     get approval_rfq_invitation_path(@approval, @supplier)
     assert_includes response.body, "Hello"
 
     get approval_rfq_invitation_path(@approval, @supplier, lang: "xx")
     assert_includes response.body, "Hello"
+  end
+
+  test "a supplier in France gets French and one in Mexico gets Spanish, whatever the buyer's screen" do
+    @supplier.update!(country: "France")
+    get approval_rfq_invitation_path(@approval, @supplier)
+    assert_includes response.body, "Bonjour"
+
+    @supplier.update!(country: "Mexico")
+    get approval_rfq_invitation_path(@approval, @supplier)
+    assert_includes response.body, "Hola"
+    assert_select "nav[aria-label='Message language'] a[aria-current=true]", text: "Español"
   end
 
   test "the language bar is translated" do

@@ -8,9 +8,10 @@ class RfqInvitationBuilder
   # The languages an invitation can be written in (the texts live in the rfq_invitations locales)
   LANGUAGES = %w[ja en fr es].freeze
 
-  # The supplier's own language: Japanese for suppliers in Japan, English otherwise
+  # The supplier's own language: Japanese in Japan, Spanish in Spain and Latin America, French in France and
+  # Belgium, English everywhere else (see Country)
   def self.default_language(supplier)
-    supplier.country.to_s.casecmp?("Japan") ? "ja" : "en"
+    Country.language_of(supplier.country)
   end
 
   # locale: the language of the text; nil follows the current language at the time the text is built

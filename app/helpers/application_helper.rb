@@ -1,4 +1,7 @@
 module ApplicationHelper
+  # The signs people know; the other currencies are written with their code
+  CURRENCY_SIGNS = { "JPY" => "¥", "USD" => "$", "EUR" => "€", "GBP" => "£" }.freeze
+
   # Bootstrap 5.3 badge tones (subtle background + emphasis text keep WCAG AA contrast)
   BADGE_TONES = {
     neutral: "bg-secondary-subtle text-secondary-emphasis",
@@ -38,8 +41,12 @@ module ApplicationHelper
   def money(amount, currency)
     return t("helpers.money_not_set") if amount.blank?
 
-    unit = { "JPY" => "¥", "USD" => "$", "EUR" => "€" }.fetch(currency, "")
-    number_to_currency(amount, unit: unit, precision: currency == "JPY" ? 0 : 2)
+    # A currency without a well-known sign is written with its code ("1,200.00 AED"), never with a wrong sign
+    sign = CURRENCY_SIGNS[currency]
+    precision = Country::ZERO_DECIMAL.include?(currency) ? 0 : 2
+    return number_to_currency(amount, unit: sign, precision: precision) if sign || currency.blank?
+
+    "#{number_with_precision(amount, precision: precision, delimiter: ',')} #{currency}"
   end
 
   def flash_toasts

@@ -8,6 +8,7 @@ class SuppliersController < ApplicationController
     # Suppliers the company no longer works with only when asked for, and never in the list to add to a group
     show_inactive = params[:inactive] == "1" && params[:item_group_id].blank?
     suppliers = show_inactive ? policy_scope(Supplier) : policy_scope(Supplier).active
+    suppliers = suppliers.in_region(params[:region])
     @suppliers = suppliers.filter_by(query: params[:query], category: params[:category],
                                      area: params[:area], certification: params[:certification],
                                      max_lead_time: params[:max_lead_time])
@@ -66,6 +67,7 @@ class SuppliersController < ApplicationController
 
   def supplier_params
     params.require(:supplier).permit(:name, :category, :description, :website, :erp_vendor_code, :city, :prefecture,
+                                     :country,
                                      :monthly_capacity, :capacity_unit, :lead_time_days, :certifications_text,
                                      :contact_name, :email, :phone, :active, delivery_areas: [])
   end

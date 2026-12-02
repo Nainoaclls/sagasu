@@ -208,7 +208,7 @@ class SupplierReplyTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Demande de prix/
     assert_select "button", text: /Envoyer mon offre/
 
-    @supplier.update!(country: "France") # outside Japan: English unless asked otherwise
+    @supplier.update!(country: "Germany") # no language of its own: English unless asked otherwise
     get supplier_reply_path(token)
     assert_select "h1", text: /Quote request/
 

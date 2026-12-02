@@ -78,7 +78,7 @@ module Ai
       type: "object",
       properties: {
         price: { type: %w[number null] },
-        currency: { type: %w[string null], enum: ["JPY", "USD", "EUR", nil] },
+        currency: { type: %w[string null], enum: [*Country::CURRENCIES, nil] },
         lead_time_days: { type: %w[integer null] },
         conditions: { type: %w[string null] }
       },
