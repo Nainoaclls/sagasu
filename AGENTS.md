@@ -36,10 +36,23 @@ is the final word.
    buyers only): upload, a preview line by line (new / already on record / problems with the reasons), then a
    confirmation that creates only the new ones from a signed 30-minute token tied to the buyer (it can only set
    supplier columns). Excel files in UTF-8 or Shift-JIS, up to 300 lines; imported suppliers are not geocoded
-   (`Supplier#skip_geocode`).
+   (`Supplier#skip_geocode`). **Suppliers around the world**: `Country` (plain Ruby, 44 countries in 4
+   regions, each with its usual currency and invitation language) checks `suppliers.country` (the English name).
+   In Japan `prefecture` is one of `Prefecture::ALL`; elsewhere it is a free state or region. An area (a
+   project's `client_area`, a supplier's `delivery_areas`) is a prefecture or a country; `Supplier.delivering_to`
+   matches a supplier based there, naming it, or delivering "Nationwide" in the country the area belongs to
+   (`Country.home_of`: a prefecture is in Japan). `Supplier.in_region` backs the region filter; the CSV import
+   reads a `country` column (name, code or name in any language; none = Japan). **Demo set**: `DemoWorld` loads
+   48 made-up suppliers (`db/demo/world_suppliers.yml`, `suppliers.demo`) with 3 to 5 made-up reviews each
+   (`reviews.demo`, written by `demo-reviewer-N@demo.sagasu.invalid` users nobody can sign in as);
+   `bin/rails sagasu:demo_world` / `sagasu:demo_world_remove` (keeps any supplier on a project or really reviewed).
 4. **Reviews** on suppliers: rating 1–5, visibility (`organization` or single `project`), separate
-   `ai_usable` flag, status (`unverified`/`verified`/`disputed`). The AI only reads reviews the requester
-   may see, without author names, and is told never to exclude a supplier on an unverified observation.
+   `ai_usable` flag, status (`unverified`/`verified`/`disputed`), optional `criteria` (quality, delivery,
+   communication, price, 1–5; the supplier page averages the verified ones). The AI only reads reviews the
+   requester may see, without author names, never a demo review, and is told never to exclude a supplier on an
+   unverified observation. Placing the order notifies the buyer to rate the awarded suppliers (`review_request`;
+   "Rate your suppliers" in the order panel, `Project#suppliers_to_review`), and `ReviewReminderJob` reminds
+   them once a week later.
 5. **Approval**: `Project#submit_for_approval!` freezes a `snapshot` of the bidder list and sends it to one
    or several approvers (**circuit**: `parallel` = everyone decides in any order, `sequential` = each
    approval wakes the next; one `ApprovalStep` per approver). Only an approver whose step is pending
@@ -56,7 +69,8 @@ is the final word.
    once (`approval_steps.delegated_from_id`, `Approval#delegate_step!`; notification `delegated`).
 6. **After approval** (owner only, `RfqInvitationPolicy`, `OfferPolicy`): `RfqInvitationsController` shows
    each selected supplier's invitation text, rebuilt from the frozen snapshot by `RfqInvitationBuilder`
-   (language = the supplier's, Japanese for suppliers in Japan, switchable; the buyer copies it, opens it in their own mail app, or clicks **Send from Sagasu**
+   (language = the supplier's country's, `Country.language_of`: Japanese in Japan, Spanish in Spain and Latin
+   America, French in France, Belgium and Morocco, English elsewhere; switchable; the buyer copies it, opens it in their own mail app, or clicks **Send from Sagasu**
    (`RfqInvitationsController#deliver`, `RfqInvitationMailer`: same text, reply link included, replies go to the
    buyer; offered only where SMTP is configured, `config.x.supplier_mail`; an invitation is sent once, a
    reminder only to a supplier who was contacted and has not answered; never sent without the click);
@@ -128,6 +142,15 @@ is the final word.
    `Ai::ProjectAssistant`, which answers in the feed. Messages notify the other participants
    (`Notification.notify_message!`, one unread notification per person and project).
 
+Around the bidder list: **price history** (`PriceHistory`: past awards for similar materials, each in its own
+currency); **exchange rates** typed in by the buyer (`projects.exchange_rates`, `Project#in_budget_currency`,
+never a guessed rate: without one an offer in another currency is not compared); **saved approval circuits**
+(`ApprovalCircuit.remember`, approvers in the order picked, reused from the submission form); **supplier
+questions** from the reply page (`SupplierQuestion`, 10 per supplier, answered once by the buyer and shared with
+every supplier invited without saying who asked, `SupplierQuestion.published_for`); **project documents**
+(`has_many_attached :documents`, PDF/PNG/JPEG, 10 at most, 10 MB each): frozen into the snapshot on submission
+(`Approval#snapshot_documents`), downloadable by the supplier from their reply page, and kept once they went out.
+
 Home page and project page: `TodoList` ("To do", before any number) and `ProjectNextAction` (the single
 next step, also used by the bot's fallback summary); both read the project state, never store anything.
 
@@ -186,7 +209,10 @@ cookie) and `users.email_notifications` (the e-mail copy of the notifications, o
   first frame from `localStorage["sg-theme"]` or the OS preference; `theme_controller.js` handles toggles.
   Colors live in CSS custom properties `--sg-*` (`app/assets/stylesheets/components/_theme.scss`), with
   dark overrides under `[data-bs-theme="dark"]` — always read `var(--sg-*)` in SCSS, never a raw hex.
-- **i18n**: English, French, Japanese (`config/locales/{en,fr,ja}.yml` + `rails-i18n`/`devise-i18n`).
+- **i18n**: English, French, Japanese and Spanish (`config/locales/{en,fr,ja,es}.yml` and one
+  `<feature>.{en,fr,ja,es}.yml` per feature, + `rails-i18n`/`devise-i18n`). A new feature brings its four files:
+  `test/integration/spanish_locale_test.rb` fails when an English text has no Spanish one (same placeholders).
+  Changing `available_locales` needs a server restart.
   `LocalesController#update` (`GET /locale/:locale`) stores the choice in a permanent cookie;
   `ApplicationController#switch_locale` applies it. Every user-facing string goes through `t()`;
   JS controllers receive texts via `data-*-value` attributes. `GroupSupplier::FEEDBACK_REASONS` stay
@@ -217,7 +243,7 @@ cookie) and `users.email_notifications` (the e-mail copy of the notifications, o
 | Layer | Where | Notes |
 |---|---|---|
 | Models | `app/models` | Validations, workflow rules (`Project#submit_for_approval!`, `Approval#decide!`), visibility scopes (`Review.visible_to`, `Review.ai_context_for`, `Project.involving`) |
-| Plain Ruby models | `app/models` (`MaterialListParser`, `MaterialCategory`, `Prefecture`, `DashboardStats`, `TodoList`, `ProjectNextAction`, `ProjectTimeline`, `SupplierComparison`, `RfqTracking`, `ProjectBudget`) | Parsing pasted lists, material taxonomy (`MaterialCategory::CATALOG` drives supplier categories and local matching), dashboard counters, what to do next, the Conversation feed, the comparison table |
+| Plain Ruby models | `app/models` (`MaterialListParser`, `MaterialCategory`, `Prefecture`, `Country`, `DashboardStats`, `TodoList`, `ProjectNextAction`, `ProjectTimeline`, `SupplierComparison`, `RfqTracking`, `ProjectBudget`) | Parsing pasted lists, material taxonomy (`MaterialCategory::CATALOG` drives supplier categories and local matching), dashboard counters, what to do next, the Conversation feed, the comparison table |
 | Policies | `app/policies` | Pundit. `ProjectContentPolicy` is a shared base for content nested under a project |
 | AI services | `app/services/ai` | `Client` (thin RubyLLM wrapper, structured JSON), `ItemGrouper`, `SupplierRecommender`, `LocalSupplierMatcher` (offline fallback), `SupplierContext`, `ProjectAssistant` (the `@sagasu` answers), versioned `Prompts` |
 | Other services | `app/services` | `ApprovalDocument`, `PurchaseOrderDocument`, `ProjectDossier` (PDFs), `RfqInvitationBuilder` (invitation text per supplier and language, with the reply link) |
@@ -291,7 +317,8 @@ bin/rails server          # http://localhost:3000
 ```
 
 `bin/rails db:seed` **resets the demo data at any time** (it deletes all records first). All companies
-and people in the seeds are fictional; websites use the reserved `.example` domain. Demo accounts
+and people in the seeds are fictional; websites use the reserved `.example` domain. The seeds also load the
+demo set of suppliers around the world (`DemoWorld`, marked "Demo"). Demo accounts
 (password `sagasu123` for all):
 
 | Account | Role | Purpose |
@@ -321,7 +348,7 @@ bin/ci                          # everything: setup, rubocop, audits, tests, see
   fallback mode. Tests run in parallel (`parallelize(workers: :number_of_processors)`).
 - Coverage includes models, AI services and jobs (local mode), Turbo Stream responses, the full user
   journey (`test/integration/bidder_list_flow_test.rb`), access rules, the PWA endpoints, the supplier
-  map, and locale switching (`test/integration/locales_test.rb` renders every main page in fr and ja to
+  map, and locale switching (`test/integration/locales_test.rb` renders every main page in fr, ja and es to
   catch missing translations).
 - Capybara/selenium-webdriver are in the Gemfile for system tests, but no system tests exist yet
   (the `bin/ci` system-test step is commented out).

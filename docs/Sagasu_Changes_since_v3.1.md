@@ -42,6 +42,14 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `DELETE /group_suppliers/:id` | `group_suppliers#destroy` | Leave a comparison (off the list and out of the candidates) |
 | `GET/POST/PATCH /suppliers/new`, `create`, `edit`, `update` | `suppliers` | Buyers keep the supplier records |
 | `PATCH /reviews/:id` | `reviews#update` | An approver verifies or disputes an observation |
+| `GET /locale/:locale` (`en`, `fr`, `ja`, `es`) | `locales#update` | Spanish joined the language switch |
+| `DELETE /approval_circuits/:id` | `approval_circuits#destroy` | Forget a saved approval circuit |
+| `POST /reply/:token/questions` | `supplier_replies#ask` | The supplier asks the buyer a question from their reply page |
+| `PATCH /approvals/:id/supplier_questions/:id` | `supplier_questions#update` | The buyer answers once, and may share the answer with every supplier invited |
+| `POST /projects/:id/documents`, `GET …/:id`, `DELETE …/:id` | `project_documents` | Plans and specifications attached to a project |
+| `GET /reply/:token/documents/:blob_id` | `supplier_replies#document` | The supplier downloads a document that went out with the request (only those frozen in the snapshot) |
+| `GET /suppliers` (`?region=`) | `suppliers#index` | The search can be narrowed to a region of the world |
+| `GET /suppliers/:id` (`?project_id=`) | `suppliers#show` | Coming from "Rate your suppliers": the review form is set to that project |
 
 ## Tables and columns added
 
@@ -62,7 +70,14 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 | `ai_runs` | `kind` gained `conversation` (Sagasu answering in the Conversation), `offer_reading` (a pasted supplier reply read to prefill an offer) and `offer_analysis` (the offers of a group read side by side) |
 | `projects` (more) | `archived_at` (put away: out of the lists, nothing lost) |
 | `users` | `role` gained `auditor` and `viewer` (read-only, no prices; given with `bin/rails sagasu:role`, never chosen at sign-up); `locale` (the saved language, also for e-mails); `email_notifications` (the e-mail copy of the notifications, on by default) |
-| `active_storage_*` | The PDF quote attached to an offer (local disk: see the deployment note in `AGENTS.md`) |
+| `active_storage_*` | The PDF quote attached to an offer, and the documents of a project (local disk: see the deployment note in `AGENTS.md`) |
+| `projects` (more) | `exchange_rates` (jsonb, `{ "USD" => "150" }`: typed in by the buyer, never guessed); `has_many_attached :documents` (PDF/PNG/JPEG, 10 at most, 10 MB each) |
+| `approvals` (more) | The snapshot gained `documents` (`blob_id`, `filename`, `byte_size`, `content_type`): the documents that went out with the request |
+| `approval_circuits` | `user_id`, `name` (unique per user, case-insensitive), `circuit`, `approver_ids` (in the order picked) |
+| `supplier_questions` | `approval_id`, `supplier_id`, `body`, `answer`, `shared`, `answered_at`, `answered_by_id`; 10 questions per supplier at most |
+| `notifications` (more) | `kind` gained `supplier_question`, `review_request` (the order is placed: rate the suppliers) and `review_reminder` (a week later, once) |
+| `suppliers` (more) | `country` is now checked against `Country` (44 countries in 4 regions); `prefecture` is a free state/region outside Japan; `delivery_areas` hold prefectures or countries; `demo` (a made-up supplier of the demo set) |
+| `reviews` | `criteria` (jsonb: `quality`, `delivery`, `communication`, `price`, each 1-5, all optional); `demo` (a made-up review: badge on screen, never read by the AI) |
 
 ## Behaviour added
 
@@ -113,4 +128,26 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
 - **E-mail check**: `bin/rails sagasu:mail_test TO=you@example.com`; SMTP without a login; nothing is tried
   without `SMTP_ADDRESS`.
 - **Recurring reminders** (production): supplier follow-ups after 3 days, the decision date two days and one
-  day before, approvers late after 3 days. They only notify; nothing is sent to a supplier.
+  day before, approvers late after 3 days, suppliers not rated a week after the order (once). They only notify;
+  nothing is sent to a supplier.
+- **Price history**: what was awarded before for similar materials, in each award's own currency.
+- **Exchange rates**: the buyer types the rate of each currency against the budget; offers in another currency
+  are then compared with it. Without a rate nothing is converted.
+- **Saved approval circuits**: approvers and order kept under a name, reused in one click.
+- **Supplier questions**: asked from the reply page, answered once by the buyer, shared with every supplier
+  invited (without saying who asked) when the buyer wants the offers to stay comparable.
+- **Project documents**: plans and specifications go out with the request; the supplier downloads the ones
+  frozen in the snapshot from their reply page. A document that went out stays.
+- **Spanish** is a fourth language, everywhere: screens, e-mails, invitations, PDFs, the AI's language.
+- **Suppliers around the world** (`Country`): a country for each supplier, a free state or region outside Japan,
+  delivery by prefecture or by country ("Nationwide" = the supplier's own country), a region filter, 36
+  currencies (a code where no sign is known), the invitation in the supplier's language (Spanish in Spain and
+  Latin America, French in France, Belgium and Morocco), a `country` column in the CSV import.
+- **Demo set** (`DemoWorld`): 48 made-up suppliers, 12 per region, with 3 to 5 made-up reviews each, all marked
+  "Demo". `bin/rails sagasu:demo_world` adds them (also part of `db:seed`), `bin/rails sagasu:demo_world_remove`
+  takes them away (keeping any used on a project or really reviewed). The AI never reads a demo review.
+- **Reviews by criterion** (quality, delivery, communication, price), averaged on the supplier page over verified
+  reviews; **"Rate your suppliers"** in the order panel once the order is placed, with a notification and one
+  reminder a week later.
+- **Fixes**: the supplier map card no longer waits for a reveal animation (it stayed invisible without one); the
+  PDFs print a circuit with a step still to decide.
