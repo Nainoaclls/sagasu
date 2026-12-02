@@ -3,8 +3,17 @@
 # so the result is the same on every machine.
 ENV["SAGASU_AI_DISABLED"] = "1"
 
+# The seeds wipe everything: never on a real deployment by accident
+if Rails.env.production? && ENV["SAGASU_SEED_DEMO"] != "1"
+  abort "db:seed deletes every record. On production, set SAGASU_SEED_DEMO=1 if you really want the demo data."
+end
+
+# Every table of the app at once, in one TRUNCATE: no foreign key (approval steps, invitations, offers…) can stop
+# it, whatever the database already holds. Rails' own tables and the Solid Queue/Cache/Cable ones are left alone.
 puts "Cleaning the database…"
-[Approval, Review, GroupSupplier, AiRun, Item, ItemGroup, Project, Supplier, User].each(&:delete_all)
+connection = ActiveRecord::Base.connection
+kept = %w[schema_migrations ar_internal_metadata]
+connection.truncate_tables(*connection.tables.reject { |table| kept.include?(table) || table.start_with?("solid_") })
 
 # ---------- Users ----------
 puts "Creating users…"
@@ -17,6 +26,11 @@ hiroshi = User.create!(name: "Hiroshi Ito", email: "hiroshi@sagasu.test", passwo
 # Read-only readers of every submitted project, without prices (given by hand in a real deployment: sagasu:role)
 User.create!(name: "Mika Hayashi", email: "auditor@sagasu.test", password: password, role: "auditor")
 User.create!(name: "Ren Kondo", email: "viewer@sagasu.test", password: password, role: "viewer")
+# The team abroad: the app speaks their language from the first page (saved language on the account)
+lucia = User.create!(name: "Lucía Fernández", email: "lucia@sagasu.test", password: password, role: "buyer",
+                     locale: "es")
+camille = User.create!(name: "Camille Martin", email: "camille@sagasu.test", password: password, role: "approver",
+                       locale: "fr")
 
 # ---------- Suppliers ----------
 # [name, city, prefecture, delivery areas, monthly capacity, unit, lead time (days), certifications, description]
@@ -228,10 +242,21 @@ REVIEWS = [
   [yuki, "Kanto Gypsum Board", 5, "Fire-rated boards always in stock.", "verified"],
   [aiko, "Chichibu Aggregates", 4, "Consistent crushed stone grading.", "verified"]
 ].freeze
-REVIEWS.each do |author, name, rating, comment, status|
+REVIEWS.each_with_index do |(author, name, rating, comment, status), index|
+  # Most verified reviews also rate the four criteria (quality, delivery, communication, price)
+  criteria = if status == "verified" && index.even?
+               { quality: rating, delivery: [rating - 1, 1].max, communication: rating, price: [rating - (index % 3), 1].max }
+             else
+               {}
+             end
   Review.create!(user: author, supplier: supplier.call(name), rating: rating, comment: comment, status: status,
-                 visibility: "organization")
+                 visibility: "organization", criteria: criteria)
 end
+
+# A set of made-up suppliers around the world, marked Demo (remove with: bin/rails sagasu:demo_world_remove).
+# Loaded before the projects: the Valencia project below picks some of them.
+world = DemoWorld.load!
+puts "Demo world: #{world.created} suppliers abroad added, with #{world.reviews} demo reviews."
 
 # ---------- Projects ----------
 puts "Creating projects…"
@@ -281,8 +306,15 @@ warehouse = Project.create!(
 )
 build_list.call(warehouse, aiko, picks: ["Tokyo Bay Steel", "Kanagawa Rebar Center", "Kanto Thermal Materials", "EcoShield Japan", "Kanto Lighting Supply", "Akihabara Cable & Wire"],
                                  declines: { "Chiba Deck & Bolt" => "Capacity too low" })
-warehouse.submit_for_approval!(approver: kenji,
+# A sequential circuit (Kenji, then Hiroshi), with a decision date, saved by Aiko to reuse it
+ApprovalCircuit.remember(user: aiko, name: "Site then board", approvers: [kenji, hiroshi], circuit: "sequential")
+warehouse.submit_for_approval!(approvers: [kenji, hiroshi], circuit: "sequential", due_on: Date.current + 3,
                                comment: "Two steel bidders with Yokohama delivery. Lighting needs a second quote.")
+# The project Conversation: people talk about the list while it waits
+[[aiko, "Kenji, the client asked whether we could start the steel order before the roof insulation is decided."],
+ [kenji, "Yes, but keep the two steel bidders: I want a second price on the H-beams."]].each do |author, body|
+  ProjectMessage.create!(project: warehouse, user: author, body: body)
+end
 
 # 3. Approved, with its history
 school = Project.create!(
@@ -300,6 +332,41 @@ build_list.call(school, yuki,
                 picks: ["Kanto Gypsum Board", "Ginza Interior Materials", "Tama Paint & Coatings", "Okutama Timber"])
 school.submit_for_approval!(approver: kenji, comment: "All bidders deliver to Saitama.")
 school.approvals.last.decide!(decision: "approved", comment: "Good list. Proceed with the RFQ.")
+
+# After approval, the whole journey: invitations, answers (one from the supplier's own link), a question shared
+# with every bidder, two awards on different groups, the order placed, and the request to rate the suppliers.
+school_approval = school.reload.approvals.last
+school_approval.update!(rfq_due_on: Date.current + 5)
+invited = ["Kanto Gypsum Board", "Ginza Interior Materials", "Tama Paint & Coatings", "Okutama Timber"]
+          .map { |name| supplier.call(name) }
+          .select { |candidate| school.selected_group_suppliers.exists?(supplier: candidate) }
+invited.each { |candidate| school_approval.rfq_invitations.create!(supplier: candidate, user: yuki, sent_at: 9.days.ago) }
+if (paint = invited.find { |candidate| candidate.name == "Tama Paint & Coatings" })
+  school_approval.rfq_invitations.find_by!(supplier: paint).decline!(by: yuki)
+end
+if (flooring = invited.find { |candidate| candidate.name == "Ginza Interior Materials" })
+  question = school_approval.supplier_questions.create!(supplier: flooring,
+                                                        body: "Can the vinyl flooring be delivered in two batches?")
+  question.answer!("Yes: half before the summer holidays, half in September.", shared: true, by: yuki)
+end
+offers = {
+  "Kanto Gypsum Board" => { price: 3_840_000, lead_time_days: 10, source: "supplier", submitted_at: 6.days.ago,
+                            comment: "Fire-rated boards from stock, delivery by truck with a crane." },
+  "Okutama Timber" => { price: 5_200_000, lead_time_days: 21, source: "buyer", comment: "FSC cedar, kiln-dried." }
+}
+offers.each do |name, attributes|
+  bidder = invited.find { |candidate| candidate.name == name }
+  next unless bidder
+
+  school_approval.offers.create!(supplier: bidder, currency: "JPY", **attributes).award!
+end
+school.reload.place_order! if school.awarded_offers.exists?
+# Yuki rates one of the two awarded suppliers; the other one is still waiting in "Rate your suppliers"
+if (timber = invited.find { |candidate| candidate.name == "Okutama Timber" })
+  Review.create!(user: yuki, supplier: timber, rating: 5, status: "verified", visibility: "organization",
+                 comment: "Cedar delivered on the agreed day, moisture certificates with every bundle.",
+                 criteria: { quality: 5, delivery: 5, communication: 4, price: 4 })
+end
 
 # 4. Returned by the approver with a comment
 chiba = Project.create!(
@@ -323,9 +390,54 @@ chiba.approvals.last.decide!(decision: "returned",
 Review.create!(user: aiko, supplier: supplier.call("Keiyo Cement Trading"), project: chiba, visibility: "project", rating: 4,
                comment: "Offered a site visit for the Chiba block. Pricing confidential until the tender closes.")
 
-# A set of made-up suppliers around the world, marked Demo (remove with: bin/rails sagasu:demo_world_remove)
-world = DemoWorld.load!
-puts "Demo world: #{world.created} suppliers abroad added, with #{world.reviews} demo reviews."
+# 5. Abroad: Lucía (screens in Spanish) prepares a hotel in Valencia with demo suppliers from Europe, a budget in
+#    euros and the rates she typed in; Camille (screens in French) is asked to approve it
+valencia = Project.create!(
+  user: lucia, title: "Valencia boutique hotel refurbishment", erp_rfq: "RFQ-2026-152",
+  client_name: "Hoteles del Turia", client_area: "Spain", budget_amount: 1_800_000, budget_currency: "EUR",
+  exchange_rates: { "USD" => "0.92", "JPY" => "0.0062" },
+  scope: "Façade and interiors of a 40-room hotel: handmade facing bricks, porcelain floor tiles, insulation.",
+  materials_text: <<~LIST
+    Facing bricks, handmade; 12000; pcs
+    Porcelain floor tiles 60x60; 900; m2
+    Mineral wool insulation 80mm; 700; m2
+  LIST
+)
+build_list.call(valencia, lucia, picks: ["Iberia Ladrillos Hermanos", "Emilia Piastrelle", "Lusa Isolamentos"])
+valencia.submit_for_approval!(approver: camille, comment: "Three European bidders, all delivering to Spain.")
 
-puts "Done: #{User.count} users, #{Supplier.count} suppliers, #{Project.count} projects, #{Review.count} reviews, #{AiRun.count} AI runs."
-puts "Log in with aiko@sagasu.test (buyer), kenji@sagasu.test (approver), auditor@sagasu.test or viewer@sagasu.test (read only), password #{password}."
+# 6. Last year's job, finished and put away: it feeds the price history and the purchasing overview
+parking = Project.create!(
+  user: daichi, title: "Kawasaki parking deck", erp_rfq: "RFQ-2025-211",
+  client_name: "Kawasaki City Parking", client_area: "Kanagawa", budget_amount: 48_000_000, budget_currency: "JPY",
+  scope: "Four-level parking deck: ready-mix concrete and rebar.",
+  materials_text: <<~LIST
+    Ready-mix concrete 30-18-20; 1400; m3
+    Rebar D22 SD390; 55; t
+  LIST
+)
+build_list.call(parking, daichi, picks: ["Arakawa Ready-Mix", "Tokyo Bay Steel", "Kanagawa Rebar Center"])
+parking.submit_for_approval!(approver: kenji)
+parking_approval = parking.approvals.last
+parking_approval.decide!(decision: "approved", comment: "Fine.")
+parking.selected_group_suppliers.includes(:supplier).map(&:supplier).uniq.each_with_index do |bidder, index|
+  parking_approval.rfq_invitations.create!(supplier: bidder, user: daichi, sent_at: 150.days.ago)
+  offer = parking_approval.offers.create!(supplier: bidder, currency: "JPY", price: 9_500_000 + (index * 1_250_000),
+                                          lead_time_days: 7 + (index * 5), source: "buyer",
+                                          submitted_at: (146 - (index * 2)).days.ago)
+  offer.award! if index.zero?
+end
+parking.reload
+if parking.awarded_offers.exists?
+  parking.place_order!
+  parking.archive!
+  # Back in time, so it reads as last year's job
+  parking.update_columns(created_at: 160.days.ago, closed_at: 140.days.ago, archived_at: 120.days.ago)
+  parking.awarded_offers.update_all(awarded_at: 142.days.ago)
+end
+
+puts "Done: #{User.count} users, #{Supplier.count} suppliers, #{Project.count} projects, #{Review.count} reviews, " \
+     "#{Offer.count} offers, #{AiRun.count} AI runs."
+puts "Log in with aiko@sagasu.test (buyer), kenji@sagasu.test (approver), lucia@sagasu.test (buyer, Spanish), " \
+     "camille@sagasu.test (approver, French), auditor@sagasu.test or viewer@sagasu.test (read only), " \
+     "password #{password}."
