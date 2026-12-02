@@ -34,6 +34,10 @@
                 <%= button_to project_path(@project), method: :delete, class: "dropdown-item text-danger",
                               form: { data: { turbo_confirm: t("project_management.actions.delete_confirm", title: @project.title) } } do %><%= icon("fa-trash") %> <%= t("project_management.actions.delete") %><% end %>
               </li>
+            <% elsif policy(@project).edit? && @project.draft? && @project.approvals.none? && @project.reviews.any? %>
+              <%# Reviews written for this project would lose their audience: it is archived instead %>
+              <li><hr class="dropdown-divider"></li>
+              <li><span class="dropdown-item-text small text-body-secondary"><%= icon("fa-circle-info") %> <%= t("safe_deletion.has_reviews") %></span></li>
             <% end %>
           </ul>
         </div>
