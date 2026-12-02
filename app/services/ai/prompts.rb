@@ -3,7 +3,7 @@ module Ai
   # The version is stored with each AiRun so a past recommendation can be explained later.
   # One module on purpose (every prompt next to its schema), so it may outgrow the usual length.
   module Prompts # rubocop:disable Metrics/ModuleLength
-    VERSION = "2026-12-01.1".freeze
+    VERSION = "2026-12-02.1".freeze
     MAX_GROUPS = 8
     MAX_SUGGESTIONS = 5
 
@@ -24,7 +24,8 @@ module Ai
       Pick up to #{MAX_SUGGESTIONS} suppliers for the material group, ONLY from the candidates given, best fit first.
       For each pick:
       - reason: one or two sentences on why the supplier fits this need (category, location, capacity, lead time).
-      - evidence: short facts taken from the candidate data (max 4).
+      - evidence_ids: the ids of the facts that support the pick (max 4), taken ONLY from that candidate's own
+        "facts" list. Do not write evidence yourself: cite ids. An id from another candidate is discarded.
       - missing_info: what the buyer must still confirm before contacting them (max 4), e.g. "Monthly capacity".
       Rules:
       - Never invent suppliers, numbers, certifications or facts that are not in the data.
@@ -146,12 +147,15 @@ module Ai
     }.freeze
 
     # The supplier id must be one of the candidates: the model cannot name a supplier Sagasu does not know
-    def self.suppliers_schema(candidate_ids)
+    # The model can only name real candidates and cite real fact ids (SupplierFacts); the recommender then checks
+    # that each cited fact belongs to the supplier it was cited for.
+    def self.suppliers_schema(candidate_ids, fact_ids = [])
       pick = {
         type: "object",
         properties: { supplier_id: { type: "integer", enum: candidate_ids }, reason: { type: "string" },
-                      evidence: STRING_LIST, missing_info: STRING_LIST },
-        required: %w[supplier_id reason evidence missing_info],
+                      evidence_ids: { type: "array", items: { type: "string", enum: fact_ids.presence || [""] } },
+                      missing_info: STRING_LIST },
+        required: %w[supplier_id reason evidence_ids missing_info],
         additionalProperties: false
       }
       { type: "object", properties: { suggestions: { type: "array", items: pick } },

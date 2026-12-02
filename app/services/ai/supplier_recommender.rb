@@ -19,6 +19,7 @@ module Ai
       return record_run(:failed, Client::LOCAL_MODEL, {}, { "suggestions" => [] }) if candidates.empty?
 
       context = SupplierContext.new(project: @project, candidates: candidates)
+      @facts = SupplierFacts.new(area: @area, context: context, projects: Pundit.policy_scope!(@user, Project))
       payload = build_payload(candidates, context)
       suggestions, status, model, output = ai_suggestions(payload, candidates) || local_suggestions(candidates, context)
 
@@ -63,7 +64,9 @@ module Ai
         location: supplier.location, delivers_to: supplier.delivery_areas,
         monthly_capacity: supplier.capacity_label(locale: :en), lead_time_days: supplier.lead_time_days,
         certifications: supplier.certifications, description: supplier.description.to_s.first(300),
-        team_observations: context.observations_for(supplier)
+        team_observations: context.observations_for(supplier),
+        # The model cites these ids as its evidence (see SupplierFacts)
+        facts: @facts.for(supplier).map { |fact| { id: fact.id, text: fact.text } }
       }
     end
 
@@ -71,8 +74,9 @@ module Ai
       return unless Client.available?
 
       ids = candidates.map(&:id)
+      fact_ids = candidates.flat_map { |supplier| @facts.for(supplier).map(&:id) }
       data = Client.structured(instructions: Prompts::SUPPLIERS, payload: payload,
-                               schema: Prompts.suppliers_schema(ids))
+                               schema: Prompts.suppliers_schema(ids, fact_ids))
       picks = valid_picks(Array(data.fetch("suggestions")), ids)
       picks.any? ? [picks, :succeeded, Client::MODEL, data] : nil
     rescue *Client::ERRORS => e
@@ -89,7 +93,7 @@ module Ai
     end
 
     def local_suggestions(candidates, context)
-      matcher = LocalSupplierMatcher.new(category: @group.category, area: @area, context: context)
+      matcher = LocalSupplierMatcher.new(category: @group.category, area: @area, context: context, facts: @facts)
       picks = matcher.suggestions(candidates, limit: Prompts::MAX_SUGGESTIONS)
       [picks, :fallback, Client::LOCAL_MODEL, { "suggestions" => picks }]
     end
@@ -99,9 +103,15 @@ module Ai
       @group.group_suppliers.create!(
         supplier: supplier, ai_run: run, ai_suggested: true, source: :ai, selected: false,
         ai_reason: suggestion["reason"].to_s.squish.first(600),
-        evidence: clean_list(suggestion["evidence"]),
+        evidence: evidence_for(supplier, suggestion),
         missing_info: merge_missing(clean_list(suggestion["missing_info"]), missing_for(supplier))
       )
+    end
+
+    # Only facts of this supplier's own record, cited by id: an id the model made up, or one belonging to another
+    # candidate, is dropped. The offline matcher cites ids the same way.
+    def evidence_for(supplier, suggestion)
+      @facts.resolve(supplier, suggestion["evidence_ids"])
     end
 
     def missing_for(supplier)
