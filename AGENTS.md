@@ -43,7 +43,7 @@ is the final word.
    matches a supplier based there, naming it, or delivering "Nationwide" in the country the area belongs to
    (`Country.home_of`: a prefecture is in Japan). `Supplier.in_region` backs the region filter; the CSV import
    reads a `country` column (name, code or name in any language; none = Japan). **Demo set**: `DemoWorld` loads
-   48 made-up suppliers (`db/demo/world_suppliers.yml`, `suppliers.demo`) with 3 to 5 made-up reviews each
+   120 made-up suppliers (`db/demo/world_suppliers.yml`, `suppliers.demo`) with 3 to 5 made-up reviews each
    (`reviews.demo`, written by `demo-reviewer-N@demo.sagasu.invalid` users nobody can sign in as);
    `bin/rails sagasu:demo_world` / `sagasu:demo_world_remove` (keeps any supplier on a project or really reviewed).
 4. **Reviews** on suppliers: rating 1–5, visibility (`organization` or single `project`), separate

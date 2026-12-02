@@ -143,7 +143,7 @@ The code (`config/routes.rb`, `db/schema.rb`) is always the final word.
   delivery by prefecture or by country ("Nationwide" = the supplier's own country), a region filter, 36
   currencies (a code where no sign is known), the invitation in the supplier's language (Spanish in Spain and
   Latin America, French in France, Belgium and Morocco), a `country` column in the CSV import.
-- **Demo set** (`DemoWorld`): 48 made-up suppliers, 12 per region, with 3 to 5 made-up reviews each, all marked
+- **Demo set** (`DemoWorld`): 120 made-up suppliers, 30 per region, with 3 to 5 made-up reviews each, all marked
   "Demo". `bin/rails sagasu:demo_world` adds them (also part of `db:seed`), `bin/rails sagasu:demo_world_remove`
   takes them away (keeping any used on a project or really reviewed). The AI never reads a demo review.
 - **Reviews by criterion** (quality, delivery, communication, price), averaged on the supplier page over verified

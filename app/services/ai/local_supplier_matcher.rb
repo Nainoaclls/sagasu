@@ -12,8 +12,13 @@ module Ai
       @facts = facts
     end
 
+    # A supplier that delivers to the project area always comes before one that does not, however well the other
+    # one scores (good reviews abroad do not bring bricks to Saitama); then one in the same country as the site
+    # before one abroad; then the score, then the name
     def suggestions(candidates, limit:)
-      ranked = candidates.sort_by { |supplier| [-score(supplier), supplier.name] }.first(limit)
+      ranked = candidates.sort_by do |supplier|
+        [delivers?(supplier) ? 0 : 1, same_country?(supplier) ? 0 : 1, -score(supplier), supplier.name]
+      end.first(limit)
       ranked.map do |supplier|
         { "supplier_id" => supplier.id, "reason" => reason(supplier), "evidence_ids" => evidence_ids(supplier),
           "missing_info" => [] }
@@ -21,6 +26,15 @@ module Ai
     end
 
     private
+
+    # Without an area on the project, everyone is in the running
+    def delivers?(supplier)
+      @area.blank? || supplier.delivers_to?(@area)
+    end
+
+    def same_country?(supplier)
+      @area.blank? || supplier.country == Country.home_of(@area)
+    end
 
     def score(supplier)
       fit_score(supplier) + track_record_score(supplier)

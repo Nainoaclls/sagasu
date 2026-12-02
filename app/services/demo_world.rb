@@ -1,4 +1,4 @@
-# The demo set: 48 made-up suppliers in four regions of the world (db/demo/world_suppliers.yml), each with a few
+# The demo set: 120 made-up suppliers in four regions of the world (db/demo/world_suppliers.yml), each with a few
 # made-up reviews (db/demo/review_comments.yml), to try Sagasu with suppliers abroad before the real lists are
 # imported. Suppliers and reviews are marked `demo`, which screens show as a "Demo" badge; the AI never reads a demo
 # review; and the whole set goes away with `remove!`. Nothing here ever touches a real supplier or a real review.

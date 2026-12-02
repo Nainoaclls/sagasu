@@ -1,5 +1,5 @@
 namespace :sagasu do
-  desc "Add the made-up suppliers of the demo set (48, around the world, marked Demo). Safe to run twice."
+  desc "Add the made-up suppliers of the demo set (120, around the world, marked Demo). Safe to run twice."
   task demo_world: :environment do
     result = DemoWorld.load!
     puts "Demo suppliers: #{result.created} added, #{result.existing} already there; " \
