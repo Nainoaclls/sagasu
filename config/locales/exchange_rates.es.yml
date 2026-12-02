@@ -1,0 +1,14 @@
+es:
+  exchange_rates:
+    summary: "Tipos de cambio (opcional)"
+    hint: "Si las ofertas llegan en otra moneda, escribe el tipo que quieres usar: cuánto de la moneda del presupuesto vale una unidad. Sagasu nunca adivina un tipo; sin uno, esas ofertas no se comparan con el presupuesto."
+    row: "1 %{currency} ="
+    converted: "Algunos importes se convirtieron a los tipos que indicaste: %{rates}."
+  activerecord:
+    errors:
+      models:
+        project:
+          attributes:
+            exchange_rates:
+              unknown_currency: "no tiene la moneda %{currency}"
+              not_a_rate: "de %{currency} debe ser un número mayor que cero"

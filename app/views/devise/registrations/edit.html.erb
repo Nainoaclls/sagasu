@@ -17,7 +17,7 @@
       <% end %>
       <%# What the person chooses for themselves: their language (also for their e-mails) and the e-mail copies %>
       <%= f.input :locale, label: t("account_preferences.language"), required: false,
-                  collection: [["English", "en"], ["Français", "fr"], ["日本語", "ja"]],
+                  collection: [["English", "en"], ["Français", "fr"], ["日本語", "ja"], ["Español", "es"]],
                   include_blank: t("account_preferences.follow_device"), hint: t("account_preferences.language_hint") %>
       <%= f.input :email_notifications, as: :boolean, label: t("account_preferences.email_notifications"),
                   hint: t("account_preferences.email_hint") %>

@@ -15,7 +15,7 @@ class ProjectDossier
   def initialize(project, include_prices:, locale: I18n.locale)
     @project = project
     @include_prices = include_prices
-    @locale = locale.to_s.presence_in(%w[en fr ja]) || "en"
+    @locale = locale.to_s.presence_in(%w[en fr ja es]) || "en"
   end
 
   def render
@@ -46,7 +46,7 @@ class ProjectDossier
     { Title: "#{t('title')} — #{@project.title}", Author: "Sagasu", CreationDate: Time.current }
   end
 
-  # Japanese text needs the bundled TTF; English/French stay on the built-in Helvetica, but the
+  # Japanese text needs the bundled TTF; English, French and Spanish stay on the built-in Helvetica, but the
   # TTF is registered everywhere so a Japanese name still prints on an EN/FR dossier.
   def setup_fonts
     @pdf.font_families.update(

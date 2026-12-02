@@ -13,7 +13,9 @@
     <span class="sg-supplier-avatar" aria-hidden="true"><%= icon(MaterialCategory.icon(@supplier.category)) %></span>
     <div class="flex-grow-1">
       <p class="sg-eyebrow mb-1"><%= @supplier.category_label %></p>
-      <h1><%= @supplier.name %> <% unless @supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %></h1>
+      <h1><%= @supplier.name %> <% unless @supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %>
+        <% if @supplier.demo? %><%= badge(:info, "fa-flask", t("international.demo.badge")) %><% end %></h1>
+      <% if @supplier.demo? %><p class="small text-body-secondary mb-2"><%= t("international.demo.note") %></p><% end %>
       <ul class="sg-project-facts">
         <li><%= icon("fa-location-dot") %> <%= @supplier.location %></li>
         <% if @supplier.erp_vendor_code.present? %><li><%= icon("fa-barcode") %> ERP <%= @supplier.erp_vendor_code %></li><% end %>

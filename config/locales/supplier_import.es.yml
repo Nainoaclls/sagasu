@@ -1,0 +1,56 @@
+es:
+  supplier_import:
+    link: "Importar desde CSV"
+    title: "Importar proveedores desde un CSV"
+    back: "Proveedores"
+    lead: "Trae proveedores desde una hoja de cálculo. Ves cada línea antes —nueva, ya registrada o con un problema— y no se crea nada hasta que confirmes."
+    file: "Archivo CSV"
+    file_hint: "Funcionan los archivos “CSV” de Excel (UTF-8 o Shift-JIS). Hasta %{rows} líneas y %{size} KB."
+    reading: "Leyendo el archivo…"
+    preview_button: "Vista previa"
+    columns_title: "Lo que necesita el archivo"
+    columns_intro: "Una primera línea con los nombres de las columnas, en cualquier orden (puedes omitir columnas):"
+    rule_required: "name es obligatorio, y category también."
+    rule_category: "category es una de: %{categories} (o su etiqueta en inglés)."
+    rule_lists: "certifications y delivery_areas contienen varios valores separados por “;”."
+    rule_duplicates: "Se omite un proveedor con el mismo código de proveedor, o el mismo nombre y correo, que uno ya registrado."
+    rule_map: "Los proveedores importados no se buscan en el mapa: edita uno para ubicarlo."
+    template: "Descargar una plantilla"
+    preview:
+      title: "Vista previa de la importación"
+      back: "Elegir otro archivo"
+      line: "Línea"
+      name: "Nombre"
+      category: "Categoría"
+      result: "Resultado"
+      counts:
+        new:
+          one: "1 nuevo"
+          other: "%{count} nuevos"
+        duplicate:
+          one: "1 ya registrado"
+          other: "%{count} ya registrados"
+        invalid:
+          one: "1 con un problema"
+          other: "%{count} con un problema"
+      status:
+        new: "Nuevo"
+        duplicate: "Ya registrado"
+        invalid: "Problema"
+      duplicate_reason: "Mismo código de proveedor, o mismo nombre y correo, ya registrado o antes en el archivo."
+      truncated: "Solo se leen las primeras %{rows} líneas."
+      only_new: "Solo se crean los proveedores nuevos. Las líneas con un problema se omiten: corrígelas en el archivo e importa de nuevo."
+      nothing: "No hay nada nuevo que crear."
+      create:
+        one: "Crear 1 proveedor"
+        other: "Crear %{count} proveedores"
+      confirm:
+        one: "¿Crear 1 proveedor?"
+        other: "¿Crear %{count} proveedores?"
+    flash:
+      no_file: "Elige primero un archivo CSV."
+      too_big: "El archivo es demasiado grande."
+      no_name_column: "La primera línea debe nombrar las columnas, con al menos “name”."
+      malformed: "No se pudo leer el archivo como CSV."
+      expired: "La vista previa ha caducado: sube el archivo de nuevo."
+      done: "%{created} proveedor(es) creado(s), %{skipped} omitido(s)."

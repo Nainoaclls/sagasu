@@ -1,0 +1,10 @@
+es:
+  price_history:
+    title: "Adjudicaciones pasadas de materiales similares"
+    hint: "Lo que adjudicaste antes en tus otros proyectos, en la moneda de cada adjudicación (no se convierte nada). Solo se muestran las adjudicaciones que se pueden asociar a este tipo de grupo."
+    date: "Adjudicado"
+    project: "Proyecto"
+    supplier: "Proveedor"
+    amount: "Importe"
+    unit_price: "Por unidad"
+    unit: "unidad"

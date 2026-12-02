@@ -25,7 +25,7 @@
       <nav class="d-flex align-items-center gap-2" aria-label="<%= t("supplier_reply.language") %>">
         <span class="small text-body-secondary"><%= icon("fa-language") %> <%= t("supplier_reply.language") %></span>
         <% { "ja" => t("shared.locale_switcher.japanese"), "en" => t("shared.locale_switcher.english"),
-             "fr" => t("shared.locale_switcher.french") }.each do |code, name| %>
+             "fr" => t("shared.locale_switcher.french"), "es" => t("shared.locale_switcher.spanish") }.each do |code, name| %>
           <% next unless params[:token] %>
           <%= link_to name, supplier_reply_path(params[:token], lang: code),
                       class: "btn btn-sm #{I18n.locale.to_s == code ? 'btn-primary' : 'btn-outline-primary'}",

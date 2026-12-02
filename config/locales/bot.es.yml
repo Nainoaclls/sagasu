@@ -1,0 +1,13 @@
+es:
+  bot:
+    hint: "Consejo: empieza un mensaje con @sagasu para preguntar al asistente sobre este proyecto."
+    badge_ai: "IA"
+    badge_offline: "Resumen sin conexión"
+    failed: "Lo siento, esta vez no pude responder. Inténtalo de nuevo en un momento."
+    local:
+      intro: "No puedo contactar con la IA en este momento, así que aquí tienes un resumen sencillo del proyecto."
+      counts: "Materiales: %{materials}, grupos: %{groups}, proveedores en la lista de oferentes: %{suppliers}."
+      status: "Estado: %{status}."
+      next: "Siguiente paso: %{step}."
+      waiting: "La lista de oferentes espera a %{names}."
+      hint: "Pregúntame de nuevo más tarde para una respuesta precisa."

@@ -1,0 +1,11 @@
+es:
+  rfq_mail:
+    send: "Enviar desde Sagasu"
+    send_reminder: "Enviar el recordatorio desde Sagasu"
+    confirm: "¿Enviar esta invitación por correo a %{name} (%{email})? El enlace para responder en línea está en el texto, y su respuesta llega a tu propia dirección."
+    confirm_reminder: "¿Enviar este recordatorio por correo a %{name} (%{email})?"
+    flash:
+      sent: "Correo enviado a %{name} (%{email}) y marcado como contactado."
+      failed: "No se pudo enviar el correo. Usa los botones de correo o de copiar, o inténtalo más tarde."
+      already_sent: "Esta invitación ya se envió."
+      no_reminder: "Solo se puede enviar un recordatorio a un proveedor que fue contactado y no ha respondido."

@@ -1,0 +1,38 @@
+es:
+  outcome_mails:
+    button: "Comunicar el resultado a los proveedores"
+    confirm: "¿Enviar %{awards} aviso(s) de adjudicación con la orden de compra y %{regrets} nota(s) de agradecimiento a los proveedores no elegidos? Cada proveedor es informado una sola vez."
+    all_told: "Los proveedores ya conocen el resultado."
+    flash:
+      sent:
+        one: "1 correo enviado."
+        other: "%{count} correos enviados."
+      skipped:
+        one: "1 proveedor no tiene correo electrónico: avísale de otra forma."
+        other: "%{count} proveedores no tienen correo electrónico: avísales de otra forma."
+      failed:
+        one: "No se pudo enviar 1 correo: inténtalo más tarde."
+        other: "No se pudieron enviar %{count} correos: inténtalo más tarde."
+  rfq_outcome:
+    award:
+      subject: "Orden de compra — %{project_title}"
+      body: |
+        Hola %{supplier_name}:
+
+        Gracias por su oferta para %{rfq_reference} — %{project_title}. Nos complace adjudicarles: %{groups}, por %{amount}.
+
+        Se adjunta la orden de compra. Les rogamos que confirmen la recepción respondiendo a este correo.
+
+        Un cordial saludo,
+        %{buyer_name}
+    regret:
+      subject: "Su oferta — %{project_title}"
+      body: |
+        Hola %{supplier_name}:
+
+        Gracias por dedicar su tiempo a cotizar %{rfq_reference} — %{project_title}. Tras comparar las ofertas, hemos decidido esta vez trabajar con otro proveedor.
+
+        Agradecemos su esfuerzo y esperamos colaborar con ustedes en un próximo proyecto.
+
+        Un cordial saludo,
+        %{buyer_name}

@@ -1,0 +1,11 @@
+es:
+  review_verification:
+    group_label: "Verificar esta reseña"
+    actions:
+      verified: "Marcar como verificada"
+      disputed: "Marcar como disputada"
+      unverified: "Volver a sin verificar"
+    flashes:
+      verified: "Reseña marcada como verificada."
+      disputed: "Reseña marcada como disputada."
+      unverified: "Reseña devuelta a sin verificar."

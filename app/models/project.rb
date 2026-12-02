@@ -1,5 +1,5 @@
 class Project < ApplicationRecord
-  CURRENCIES = %w[JPY USD EUR].freeze
+  CURRENCIES = Country::CURRENCIES
   RATE = /\A\d+(\.\d+)?\z/
 
   belongs_to :user

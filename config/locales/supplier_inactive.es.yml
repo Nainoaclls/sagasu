@@ -1,0 +1,9 @@
+es:
+  supplier_inactive:
+    badge: "Inactivo"
+    form_label: "Sigue trabajando con nosotros"
+    form_hint: "Desmárcalo cuando la empresa ya no trabaje con este proveedor. La ficha se conserva (historial, listas de oferentes pasadas) pero ya no se sugiere ni se encuentra por defecto."
+    show_inactive: "Mostrar también los proveedores inactivos"
+    warning:
+      one: "1 proveedor de la lista ya no está activo. Puedes enviar igualmente, o reemplazarlo antes."
+      other: "%{count} proveedores de la lista ya no están activos. Puedes enviar igualmente, o reemplazarlos antes."

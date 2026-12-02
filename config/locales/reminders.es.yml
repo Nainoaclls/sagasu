@@ -1,0 +1,8 @@
+es:
+  notifications:
+    messages:
+      # Recurring reminder jobs (config/recurring.yml): supplier follow-ups, decision date, late approvers
+      supplier_followup: "Algunos proveedores aún no han respondido a tus invitaciones para “%{project}”: es hora de hacer un seguimiento"
+      decision_reminder: "Se acerca la fecha de decisión que fijaste para “%{project}”"
+      approver_overdue: "“%{project}” lleva varios días esperando tu decisión"
+      approver_overdue_owner: "“%{project}” sigue esperando la decisión de %{actor}"

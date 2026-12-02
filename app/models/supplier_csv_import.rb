@@ -8,11 +8,13 @@ class SupplierCsvImport
   MAX_ROWS = 300
 
   # Columns the file may carry (the header names, in any case); the values go through Supplier's own validations
-  COLUMNS = %w[name category email phone contact_name city prefecture website description lead_time_days
+  COLUMNS = %w[name category email phone contact_name city prefecture country website description lead_time_days
                monthly_capacity capacity_unit certifications delivery_areas erp_vendor_code].freeze
+  # "state", "province" and "region" are the prefecture of a supplier outside Japan
   ALIASES = { "supplier" => "name", "company" => "name", "tel" => "phone", "telephone" => "phone",
               "contact" => "contact_name", "lead_time" => "lead_time_days", "capacity" => "monthly_capacity",
-              "vendor_code" => "erp_vendor_code" }.freeze
+              "vendor_code" => "erp_vendor_code", "state" => "prefecture", "province" => "prefecture",
+              "region" => "prefecture" }.freeze
 
   # What the confirmation may set on a supplier (the token carries it, signed, from the preview)
   ASSIGNABLE = (COLUMNS - %w[certifications delivery_areas] + %w[certifications_text delivery_areas]).freeze
@@ -24,12 +26,17 @@ class SupplierCsvImport
   attr_reader :rows, :truncated
 
   def self.template
-    sample = ["Kanto Clayworks", "masonry", "sales@kanto.example", "03-1234-5678", "Aiko Tanaka", "Koto", "Tokyo",
-              "https://kanto.example", "Facing bricks and blocks", "14", "50000", "bricks", "JIS A 5210; ISO 9001",
-              "Tokyo; Kanagawa", "V-1001"]
+    samples = [
+      ["Kanto Clayworks", "masonry", "sales@kanto.example", "03-1234-5678", "Aiko Tanaka", "Koto", "Tokyo", "Japan",
+       "https://kanto.example", "Facing bricks and blocks", "14", "50000", "bricks", "JIS A 5210; ISO 9001",
+       "Tokyo; Kanagawa", "V-1001"],
+      ["Ladrillos del Turia", "masonry", "ventas@turia.example", "+34 960 000 000", "Lucía García", "Valencia",
+       "Comunidad Valenciana", "Spain", "https://turia.example", "Facing bricks and hollow blocks", "9", "120000",
+       "bricks", "EN 771-1", "Spain; Portugal", "V-2001"]
+    ]
     csv = CSV.generate do |out|
       out << COLUMNS
-      out << sample
+      samples.each { |sample| out << sample }
     end
     "﻿#{csv}"
   end
@@ -129,6 +136,8 @@ class SupplierCsvImport
   def prepare(attributes)
     prepared = attributes.except("certifications", "delivery_areas")
     prepared["category"] = category_key(attributes["category"]) if attributes["category"]
+    # "ES", "Spain" or "España" all name Spain; no country column means Japan; anything else stays as written (refused)
+    prepared["country"] = Country.find(attributes["country"])&.name || attributes["country"] if attributes["country"]
     prepared["certifications_text"] = attributes["certifications"].to_s.tr(";", ",") if attributes["certifications"]
     if attributes["delivery_areas"]
       prepared["delivery_areas"] = attributes["delivery_areas"].to_s.split(/[;,]/).map(&:strip)

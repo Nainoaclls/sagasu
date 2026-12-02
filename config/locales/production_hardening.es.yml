@@ -1,0 +1,4 @@
+es:
+  flashes:
+    application:
+      too_many_attempts: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."

@@ -15,7 +15,7 @@ class PurchaseOrderDocument
     @offer = offer
     @approval = offer.approval
     @project = @approval.project
-    @locale = locale.to_s.presence_in(%w[en fr ja]) || "en"
+    @locale = locale.to_s.presence_in(%w[en fr ja es]) || "en"
   end
 
   def render
@@ -52,7 +52,7 @@ class PurchaseOrderDocument
     { Title: "#{t('title')} #{reference}", Author: "Sagasu", CreationDate: Time.current }
   end
 
-  # Japanese text needs the bundled TTF; English/French stay on the built-in Helvetica, but the
+  # Japanese text needs the bundled TTF; English, French and Spanish stay on the built-in Helvetica, but the
   # TTF is registered everywhere so a Japanese name still prints on an EN/FR document.
   def setup_fonts
     @pdf.font_families.update(

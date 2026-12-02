@@ -1,0 +1,16 @@
+es:
+  multi_award:
+    covers: "Cubre: %{groups}"
+    award_confirm: "¿Adjudicar el contrato a %{name}? Otros proveedores aún pueden recibir la adjudicación de los demás grupos."
+    award_replaces_confirm: "¿Adjudicar el contrato a %{name}? Esto asume los grupos de %{others}, cuya adjudicación se retira."
+    unaward: "Retirar la adjudicación"
+    unaward_confirm: "¿Retirar la adjudicación a %{name}? Sus grupos vuelven a estar abiertos."
+    total_html:
+      other: "Contrato repartido entre <strong>%{count} proveedores</strong>, <strong>%{total}</strong> en total."
+    count_html:
+      other: "Contrato repartido entre <strong>%{count} proveedores</strong>. Sus ofertas están en monedas distintas, así que no hay total."
+    uncovered: "Aún no hay proveedor para: %{groups}. El total solo cubre una parte del proyecto."
+    uncovered_confirm: "Aún no hay proveedor adjudicado para %{groups}."
+  offers:
+    flash:
+      unawarded: "La adjudicación a %{name} se ha retirado."

@@ -1,0 +1,21 @@
+es:
+  offers_csv:
+    link: "Exportar las respuestas (CSV)"
+    "yes": "Sí"
+    "no": "No"
+    source:
+      buyer: "Introducida por el comprador"
+      supplier: "Enviada por el proveedor"
+    columns:
+      supplier: "Proveedor"
+      status: "Estado"
+      groups: "Grupos consultados"
+      price: "Precio"
+      currency: "Moneda"
+      lead_time: "Plazo (días)"
+      source: "Origen"
+      received: "Recibida el"
+      awarded: "Adjudicada"
+      awarded_groups: "Grupos adjudicados"
+      awarded_amount: "Importe adjudicado"
+      comment: "Comentario"

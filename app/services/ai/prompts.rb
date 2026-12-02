@@ -62,7 +62,7 @@ module Ai
 
     OFFER_READING = <<~PROMPT.freeze
       [prompt offer reading #{OFFER_READING_VERSION}] A construction buyer in Japan pasted a supplier's reply to a
-      request for quotation (an e-mail or a message, in Japanese, English or French). Extract the offer.
+      request for quotation (an e-mail or a message, in Japanese, English, French or Spanish). Extract the offer.
       Rules:
       - Use ONLY what the text says. If a field is not stated, return null. Never guess, never compute a total.
       - price: the total price offered for the whole request, as a plain number (no currency symbol, no
@@ -78,7 +78,7 @@ module Ai
       type: "object",
       properties: {
         price: { type: %w[number null] },
-        currency: { type: %w[string null], enum: ["JPY", "USD", "EUR", nil] },
+        currency: { type: %w[string null], enum: [*Country::CURRENCIES, nil] },
         lead_time_days: { type: %w[integer null] },
         conditions: { type: %w[string null] }
       },
