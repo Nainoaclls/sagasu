@@ -1,17 +1,21 @@
 module Ai
   # Sagasu's own matching, used when no API key is set or the AI call fails.
-  # Transparent scoring on the same evidence the model sees.
+  # Transparent scoring on the same evidence the model sees, cited by the same fact ids (SupplierFacts).
   class LocalSupplierMatcher
-    def initialize(category:, area:, context:)
+    # The kinds of fact it cites, best first (the suffix of a SupplierFacts id)
+    CITED = %w[area capacity lead certs reviews won location].freeze
+
+    def initialize(category:, area:, context:, facts:)
       @category = category
       @area = area
       @context = context
+      @facts = facts
     end
 
     def suggestions(candidates, limit:)
       ranked = candidates.sort_by { |supplier| [-score(supplier), supplier.name] }.first(limit)
       ranked.map do |supplier|
-        { "supplier_id" => supplier.id, "reason" => reason(supplier), "evidence" => evidence(supplier),
+        { "supplier_id" => supplier.id, "reason" => reason(supplier), "evidence_ids" => evidence_ids(supplier),
           "missing_info" => [] }
       end
     end
@@ -47,14 +51,10 @@ module Ai
       "#{parts.to_sentence}."
     end
 
-    def evidence(supplier)
-      [
-        "Based in #{supplier.location}",
-        ("Delivers to #{@area}" if supplier.delivers_to?(@area)),
-        ("Capacity: #{supplier.capacity_label(locale: :en)}" if supplier.capacity_label),
-        ("Lead time: #{supplier.lead_time_days} days" if supplier.lead_time_days),
-        ("Certified: #{supplier.certifications.first(2).join(', ')}" if supplier.certifications.any?)
-      ].compact.first(4)
+    # The supplier's own facts, the most telling first (delivery, capacity, lead time, certifications, reviews...)
+    def evidence_ids(supplier)
+      ids = @facts.for(supplier).map(&:id)
+      CITED.filter_map { |kind| ids.find { |id| id.end_with?("-#{kind}") } }.first(4)
     end
   end
 end
