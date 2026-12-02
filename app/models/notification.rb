@@ -15,7 +15,8 @@ class Notification < ApplicationRecord
                 message: "message", reminder: "reminder", delegated: "delegated",
                 supplier_replied: "supplier_replied", supplier_question: "supplier_question",
                 supplier_followup: "supplier_followup", decision_reminder: "decision_reminder",
-                approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner" },
+                approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner",
+                review_request: "review_request", review_reminder: "review_reminder" },
        validate: true
 
   scope :unread, -> { where(read_at: nil) }
@@ -65,6 +66,12 @@ class Notification < ApplicationRecord
   # What the buyer does about it is on the invitations page: chase a supplier, answer a question
   def about_invitations?
     supplier_followup? || supplier_question?
+  end
+
+  # Asked to rate the suppliers of a finished order (review_request), or reminded of it (review_reminder): the
+  # rating is done from the order panel, on the invitations page
+  def about_reviews?
+    review_request? || review_reminder?
   end
 
   # The notifications text to use: Sagasu's own answer has no author

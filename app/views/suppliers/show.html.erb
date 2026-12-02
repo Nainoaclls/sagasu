@@ -28,6 +28,15 @@
       <% if verified.any? %>
         <%= stars(verified.sum(&:rating) / verified.size.to_f) %>
         <p class="sg-caption mb-0"><%= t("suppliers.show.verified_reviews", count: verified.size) %></p>
+        <%# The verified reviews, criterion by criterion (only the ones that rated it) %>
+        <% averages = criteria_averages(verified) %>
+        <% if averages.any? %>
+          <ul class="sg-criteria list-unstyled small mb-0 mt-2">
+            <% averages.each do |key, average, count| %>
+              <li title="<%= t("reviews.criteria_count", count: count) %>"><%= t("reviews.criteria.#{key}") %> <strong><%= number_with_precision(average, precision: 1) %></strong>/5</li>
+            <% end %>
+          </ul>
+        <% end %>
       <% else %>
         <span class="badge rounded-pill border text-body-secondary"><%= t("suppliers.show.no_verified") %></span>
       <% end %>
@@ -64,6 +73,9 @@
       <aside class="col-lg-4 sg-sticky-lg" aria-labelledby="review-form-title">
         <div class="card card-body sg-review-form">
           <h2 id="review-form-title" class="h5"><%= icon("fa-pen-to-square") %> <%= t("suppliers.show.review_form_title") %></h2>
+          <% if @rated_project %>
+            <p class="small text-body-secondary"><%= t("review_requests.rating_for", project: @rated_project.title) %></p>
+          <% end %>
           <%= render "reviews/form", supplier: @supplier, review: @review, projects: @review_projects %>
         </div>
       </aside>

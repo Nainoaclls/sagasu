@@ -62,6 +62,6 @@ class ReviewsController < ApplicationController
   end
 
   def review_params
-    params.require(:review).permit(:rating, :comment, :visibility, :project_id, :ai_usable)
+    params.require(:review).permit(:rating, :comment, :visibility, :project_id, :ai_usable, criteria: Review::CRITERIA)
   end
 end

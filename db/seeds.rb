@@ -325,7 +325,7 @@ Review.create!(user: aiko, supplier: supplier.call("Keiyo Cement Trading"), proj
 
 # A set of made-up suppliers around the world, marked Demo (remove with: bin/rails sagasu:demo_world_remove)
 world = DemoWorld.load!
-puts "Demo world: #{world.created} suppliers abroad added."
+puts "Demo world: #{world.created} suppliers abroad added, with #{world.reviews} demo reviews."
 
 puts "Done: #{User.count} users, #{Supplier.count} suppliers, #{Project.count} projects, #{Review.count} reviews, #{AiRun.count} AI runs."
 puts "Log in with aiko@sagasu.test (buyer), kenji@sagasu.test (approver), auditor@sagasu.test or viewer@sagasu.test (read only), password #{password}."

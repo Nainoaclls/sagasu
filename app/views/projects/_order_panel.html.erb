@@ -86,6 +86,7 @@
           <% end %>
         <% end %>
       </p>
+      <%= render "projects/review_requests", project: project if project.review_requested? %>
     <% elsif policy(project).place_order? %>
       <%= button_to place_order_project_path(project), method: :patch, class: "btn btn-accent btn-sm",
                     form: { data: { turbo_confirm: [t("close_order.confirm", name: offers.map { |awarded| awarded.supplier.name }.to_sentence), (t("multi_award.uncovered_confirm", groups: uncovered.to_sentence) if uncovered.any?)].compact.join(" ") } } do %>

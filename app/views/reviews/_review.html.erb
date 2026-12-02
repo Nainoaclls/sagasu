@@ -6,11 +6,20 @@
       <span class="sg-caption">· <%= t("reviews.time_ago", time: time_ago_in_words(review.created_at)) %></span>
     </div>
     <div class="d-flex flex-wrap gap-1">
+      <% if review.demo? %><%= badge(:info, "fa-flask", t("reviews.demo_badge")) %><% end %>
       <%= review_status_badge(review) %>
       <%= review_visibility_badge(review) %>
     </div>
   </div>
   <p class="mb-0"><%= review.comment %></p>
+  <% if review.criteria.any? %>
+    <ul class="sg-review-criteria list-inline small text-body-secondary mt-2 mb-0">
+      <% Review::CRITERIA.each do |key| %>
+        <% next unless review.criterion(key) %>
+        <li class="list-inline-item"><%= t("reviews.criteria.#{key}") %> <span aria-hidden="true">★</span><%= review.criterion(key) %><span class="visually-hidden"> <%= t("helpers.stars", rating: review.criterion(key), max: 5) %></span></li>
+      <% end %>
+    </ul>
+  <% end %>
   <% if policy(review).update? %>
     <div class="d-flex flex-wrap gap-2 mt-3" role="group" aria-label="<%= t("review_verification.group_label") %>">
       <% Review.statuses.each_key do |status| %>

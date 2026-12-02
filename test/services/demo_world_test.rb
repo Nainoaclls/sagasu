@@ -35,6 +35,34 @@ class DemoWorldTest < ActiveSupport::TestCase
     assert_equal 48, Supplier.count
   end
 
+  test "each demo supplier gets three to five made-up reviews, marked demo and out of the AI's reach" do
+    result = DemoWorld.load!
+
+    assert_equal Review.demo.count, result.reviews
+    Supplier.demo.each { |supplier| assert_includes 3..5, supplier.reviews.count, supplier.name }
+    assert(Review.demo.all? { |review| review.demo? && !review.ai_usable? && review.visible_to_organization? })
+    assert_includes Review.demo.pluck(:status), "verified"
+    assert Review.demo.any? { |review| review.criteria.any? }
+    assert_equal DemoWorld::REVIEWERS, DemoWorld.reviewers.count
+    assert(DemoWorld.reviewers.all? { |user| user.email.end_with?("@demo.sagasu.invalid") })
+  end
+
+  test "the reviews are the same every time for a supplier, and loading again adds none" do
+    DemoWorld.load!
+    first = Review.demo.order(:id).pluck(:supplier_id, :rating, :comment)
+
+    assert_equal 0, DemoWorld.load!.reviews
+    assert_equal first, Review.demo.order(:id).pluck(:supplier_id, :rating, :comment)
+  end
+
+  test "a demo supplier loaded before reviews existed gets them on the next load" do
+    DemoWorld.load!
+    Review.demo.delete_all
+
+    assert_equal 48, Supplier.demo.count
+    assert_operator DemoWorld.load!.reviews, :>, 0
+  end
+
   test "a real supplier with the same name is never overwritten or marked" do
     real = create_supplier(name: "Hanbit Cement")
 
@@ -53,6 +81,34 @@ class DemoWorldTest < ActiveSupport::TestCase
     assert_equal 48, result.removed
     assert_equal 0, result.kept
     assert_equal [real], Supplier.all.to_a
+    assert_equal 0, Review.count
+    assert_equal 0, DemoWorld.reviewers.count
+  end
+
+  test "a real review on a demo supplier is never removed with the set" do
+    DemoWorld.load!
+    buyer = create_user
+    supplier = Supplier.demo.first
+    real = Review.create!(user: buyer, supplier: supplier, rating: 3, comment: "Our own")
+    project = create_project(user: buyer)
+    project.item_groups.create!(title: "Bricks").group_suppliers.create!(supplier: supplier, selected: true)
+
+    DemoWorld.remove!
+
+    assert_equal [real], Review.where(supplier: supplier).where(demo: false).to_a
+    assert_equal 1, Supplier.count
+  end
+
+  test "a demo supplier someone really reviewed is kept too, even off any project" do
+    DemoWorld.load!
+    supplier = Supplier.demo.first
+    real = Review.create!(user: create_user, supplier: supplier, rating: 5, comment: "Our own")
+
+    result = DemoWorld.remove!
+
+    assert_equal 1, result.kept
+    assert_equal 47, result.removed
+    assert_includes supplier.reload.reviews, real
   end
 
   test "a demo supplier on a project is kept" do

@@ -1,0 +1,29 @@
+# Comments for the MADE-UP reviews of the demo set (see DemoWorld). Nobody wrote them: they are only here so the
+# supplier pages are not empty when Sagasu is shown or tried. Each review is marked "Demo" on screen.
+positive:
+  - "Delivered on the day agreed, and the material matched the sample we approved. Easy to deal with."
+  - "Quick, clear quotation. The paperwork (certificates, delivery notes) came with the first load."
+  - "Reliable on a large order: every batch was consistent and nothing was short at the site."
+  - "Their sales contact answered within the hour and solved a last-minute change in quantity."
+  - "Good value. Not the cheapest, but no surprises on quality or on the delivery date."
+  - "Helped us with a technical question about the specification before we ordered. Very professional."
+  - "Packaging and loading were careful, we had no damage on arrival."
+  - "Flexible on drop-off times at a tight urban site. We would use them again."
+  - "Test certificates matched the lot numbers, which made our own inspection easy."
+  - "Second project with them and the same standard of service. A supplier we trust."
+  - "Honest about lead times: they said ten days and delivered in nine."
+  - "Clear invoicing and a prompt credit note when we returned unused stock."
+mixed:
+  - "Good material, but the delivery came two days late and we had to chase for an update."
+  - "Fair price. Communication was slow at the start, better once the order was confirmed."
+  - "Quality was fine. The first load was incomplete, the rest followed the next week."
+  - "Does the job, but their minimum order is high for small sites."
+  - "Documentation arrived late. The product itself was as described."
+  - "Competitive quote, though the lead time slipped by a few days without notice."
+  - "Responsive team, a few delivery notes had the wrong reference, corrected quickly."
+negative:
+  - "Part of the order did not meet the specification and had to be replaced, which delayed the site."
+  - "Several missed delivery dates and little communication. We would check capacity before ordering."
+  - "The quote and the invoice did not match; it took weeks to clear up."
+  - "Quality varied from batch to batch. We needed extra inspection on arrival."
+  - "Hard to reach once the order was placed. Be sure to confirm everything in writing."

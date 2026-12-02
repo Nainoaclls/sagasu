@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -234,6 +234,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.string "status", default: "unverified", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "criteria", default: {}, null: false
+    t.boolean "demo", default: false, null: false
     t.index ["project_id"], name: "index_reviews_on_project_id"
     t.index ["supplier_id"], name: "index_reviews_on_supplier_id"
     t.index ["user_id"], name: "index_reviews_on_user_id"
