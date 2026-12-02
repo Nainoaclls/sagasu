@@ -1,0 +1,4 @@
+en:
+  safe_deletion:
+    has_reviews: "Reviews were written for this project, so it cannot be deleted: archive it instead."
+    refused: "The project could not be deleted: it was sent for approval or received reviews in the meantime. Archive it instead."

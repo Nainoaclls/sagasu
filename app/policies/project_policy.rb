@@ -36,9 +36,10 @@ class ProjectPolicy < ApplicationPolicy
     edit?
   end
 
-  # Only an untouched draft: a project that was ever submitted keeps its approval history.
+  # Only an untouched draft: a project that was ever submitted keeps its approval history, and one that reviews
+  # were written for keeps them (they are shared with its people only; archive it instead).
   def destroy?
-    owner? && record.draft? && record.approvals.none?
+    owner? && record.draft? && record.approvals.none? && record.reviews.none?
   end
 
   def duplicate?
