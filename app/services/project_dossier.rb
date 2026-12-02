@@ -210,7 +210,8 @@ class ProjectDossier
 
   # One digital hanko per decided step: the approver's name and decision date in a red circle.
   def step_seals(approval)
-    steps = approval.steps.where.not(decided_at: nil, status: "skipped").includes(:approver).to_a
+    # Decided and not skipped (two where.not: one call with both keys would let undecided steps in)
+    steps = approval.steps.where.not(decided_at: nil).where.not(status: "skipped").includes(:approver).to_a
     return if steps.empty?
 
     @pdf.move_down 4

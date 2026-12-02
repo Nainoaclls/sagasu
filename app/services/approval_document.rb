@@ -156,7 +156,8 @@ class ApprovalDocument
 
   # The steps an approver already decided (approved or returned); skipped steps left no mark.
   def decided_steps
-    @decided_steps ||= @approval.steps.where.not(decided_at: nil, status: "skipped").to_a
+    # Two where.not: one call with both keys would mean NOT (decided AND skipped), which lets undecided steps in
+    @decided_steps ||= @approval.steps.where.not(decided_at: nil).where.not(status: "skipped").to_a
   end
 
   def step_line(step)
