@@ -1,0 +1,7 @@
+es:
+  exchange_rates_form:
+    example: "Por ejemplo, con un presupuesto en JPY: 1 USD = 150 JPY."
+    where: "Los tipos se usan donde las ofertas se comparan con el presupuesto: el panel del pedido y la lectura de las ofertas lado a lado."
+    others:
+      one: "1 moneda más"
+      other: "%{count} monedas más"

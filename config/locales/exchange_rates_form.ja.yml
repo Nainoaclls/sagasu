@@ -1,0 +1,7 @@
+ja:
+  exchange_rates_form:
+    example: "例: 予算が JPY の場合、1 USD = 150 JPY。"
+    where: "レートは見積と予算を比べる場面で使われます(発注パネル、見積の比較)。"
+    others:
+      one: "その他の通貨 1 件"
+      other: "その他の通貨 %{count} 件"

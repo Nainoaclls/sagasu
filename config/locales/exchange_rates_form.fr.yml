@@ -1,0 +1,7 @@
+fr:
+  exchange_rates_form:
+    example: "Par exemple, avec un budget en JPY : 1 USD = 150 JPY."
+    where: "Les taux servent là où les offres rencontrent le budget : le panneau de commande et la lecture des offres côte à côte."
+    others:
+      one: "1 autre devise"
+      other: "%{count} autres devises"
