@@ -1,0 +1,16 @@
+en:
+  material_categories:
+    masonry: "Masonry & bricks"
+    concrete: "Concrete & cement"
+    steel: "Structural steel & rebar"
+    timber: "Timber & wood"
+    insulation: "Insulation"
+    roofing: "Roofing & waterproofing"
+    glazing: "Windows & glazing"
+    electrical: "Electrical"
+    plumbing: "Plumbing"
+    hvac: "HVAC"
+    finishes: "Interior finishes"
+    aggregates: "Aggregates & earthworks"
+    other: "Other materials"
+    per_month: "%{amount} %{unit} / month"

@@ -1,0 +1,16 @@
+fr:
+  material_categories:
+    masonry: "Maçonnerie et briques"
+    concrete: "Béton et ciment"
+    steel: "Acier de structure et armatures"
+    timber: "Bois"
+    insulation: "Isolation"
+    roofing: "Couverture et étanchéité"
+    glazing: "Menuiseries et vitrage"
+    electrical: "Électricité"
+    plumbing: "Plomberie"
+    hvac: "Chauffage, ventilation, climatisation"
+    finishes: "Finitions intérieures"
+    aggregates: "Granulats et terrassement"
+    other: "Autres matériaux"
+    per_month: "%{amount} %{unit} / mois"

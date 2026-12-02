@@ -59,9 +59,9 @@ module Ai
 
     def candidate_data(supplier, context)
       {
-        supplier_id: supplier.id, name: supplier.name, category: supplier.category_label,
+        supplier_id: supplier.id, name: supplier.name, category: supplier.category_label(locale: :en),
         location: supplier.location, delivers_to: supplier.delivery_areas,
-        monthly_capacity: supplier.capacity_label, lead_time_days: supplier.lead_time_days,
+        monthly_capacity: supplier.capacity_label(locale: :en), lead_time_days: supplier.lead_time_days,
         certifications: supplier.certifications, description: supplier.description.to_s.first(300),
         team_observations: context.observations_for(supplier)
       }
