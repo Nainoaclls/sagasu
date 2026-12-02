@@ -1,0 +1,10 @@
+<%# One exchange rate of the project form: "1 USD = [ ] JPY". code = the currency, budget = the budget currency
+    (its own row is hidden), project = the project being edited. %>
+<div class="col-6 col-md-3 <%= 'd-none' if code == budget %>" data-exchange-rates-target="row" data-currency="<%= code %>">
+  <%= label_tag "project_exchange_rates_#{code}", t("exchange_rates.row", currency: code), class: "form-label small mb-1" %>
+  <div class="input-group input-group-sm">
+    <%= number_field_tag "project[exchange_rates][#{code}]", project.exchange_rates[code], id: "project_exchange_rates_#{code}",
+                         min: 0, step: "any", inputmode: "decimal", class: "form-control" %>
+    <span class="input-group-text" data-exchange-rates-target="unit"><%= budget %></span>
+  </div>
+</div>

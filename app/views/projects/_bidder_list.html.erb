@@ -43,7 +43,9 @@
       <% end %>
       <% saved_circuits = current_user.approval_circuits.order(:name) %>
       <%# :approval scope (no object): buyer_comment belongs to the project, not to the approval %>
-      <%= simple_form_for :approval, url: project_approvals_path(project), html: { class: "sg-submit-form" } do |f| %>
+      <%# Enter in a field never sends the list for approval: only the button does (enter_guard_controller.js) %>
+      <%= simple_form_for :approval, url: project_approvals_path(project),
+                                     html: { class: "sg-submit-form", data: { controller: "enter-guard", action: "keydown->enter-guard#guard" } } do |f| %>
         <h3 class="h6"><%= icon("fa-paper-plane") %> <%= t("projects.bidder_list.send_title") %></h3>
         <%# A circuit saved earlier fills in the approvers and the order (saved_circuit_controller.js) %>
         <% if saved_circuits.any? %>

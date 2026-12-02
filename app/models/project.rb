@@ -47,6 +47,22 @@ class Project < ApplicationRecord
     rate.to_d if rate.to_s.match?(RATE) && rate.to_d.positive?
   end
 
+  # The currencies the rate form shows first: the usual ones, those already given a rate and those the offers
+  # came in; [first, the others]. The budget currency stays in the lists (the form hides its row).
+  MAIN_RATE_CURRENCIES = %w[JPY USD EUR].freeze
+
+  def rate_currency_groups
+    wanted = MAIN_RATE_CURRENCIES + exchange_rates.keys + offer_currencies
+    first = CURRENCIES.select { |code| wanted.include?(code) }
+    [first, CURRENCIES - first]
+  end
+
+  def offer_currencies
+    return [] unless persisted?
+
+    Offer.joins(:approval).where(approvals: { project_id: id }).where.not(currency: [nil, ""]).distinct.pluck(:currency)
+  end
+
   # An amount in any currency expressed in the budget currency, or nil when no rate is known
   def in_budget_currency(amount, code)
     rate = budget_rate_for(code)

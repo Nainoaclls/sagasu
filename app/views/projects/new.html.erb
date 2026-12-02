@@ -15,7 +15,8 @@
 
   <div class="row g-4 align-items-start">
     <div class="col-lg-8">
-    <%= simple_form_for @project, html: { class: "card card-body", novalidate: false } do |f| %>
+    <%= simple_form_for @project, html: { class: "card card-body", novalidate: false,
+                                          data: { controller: "enter-guard", action: "keydown->enter-guard#guard" } } do |f| %>
       <%= f.error_notification message: t("projects.new.error_notification") %>
 
       <%= render "projects/fields", f: f %>
