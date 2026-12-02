@@ -14,7 +14,7 @@ es:
     rule_category: "category es una de: %{categories} (o su etiqueta en inglés)."
     rule_lists: "certifications y delivery_areas contienen varios valores separados por “;”."
     rule_duplicates: "Se omite un proveedor con el mismo código de proveedor, o el mismo nombre y correo, que uno ya registrado."
-    rule_map: "Los proveedores importados no se buscan en el mapa: edita uno para ubicarlo."
+    rule_map: "Los proveedores importados se colocan en el mapa en segundo plano, aproximadamente uno por segundo."
     template: "Descargar una plantilla"
     preview:
       title: "Vista previa de la importación"
