@@ -14,7 +14,7 @@ en:
     rule_category: "category is one of: %{categories} (or its English label)."
     rule_lists: "certifications and delivery_areas hold several values separated by “;”."
     rule_duplicates: "A supplier with the same vendor code, or the same name and e-mail, as one on record is skipped."
-    rule_map: "Imported suppliers are not looked up on the map: edit one to place it."
+    rule_map: "Imported suppliers are placed on the map in the background, about one a second."
     template: "Download a template"
     preview:
       title: "Preview of the import"

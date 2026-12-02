@@ -33,9 +33,12 @@ class SupplierImportsController < ApplicationController
     return back_to_form(:expired) unless payload && payload["user"] == current_user.id
 
     rows = Array(payload["rows"])
-    created = Supplier.transaction { rows.count { |prepared| SupplierCsvImport.create_from(prepared) } }
+    created = Supplier.transaction { rows.filter_map { |prepared| SupplierCsvImport.create_from(prepared) } }
+    # Their place on the map is looked up in the background, one address a second
+    GeocodeSuppliersJob.perform_later(created.map(&:id)) if created.any?
     redirect_to suppliers_path, status: :see_other,
-                                notice: t("supplier_import.flash.done", created: created, skipped: rows.size - created)
+                                notice: t("supplier_import.flash.done", created: created.size,
+                                                                        skipped: rows.size - created.size)
   end
 
   private

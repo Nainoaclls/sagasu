@@ -14,7 +14,7 @@ ja:
     rule_category: "category は次のいずれか：%{categories}（または英語の表示名）。"
     rule_lists: "certifications と delivery_areas は「;」で区切って複数入れられます。"
     rule_duplicates: "取引先コード、または名前とメールが登録済みのサプライヤーと同じ行は取り込みません。"
-    rule_map: "取り込んだサプライヤーは地図に位置づけられません。編集すると位置が設定されます。"
+    rule_map: "取り込んだサプライヤーはバックグラウンドで地図に配置されます(1秒に約1件)。"
     template: "テンプレートをダウンロード"
     preview:
       title: "取り込みのプレビュー"

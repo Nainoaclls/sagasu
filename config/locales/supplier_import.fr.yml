@@ -14,7 +14,7 @@ fr:
     rule_category: "category est l'une des valeurs : %{categories} (ou son libellé anglais)."
     rule_lists: "certifications et delivery_areas contiennent plusieurs valeurs séparées par « ; »."
     rule_duplicates: "Un fournisseur ayant le même code fournisseur, ou le même nom et le même e-mail, qu'un fournisseur existant est ignoré."
-    rule_map: "Les fournisseurs importés ne sont pas localisés sur la carte : modifiez-en un pour le placer."
+    rule_map: "Les fournisseurs importés sont placés sur la carte en arrière-plan, environ un par seconde."
     template: "Télécharger un modèle"
     preview:
       title: "Aperçu de l'import"
