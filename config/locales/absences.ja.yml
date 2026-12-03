@@ -1,0 +1,22 @@
+ja:
+  absences:
+    title: "不在にしますか？"
+    hint: "同僚を指定してください。戻るまでの間、あなたに届く承認は同僚に引き継がれ、購買担当にも通知されます。"
+    until: "不在期間（終了日）"
+    stand_in: "代理承認者"
+    pick: "同僚を選択"
+    save: "承認を引き継ぐ"
+    away_html: "<strong>%{date}</strong> まで不在です。新しい承認は <strong>%{name}</strong> さんに届きます。"
+    back: "戻りました"
+    flash:
+      set: "%{date} まで、承認は %{name} さんに届きます。"
+      back: "おかえりなさい。新しい承認は再びあなたに届きます。"
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            away_until:
+              in_the_past: "に過去の日付は指定できません"
+            stand_in:
+              not_a_colleague: "は別の承認者である必要があります"

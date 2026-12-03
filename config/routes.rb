@@ -93,6 +93,7 @@ Rails.application.routes.draw do
       patch :delegate # the approver whose turn it is hands the decision to a colleague
     end
   end
+  resource :absence, only: %i[update destroy] # an approver away names a stand-in for their decisions
 
   # RFQ invitations after approval: the buyer contacts each selected supplier from the frozen
   # snapshot (mailto / copy / link to the approval PDF, or "Send from Sagasu" where SMTP is set up) and marks it sent.

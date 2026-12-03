@@ -86,18 +86,20 @@ class Approval < ApplicationRecord
   # and the circuit keeps who it came from. A decision is handed over once: the colleague decides.
   # Raises RecordInvalid when the colleague cannot take it.
   def delegate_step!(from:, to:)
-    with_lock do
-      step = steps.find_by!(approver: from, status: :pending)
-      unless step.delegated_from_id.nil? && to&.approver? && steps.none? { |other| other.approver_id == to.id }
-        step.errors.add(:base, :cannot_delegate)
-        raise ActiveRecord::RecordInvalid, step
-      end
+    with_lock { hand_over!(steps.find_by!(approver: from, status: :pending), from: from, to: to) }
+  end
 
-      step.update!(approver: to, delegated_from: from, delegated_at: Time.current)
-      update!(approver: to) if step.position.zero? # the "first approver" pointer follows the first step
-      Notification.notify!(user: to, project: project, kind: :submitted, actor: project.user)
-      Notification.notify!(user: project.user, project: project, kind: :delegated, actor: from)
-    end
+  # A step that has just become the turn of an approver who is away goes to their stand-in, the same way as a
+  # delegation (once; the circuit keeps who it came from). False, and the step stays, when nobody can take it
+  # (no stand-in, the stand-in away too or already in the circuit). The caller holds the lock or just created it.
+  def hand_over_if_away!(step)
+    stand_in = step.approver.acting_stand_in
+    return false unless stand_in && step.pending?
+
+    hand_over!(step, from: step.approver, to: stand_in)
+    true
+  rescue ActiveRecord::RecordInvalid
+    false
   end
 
   # The buyer takes the submission back while it is still pending: the project is a draft again and the
@@ -176,7 +178,21 @@ class Approval < ApplicationRecord
     return unless nxt
 
     nxt.update!(status: :pending)
+    return if hand_over_if_away!(nxt)
+
     Notification.notify!(user: nxt.approver, project: project, kind: :submitted, actor: project.user)
+  end
+
+  def hand_over!(step, from:, to:)
+    unless step.delegated_from_id.nil? && to&.approver? && steps.none? { |other| other.approver_id == to.id }
+      step.errors.add(:base, :cannot_delegate)
+      raise ActiveRecord::RecordInvalid, step
+    end
+
+    step.update!(approver: to, delegated_from: from, delegated_at: Time.current)
+    update!(approver: to) if step.position.zero? # the "first approver" pointer follows the first step
+    Notification.notify!(user: to, project: project, kind: :submitted, actor: project.user)
+    Notification.notify!(user: project.user, project: project, kind: :delegated, actor: from)
   end
 
   def approver_has_approver_role

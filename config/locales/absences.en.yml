@@ -1,0 +1,22 @@
+en:
+  absences:
+    title: "Going away?"
+    hint: "Name a colleague: until you are back, the decisions that come to you go to them, and the buyer is told."
+    until: "Away until"
+    stand_in: "Stand-in"
+    pick: "Choose a colleague"
+    save: "Hand over my decisions"
+    away_html: "You are away until <strong>%{date}</strong>: new decisions go to <strong>%{name}</strong>."
+    back: "I'm back"
+    flash:
+      set: "Until %{date}, your decisions go to %{name}."
+      back: "Welcome back: new decisions come to you again."
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            away_until:
+              in_the_past: "cannot be in the past"
+            stand_in:
+              not_a_colleague: "must be another approver"

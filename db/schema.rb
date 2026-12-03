@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -336,9 +336,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
     t.string "role", default: "buyer", null: false
     t.string "locale"
     t.boolean "email_notifications", default: true, null: false
+    t.date "away_until"
+    t.bigint "stand_in_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["role"], name: "index_users_on_role"
+    t.index ["stand_in_id"], name: "index_users_on_stand_in_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -378,4 +381,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
   add_foreign_key "supplier_questions", "approvals"
   add_foreign_key "supplier_questions", "suppliers"
   add_foreign_key "supplier_questions", "users", column: "answered_by_id"
+  add_foreign_key "users", "users", column: "stand_in_id", on_delete: :nullify
 end

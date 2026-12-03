@@ -8,6 +8,8 @@
     </div>
   </header>
 
+  <%= render "approvals/absence" if policy(:absence).update? %>
+
   <section aria-labelledby="pending-title" class="mb-5">
     <div class="sg-section-title">
       <h2 id="pending-title"><%= icon("fa-hourglass-half") %> <%= t("approvals.index.pending_title") %> <span class="badge rounded-pill text-bg-accent"><%= @pending.size %></span></h2>

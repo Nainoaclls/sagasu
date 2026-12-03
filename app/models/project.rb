@@ -308,7 +308,10 @@ class Project < ApplicationRecord
       approval.steps.create!(approver: step_approver, position: position, status: status)
     end
     approval.steps.each do |step|
-      Notification.notify!(user: step.approver, project: self, kind: :submitted, actor: user) if step.pending?
+      next unless step.pending?
+      next if approval.hand_over_if_away!(step) # an approver away: their stand-in is told instead
+
+      Notification.notify!(user: step.approver, project: self, kind: :submitted, actor: user)
     end
   end
 

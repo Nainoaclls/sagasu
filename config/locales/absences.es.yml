@@ -1,0 +1,22 @@
+es:
+  absences:
+    title: "¿Te vas a ausentar?"
+    hint: "Indica un colega: hasta que vuelvas, las decisiones que te lleguen pasan a esa persona, y el comprador recibe un aviso."
+    until: "Ausente hasta"
+    stand_in: "Suplente"
+    pick: "Elige un colega"
+    save: "Delegar mis decisiones"
+    away_html: "Estás ausente hasta el <strong>%{date}</strong>: las nuevas decisiones van a <strong>%{name}</strong>."
+    back: "Ya he vuelto"
+    flash:
+      set: "Hasta el %{date}, tus decisiones van a %{name}."
+      back: "Bienvenido de nuevo: las nuevas decisiones vuelven a llegarte."
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            away_until:
+              in_the_past: "no puede estar en el pasado"
+            stand_in:
+              not_a_colleague: "debe ser otro aprobador"

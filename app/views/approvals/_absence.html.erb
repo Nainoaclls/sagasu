@@ -1,0 +1,24 @@
+<%# On the approver's queue: away until a date, with the colleague who takes the decisions meanwhile %>
+<section class="card card-body mb-4 sg-reveal" aria-labelledby="absence-title">
+  <h2 id="absence-title" class="h6 mb-2"><%= icon("fa-umbrella-beach") %> <%= t("absences.title") %></h2>
+  <% if current_user.away? && current_user.stand_in %>
+    <p class="small mb-2" role="status">
+      <%= t("absences.away_html", date: l(current_user.away_until, format: :long), name: current_user.stand_in.name) %>
+    </p>
+    <%= button_to t("absences.back"), absence_path, method: :delete, class: "btn btn-quiet btn-sm" %>
+  <% else %>
+    <p class="small text-body-secondary mb-2"><%= t("absences.hint") %></p>
+    <%= form_with url: absence_path, method: :patch, scope: :absence, class: "d-flex flex-wrap align-items-end gap-2" do |f| %>
+      <div>
+        <%= f.label :away_until, t("absences.until"), class: "form-label small mb-1" %>
+        <%= f.date_field :away_until, min: Date.current, required: true, class: "form-control form-control-sm" %>
+      </div>
+      <div>
+        <%= f.label :stand_in_id, t("absences.stand_in"), class: "form-label small mb-1" %>
+        <%= f.collection_select :stand_in_id, User.approver.where.not(id: current_user.id).order(:name), :id, :name,
+                                { prompt: t("absences.pick") }, required: true, class: "form-select form-select-sm" %>
+      </div>
+      <%= f.button t("absences.save"), class: "btn btn-outline-primary btn-sm" %>
+    <% end %>
+  <% end %>
+</section>

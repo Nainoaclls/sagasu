@@ -1,0 +1,22 @@
+fr:
+  absences:
+    title: "Vous vous absentez ?"
+    hint: "Désignez un collègue : jusqu'à votre retour, les décisions qui vous arrivent lui sont confiées, et l'acheteur est prévenu."
+    until: "Absent jusqu'au"
+    stand_in: "Remplaçant"
+    pick: "Choisir un collègue"
+    save: "Confier mes décisions"
+    away_html: "Vous êtes absent jusqu'au <strong>%{date}</strong> : les nouvelles décisions vont à <strong>%{name}</strong>."
+    back: "Je suis de retour"
+    flash:
+      set: "Jusqu'au %{date}, vos décisions vont à %{name}."
+      back: "Bon retour : les nouvelles décisions vous reviennent."
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            away_until:
+              in_the_past: "ne peut pas être dans le passé"
+            stand_in:
+              not_a_colleague: "doit être un autre approbateur"
