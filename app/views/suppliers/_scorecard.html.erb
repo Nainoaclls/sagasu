@@ -12,6 +12,8 @@
       <%= supplier_fact(t("supplier_scorecard.reply_days"),
                         (scorecard.reply_days && t("supplier_scorecard.days", days: number_with_precision(scorecard.reply_days, precision: 1, strip_insignificant_zeros: true)))) %>
       <%= supplier_fact(t("supplier_scorecard.won"), t("supplier_scorecard.won_value", won: scorecard.won, count: scorecard.quoted)) %>
+      <%= supplier_fact(t("deliveries.scorecard_label"),
+                        (t("deliveries.scorecard_value", on_time: scorecard.on_time, count: scorecard.deliveries) if scorecard.deliveries.positive?)) %>
     </dl>
   <% else %>
     <p class="sg-empty-compact mb-0"><%= t("supplier_scorecard.empty") %></p>

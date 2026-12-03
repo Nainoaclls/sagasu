@@ -1,0 +1,25 @@
+fr:
+  deliveries:
+    title: "Livraisons"
+    promised: "promise pour le %{date}"
+    delivered: "livrée le %{date}"
+    on_time: "À l'heure"
+    late:
+      one: "1 jour de retard"
+      other: "%{count} jours de retard"
+    label: "Date de livraison de %{name}"
+    record: "Enregistrer la livraison"
+    update: "Changer la date"
+    flash:
+      saved: "Livraison de %{name} enregistrée."
+    scorecard_label: "Livré à l'heure"
+    scorecard_value:
+      one: "%{on_time} sur 1 livraison"
+      other: "%{on_time} sur %{count} livraisons"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            delivered_on:
+              in_the_future: "ne peut pas être dans le futur"

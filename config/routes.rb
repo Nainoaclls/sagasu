@@ -117,6 +117,7 @@ Rails.application.routes.draw do
       member do
         patch :award
         patch :unaward # the buyer takes an award back (the groups are open again)
+        patch :delivered # when the awarded supplier delivered (its on-time record)
         get :document # the attached quote, behind the policy (no public link)
       end
     end

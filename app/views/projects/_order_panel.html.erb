@@ -86,6 +86,7 @@
           <% end %>
         <% end %>
       </p>
+      <%= render "projects/deliveries", project: project, offers: offers %>
       <%= render "projects/review_requests", project: project if project.review_requested? %>
     <% elsif policy(project).place_order? %>
       <%= button_to place_order_project_path(project), method: :patch, class: "btn btn-accent btn-sm",

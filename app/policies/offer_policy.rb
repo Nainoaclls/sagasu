@@ -42,6 +42,11 @@ class OfferPolicy < ApplicationPolicy
     owner_of_approved? && record.awarded?
   end
 
+  # Recording when the awarded supplier delivered: once the order is placed
+  def delivered?
+    owner_of_approved? && record.awarded? && record.approval.project.closed?
+  end
+
   private
 
   def owner_of_approved?
