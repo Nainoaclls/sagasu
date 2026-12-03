@@ -1,0 +1,4 @@
+fr:
+  project_card_steps:
+    label: "Où en est ce projet"
+    continue: "Reprendre : %{step}"

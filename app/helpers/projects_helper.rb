@@ -15,6 +15,8 @@ module ProjectsHelper
   }.freeze
 
   STEPS = %i[materials groups suppliers approval].freeze
+  # The section of the project page where each step is worked on
+  STEP_SECTIONS = { materials: "materials", groups: "groups", suppliers: "groups", approval: "bidder_list" }.freeze
 
   def project_status_badge(project)
     tone, icon_name = STATUS_BADGES.fetch(project.status)
@@ -34,14 +36,6 @@ module ProjectsHelper
     return :current if index == current
 
     :todo
-  end
-
-  # 0 to 100, for the dashboard progress bar
-  def project_progress(project)
-    return 100 if project.approved?
-
-    { materials: 10, groups: 35, suppliers: 60,
-      approval: project.pending_approval? ? 90 : 80 }.fetch(project.progress_step)
   end
 
   def ai_overlay_message(kind)

@@ -19,10 +19,7 @@
       <li><%= t("projects.card.suppliers_html", count: project.selected_suppliers_size) %></li>
     </ul>
 
-    <div class="progress" role="progressbar" aria-label="<%= t("projects.card.progress_label") %>" aria-valuemin="0" aria-valuemax="100"
-         aria-valuenow="<%= project_progress(project) %>">
-      <div class="progress-bar" style="width: <%= project_progress(project) %>%"></div>
-    </div>
+    <%= render "projects/card_steps", project: project %>
 
     <p class="sg-caption mt-2 mb-0">
       <% if project.user_id != current_user.id %><%= t("projects.card.by", name: project.user.name) %> · <% end %>

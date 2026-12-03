@@ -1,0 +1,4 @@
+es:
+  project_card_steps:
+    label: "En qué punto está este proyecto"
+    continue: "Continuar: %{step}"
