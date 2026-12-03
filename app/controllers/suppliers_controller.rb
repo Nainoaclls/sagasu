@@ -18,7 +18,7 @@ class SuppliersController < ApplicationController
     @map_suppliers = policy_scope(Supplier).with_coordinates
     @total = @suppliers.count
     @page = [params[:page].to_i, 1].max
-    @suppliers = @suppliers.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
+    @suppliers = @suppliers.offset((@page - 1) * PER_PAGE).limit(PER_PAGE).includes(:homologations)
   end
 
   # Story 10: profile and colleagues' reviews

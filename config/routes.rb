@@ -67,6 +67,7 @@ Rails.application.routes.draw do
 
   resources :suppliers, only: %i[index show new create edit update] do # 9, 10 (+ buyers keep the records)
     resources :reviews, only: [:create] # 11
+    resources :homologations, only: %i[create destroy] # certificates with their dates
   end
 
   resources :notifications, only: %i[index show] do # the bell: submissions, decisions, withdrawals

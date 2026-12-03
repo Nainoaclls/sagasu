@@ -1,0 +1,46 @@
+ja:
+  homologations:
+    title: "認証・資格"
+    hint: "サプライヤーが保有する認証と有効期限です。期限切れの認証は表示され、AIの根拠として扱われません。"
+    empty: "まだ認証が登録されていません。"
+    add: "認証を追加"
+    number: "番号 %{number}"
+    issued: "%{date} 発行"
+    expires: "%{date} まで有効"
+    no_expiry: "有効期限なし"
+    remove_confirm: "認証「%{certificate}」を削除しますか?"
+    remove_label: "認証 %{certificate} を削除"
+    states:
+      valid: "有効"
+      expiring: "まもなく期限切れ"
+      expired: "期限切れ"
+      open: "期限なし"
+    list_alert:
+      expiring: "認証がまもなく期限切れ"
+      expired: "認証が期限切れ"
+    form:
+      certificate: "認証"
+      issuer: "発行機関"
+      number: "番号"
+      issued_on: "発行日"
+      expires_on: "有効期限"
+      scope: "対象範囲"
+      save: "認証を保存"
+    flash:
+      added: "認証「%{certificate}」を追加しました。"
+      removed: "認証「%{certificate}」を削除しました。"
+  activerecord:
+    attributes:
+      homologation:
+        certificate: "認証"
+        issuer: "発行機関"
+        number: "番号"
+        scope: "対象範囲"
+        issued_on: "発行日"
+        expires_on: "有効期限"
+    errors:
+      models:
+        homologation:
+          attributes:
+            expires_on:
+              before_issue: "は発行日より前にできません"

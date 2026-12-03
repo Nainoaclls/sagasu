@@ -208,6 +208,22 @@ SUPPLIERS.each do |category, rows|
 end
 supplier = ->(name) { Supplier.find_by!(name: name) }
 
+# ---------- Certificates with their dates ----------
+# Valid, expiring within the month and expired, so the supplier pages and the list show each state
+puts "Creating certificates…"
+today = Date.current
+[
+  ["Kanto Clayworks", "ISO 9001", "Japan Quality Assurance Organization", "JQA-QMA1234", today - 700, today + 400],
+  ["Kanto Clayworks", "JIS A 5210", "Japan Ceramics Certification", "JC-5210-88", today - 340, today + 20],
+  ["Musashi Brick Co.", "JIS A 5210", "Japan Ceramics Certification", "JC-5210-41", today - 1100, today - 15],
+  ["Tokyo Bay Steel", "JIS G 3112", "JIS Mark Certification Body", "JM-3112-07", today - 500, today + 900],
+  ["Arakawa Ready-Mix", "JIS A 5308", "JIS Mark Certification Body", "JM-5308-19", today - 200, today + 25],
+  ["Okutama Timber", "FSC Chain of Custody", "FSC Japan", "FSC-C123456", today - 400, nil]
+].each do |name, certificate, issuer, number, issued_on, expires_on|
+  Homologation.create!(supplier: supplier.call(name), certificate: certificate, issuer: issuer, number: number,
+                       issued_on: issued_on, expires_on: expires_on)
+end
+
 # ---------- Reviews ----------
 puts "Creating reviews…"
 REVIEWS = [

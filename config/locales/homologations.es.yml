@@ -1,0 +1,46 @@
+es:
+  homologations:
+    title: "Certificados"
+    hint: "Los certificados del proveedor, con sus fechas: uno caducado se señala y ya no cuenta como prueba para la IA."
+    empty: "Aún no hay certificados registrados."
+    add: "Añadir un certificado"
+    number: "N.º %{number}"
+    issued: "emitido el %{date}"
+    expires: "válido hasta el %{date}"
+    no_expiry: "sin fecha de caducidad"
+    remove_confirm: "¿Quitar el certificado “%{certificate}”?"
+    remove_label: "Quitar el certificado %{certificate}"
+    states:
+      valid: "Válido"
+      expiring: "Caduca pronto"
+      expired: "Caducado"
+      open: "Sin caducidad"
+    list_alert:
+      expiring: "Certificado a punto de caducar"
+      expired: "Certificado caducado"
+    form:
+      certificate: "Certificado"
+      issuer: "Emitido por"
+      number: "Número"
+      issued_on: "Emitido el"
+      expires_on: "Válido hasta"
+      scope: "Alcance"
+      save: "Guardar el certificado"
+    flash:
+      added: "Certificado “%{certificate}” añadido."
+      removed: "Certificado “%{certificate}” quitado."
+  activerecord:
+    attributes:
+      homologation:
+        certificate: "Certificado"
+        issuer: "Emitido por"
+        number: "Número"
+        scope: "Alcance"
+        issued_on: "Emitido el"
+        expires_on: "Válido hasta"
+    errors:
+      models:
+        homologation:
+          attributes:
+            expires_on:
+              before_issue: "no puede ser anterior a la fecha de emisión"

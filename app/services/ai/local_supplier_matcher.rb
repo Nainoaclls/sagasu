@@ -3,7 +3,7 @@ module Ai
   # Transparent scoring on the same evidence the model sees, cited by the same fact ids (SupplierFacts).
   class LocalSupplierMatcher
     # The kinds of fact it cites, best first (the suffix of a SupplierFacts id)
-    CITED = %w[area capacity lead certs reviews won location].freeze
+    CITED = %w[area capacity lead homologation certs reviews won location].freeze
 
     def initialize(category:, area:, context:, facts:)
       @category = category

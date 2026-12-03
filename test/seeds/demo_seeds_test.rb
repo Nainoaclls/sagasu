@@ -50,6 +50,7 @@ class DemoSeedsTest < ActiveSupport::TestCase
     assert_operator parking.closed_at, :<, 100.days.ago
 
     assert Review.where.not(criteria: {}).where(demo: false).exists?
+    assert_equal %i[expired expiring open valid], Homologation.all.map(&:state).uniq.sort
   end
 
   test "they refuse to wipe a production database unless asked" do
