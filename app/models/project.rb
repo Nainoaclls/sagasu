@@ -25,6 +25,8 @@ class Project < ApplicationRecord
   validates :buyer_comment, length: { maximum: 1000 }
   validates :budget_currency, inclusion: { in: CURRENCIES }
   validates :budget_amount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  # decimal(14, 2): the database refuses 10^12 and more
+  validates :budget_amount, numericality: { less_than: 10**12, message: :too_large }, allow_nil: true
   validate :documents_are_acceptable
   validate :exchange_rates_are_rates
   # A rate is about the budget currency: changing it makes the typed rates meaningless

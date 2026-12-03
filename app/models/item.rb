@@ -5,6 +5,8 @@ class Item < ApplicationRecord
   validates :description, presence: true, length: { maximum: 255 }
   validates :erp_material, :unit_of_measure, length: { maximum: 40 }
   validates :quantity, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  # decimal(14, 3): the database refuses 10^11 and more
+  validates :quantity, numericality: { less_than: 10**11, message: :too_large }, allow_nil: true
   validate :group_in_same_project
 
   UNDO_FIELDS = %i[project_id item_group_id description quantity unit_of_measure erp_material].freeze
