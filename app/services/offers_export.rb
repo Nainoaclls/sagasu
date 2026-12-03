@@ -5,8 +5,7 @@ require "csv"
 # owner gets it (OfferPolicy#export?). A UTF-8 byte order mark makes Excel read Japanese names right, and a
 # cell that would be read as a formula is prefixed so it stays text.
 class OffersExport
-  BOM = "﻿".freeze
-  FORMULA_START = /\A[=+\-@\t\r]/
+  include CsvCells
 
   def initialize(approval, locale: I18n.locale)
     @approval = approval
@@ -62,11 +61,6 @@ class OffersExport
     return if value.nil?
 
     t(value ? "yes" : "no")
-  end
-
-  def safe(cell)
-    text = cell.is_a?(BigDecimal) ? cell.to_s("F").sub(/\.0\z/, "") : cell
-    text.is_a?(String) && text.match?(FORMULA_START) ? "'#{text}" : text
   end
 
   def t(key)

@@ -25,6 +25,7 @@ Rails.application.routes.draw do
       post :duplicate
       patch :place_order  # the order is placed with the awarded supplier: the project is done
       patch :reopen_order
+      get :order_export   # the placed order as a CSV for the ERP
       patch :archive     # put a finished project away (out of the lists, nothing lost)
       patch :unarchive
     end

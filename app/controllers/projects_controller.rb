@@ -20,6 +20,14 @@ class ProjectsController < ApplicationController
     authorize @project
   end
 
+  # The placed order as a CSV the ERP imports: one line per material (prices: owner only)
+  def order_export
+    @project = Project.find(params[:id])
+    authorize @project
+    export = OrderExport.new(@project)
+    send_data export.render, filename: export.filename, type: "text/csv; charset=utf-8", disposition: "attachment"
+  end
+
   # The full dossier (PDF): same audience as the Conversation; prices only for the project owner.
   def dossier
     @project = Project.find(params[:id])
