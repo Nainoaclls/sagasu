@@ -13,7 +13,7 @@
         <% end %>
       <% end %>
     </p>
-    <%= simple_format(project_message.body, {}, wrapper_tag: "p") %>
+    <%= message_body(project_message) %>
     <time class="sg-caption d-block" datetime="<%= project_message.created_at.iso8601 %>"><%= l(project_message.created_at, format: :long) %></time>
   </div>
 </li>

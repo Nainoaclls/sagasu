@@ -5,6 +5,11 @@
                 placeholder: t("project_messages.thread.placeholder"),
                 hint: t("bot.hint"),
                 input_html: { rows: 3, maxlength: 2000, "aria-label": t("project_messages.thread.placeholder") } %>
+    <%# Who can be named with @ to be told directly %>
+    <% others = conversation_people(project).reject { |person| person == current_user } %>
+    <% if others.any? %>
+      <p class="sg-caption mb-2"><%= icon("fa-at") %> <%= t("mentions.hint", names: others.map { |person| "@#{person.first_name}" }.to_sentence) %></p>
+    <% end %>
     <div class="d-flex justify-content-end">
       <%= f.button :button, class: "btn btn-primary" do %>
         <%= icon("fa-paper-plane") %> <%= t("project_messages.thread.send") %>

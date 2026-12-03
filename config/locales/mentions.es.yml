@@ -1,0 +1,6 @@
+es:
+  mentions:
+    hint: "Para avisar directamente a alguien, escribe @ y su nombre: %{names}."
+  notifications:
+    messages:
+      mention: "%{actor} te mencionó en la conversación de «%{project}»"

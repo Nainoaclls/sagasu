@@ -1,0 +1,6 @@
+fr:
+  mentions:
+    hint: "Pour prévenir quelqu'un directement, écrivez @ suivi de son prénom : %{names}."
+  notifications:
+    messages:
+      mention: "%{actor} vous a mentionné dans la conversation de « %{project} »"

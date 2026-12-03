@@ -32,15 +32,38 @@ class ProjectMessage < ApplicationRecord
     body.gsub(MENTION, "").squish
   end
 
+  # "@Ken" or "@Ken Tanaka": a person of the conversation named by first name or full name. Only a Latin letter or
+  # digit right after the name stops it ("@Kenji" is not Ken), so "@田中さん" still names 田中.
+  def self.mention_pattern(names)
+    alternatives = names.uniq.sort_by { |name| -name.length }.map { |name| Regexp.escape(name) }
+    /(?<![\w@])@(?:#{alternatives.join('|')})(?![A-Za-z0-9_])/i
+  end
+
+  def self.names_of(person)
+    [person.name, person.first_name]
+  end
+
+  # The people of the conversation this message names (never its author)
+  def mentioned_users(people = project.conversation_participants.to_a)
+    return [] if bot?
+
+    people.reject { |person| person == user }
+          .select { |person| body.match?(self.class.mention_pattern(self.class.names_of(person))) }
+  end
+
   private
 
-  # The others hear about a person's message; Sagasu's answer goes to whoever asked (they may have left)
+  # The others hear about a person's message, and those it names are told directly; Sagasu's answer goes to
+  # whoever asked (they may have left)
   def notify_participants
     if bot?
       asker = ai_run&.user
       Notification.notify_message!(user: asker, project: project, actor: nil) if asker
     else
-      project.conversation_participants.each do |participant|
+      people = project.conversation_participants.to_a
+      mentioned = mentioned_users(people)
+      mentioned.each { |person| Notification.notify!(user: person, project: project, kind: :mention, actor: user) }
+      (people - mentioned).each do |participant|
         Notification.notify_message!(user: participant, project: project, actor: user)
       end
     end
