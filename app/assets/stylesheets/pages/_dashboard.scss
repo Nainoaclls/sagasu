@@ -5,6 +5,35 @@
 }
 
 .sg-project-card h3 a { color: var(--sg-link); }
+
+// Project card: one segment per step (projects/_card_steps). Full = done, half = where the project stopped.
+.sg-card-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem;
+  list-style: none; margin: 0; padding: 0;
+
+  li { display: grid; gap: .3rem; min-width: 0; font-size: .75rem; font-weight: 700; color: var(--sg-muted); }
+  .sg-card-step-bar { height: 6px; border-radius: 50rem; background: var(--sg-platinum); }
+  .sg-card-step-name {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    i { font-size: .6875rem; color: var(--sg-success); }
+  }
+  .is-done {
+    color: var(--sg-text);
+    .sg-card-step-bar { background: linear-gradient(90deg, $pacific-blue, $blue-slate); }
+  }
+  .is-current {
+    color: var(--sg-heading);
+    .sg-card-step-bar { background: linear-gradient(90deg, $blue-slate 50%, var(--sg-platinum) 50%); }
+  }
+}
+// Above the stretched title link, so it is its own click target
+.sg-card-continue {
+  position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .375rem;
+  align-self: flex-start; margin-top: .625rem;
+  font-size: .875rem; font-weight: 700; color: var(--sg-link); text-decoration: none;
+  i { transition: transform $motion $ease-out; }
+  &:hover i { transform: translateX(3px); }
+}
 .sg-project-meta {
   display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--sg-muted); font-size: .875rem; margin-bottom: 1rem;
   i { width: 1em; }

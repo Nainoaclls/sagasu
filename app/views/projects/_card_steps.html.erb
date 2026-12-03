@@ -1,0 +1,18 @@
+<%# Where a project stands on the "My projects" cards: one segment per step. Done steps are full and carry a
+    check, the step where the project stopped is half full, and its owner gets a link straight back to it. %>
+<% stopped_at = project.approved? ? nil : project.progress_step %>
+<ol class="sg-card-steps" aria-label="<%= t("project_card_steps.label") %>">
+  <% ProjectsHelper::STEPS.each do |key| %>
+    <% state = step_state(project, key) %>
+    <li class="is-<%= state %>" <%= "aria-current=step" if state == :current %>>
+      <span class="sg-card-step-bar" aria-hidden="true"></span>
+      <span class="sg-card-step-name"><%= icon("fa-check") if state == :done %> <%= t("projects.steps.#{key}") %></span>
+      <span class="visually-hidden">(<%= t("projects.step_states.#{state}") %>)</span>
+    </li>
+  <% end %>
+</ol>
+<% if stopped_at && policy(project).edit_content? %>
+  <%= link_to project_path(project, anchor: ProjectsHelper::STEP_SECTIONS.fetch(stopped_at)), class: "sg-card-continue" do %>
+    <%= t("project_card_steps.continue", step: t("projects.steps.#{stopped_at}")) %> <%= icon("fa-arrow-right") %>
+  <% end %>
+<% end %>

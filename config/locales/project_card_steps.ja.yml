@@ -1,0 +1,4 @@
+ja:
+  project_card_steps:
+    label: "このプロジェクトの進捗"
+    continue: "続ける：%{step}"
