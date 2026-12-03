@@ -127,7 +127,7 @@
             <%= icon("fa-up-right-from-square") %> <%= t("supplier_reply.buyer.preview") %>
           <% end %>
         </div>
-        <%= link_to document_approval_path(@approval), class: "btn btn-quiet" do %>
+        <%= link_to document_approval_path(@approval), class: "btn btn-quiet", **new_tab do %>
           <%= icon("fa-file-pdf") %> <%= t("rfq_invitations.show.approval_pdf") %>
         <% end %>
         <% unless @invitation.sent? %>

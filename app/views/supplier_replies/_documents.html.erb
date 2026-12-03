@@ -6,7 +6,7 @@
       <% @documents.each do |document| %>
         <li class="mb-1">
           <%= icon(document["content_type"] == "application/pdf" ? "fa-file-pdf" : "fa-file-image") %>
-          <%= link_to document["filename"], supplier_reply_document_path(params[:token], document["blob_id"], lang: I18n.locale) %>
+          <%= link_to document["filename"], supplier_reply_document_path(params[:token], document["blob_id"], lang: I18n.locale), **new_tab %>
           <span class="small text-body-secondary">· <%= number_to_human_size(document["byte_size"]) %></span>
         </li>
       <% end %>

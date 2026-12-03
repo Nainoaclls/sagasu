@@ -79,12 +79,7 @@
           <% if selected.size + to_review.size >= 2 %>
             <%= link_to item_group_comparison_path(item_group), class: "btn btn-outline-primary btn-sm" do %><%= icon("fa-table-columns") %> <%= t("supplier_comparison.link") %><% end %>
           <% end %>
-          <% if can_edit && !suggesting %>
-            <%= button_to suggest_item_group_group_suppliers_path(item_group), class: "btn btn-accent btn-sm",
-                  data: { controller: "ripple", action: "click->ripple#burst", turbo_submits_with: t("item_groups.starting") } do %>
-              <%= icon("fa-wand-magic-sparkles") %> <%= item_group.group_suppliers.any?(&:ai_suggested?) ? t("item_groups.suggest_more") : t("item_groups.suggest") %>
-            <% end %>
-          <% end %>
+          <%# AI suggestions start for every group at once, from the groups section header (suggest_suppliers) %>
         </div>
       </div>
 

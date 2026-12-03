@@ -2,9 +2,27 @@ class ItemGroupsController < ApplicationController
   include ProjectWorkspace
   include AiRateLimit
 
-  limit_ai_requests only: :generate
+  limit_ai_requests only: %i[generate suggest_suppliers]
 
-  before_action :set_project, only: %i[generate create apply_proposal dismiss_proposal]
+  before_action :set_project, only: %i[generate suggest_suppliers create apply_proposal dismiss_proposal]
+
+  # Story 7 for the whole bidder list at once: one AI run per group (skipping those already searching),
+  # each run by its own SuggestSuppliersJob so the groups fill in as their answers arrive
+  def suggest_suppliers
+    authorize GroupSupplier.new(item_group: ItemGroup.new(project: @project)), :suggest?
+    return respond_with_workspace(@project, alert: t("suggest_all.no_groups")) if @project.item_groups.empty?
+
+    groups = @project.item_groups.where.not(id: @project.suggesting_group_ids).to_a
+    return respond_with_workspace(@project, alert: t("suggest_all.already")) if groups.empty?
+
+    AiRun.transaction do
+      groups.each do |group|
+        run = @project.ai_runs.create!(user: current_user, kind: :supplier_suggestion, item_group: group)
+        SuggestSuppliersJob.perform_later(run)
+      end
+    end
+    respond_with_workspace(@project, notice: t("suggest_all.started", count: groups.size))
+  end
 
   # Story 5: AI grouping (replaces the current groups), run in the background by GroupItemsJob
   def generate

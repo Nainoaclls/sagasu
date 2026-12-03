@@ -40,7 +40,7 @@
               <% if approval.snapshot["buyer_comment"].present? %>
                 <p class="sg-buyer-comment small"><%= icon("fa-comment") %> “<%= approval.snapshot["buyer_comment"] %>”</p>
               <% end %>
-              <%= link_to document_approval_path(approval, format: :pdf), class: "sg-above-hover small d-inline-flex align-items-center gap-1" do %>
+              <%= link_to document_approval_path(approval, format: :pdf), class: "sg-above-hover small d-inline-flex align-items-center gap-1", **new_tab do %>
                 <%= icon("fa-file-pdf") %> <%= t("approval_document.link") %>
               <% end %>
             </div>
@@ -96,7 +96,7 @@
                   <td class="text-nowrap"><%= l(approval.decided_at, format: :short) %></td>
                   <td>
                     <% if policy(approval).document? %>
-                      <%= link_to document_approval_path(approval, format: :pdf), title: t("approval_document.link"), aria: { label: t("approval_document.link") } do %>
+                      <%= link_to document_approval_path(approval, format: :pdf), title: t("approval_document.link"), aria: { label: t("approval_document.link") }, **new_tab do %>
                         <%= icon("fa-file-pdf") %>
                       <% end %>
                     <% end %>

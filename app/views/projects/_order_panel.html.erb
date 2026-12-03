@@ -27,7 +27,7 @@
             <%= awarded.awarded_amount.present? ? money(awarded.awarded_amount, awarded.currency.presence || project.budget_currency) : t("offers.index.price_to_confirm") %>
             <% titles = awarded.scope_titles(awarded.awarded_scope) %><% if titles.any? %> &middot; <%= titles.to_sentence %><% end %>
             <% if policy(awarded).purchase_order? %>
-              &middot; <%= link_to t("purchase_order.link"), purchase_order_approval_path(awarded.approval, offer_id: awarded.id, format: :pdf) %>
+              &middot; <%= link_to t("purchase_order.link"), purchase_order_approval_path(awarded.approval, offer_id: awarded.id, format: :pdf), **new_tab %>
             <% end %>
           </li>
         <% end %>
