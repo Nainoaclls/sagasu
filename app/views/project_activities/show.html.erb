@@ -11,7 +11,7 @@
       <p><%= t("project_activities.show.lead") %></p>
     </div>
     <p class="mb-0">
-      <%= link_to dossier_project_path(@project, format: :pdf), class: "btn btn-quiet btn-sm" do %>
+      <%= link_to dossier_project_path(@project, format: :pdf), class: "btn btn-quiet btn-sm", **new_tab do %>
         <%= icon("fa-file-pdf") %> <%= t("project_dossier.link") %>
       <% end %>
     </p>

@@ -23,6 +23,12 @@ module ApplicationHelper
     tag.i(class: ["fa-#{style}", name, options.delete(:class)].compact.join(" "), 'aria-hidden': "true", **options)
   end
 
+  # Link options for a document (PDF, CSV, calendar file, upload): it opens in a new tab, Sagasu stays put.
+  # A new tab is also outside Turbo Drive, which would otherwise swap the whole page for the file.
+  def new_tab
+    { target: "_blank", rel: "noopener" }
+  end
+
   # Navbar link with aria-current on the active section
   def nav_link_to(label, path, icon_name, active: current_page?(path))
     link_to path, class: "sg-nav-link", 'aria-current': (active ? "page" : nil) do

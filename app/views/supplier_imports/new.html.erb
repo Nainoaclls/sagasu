@@ -36,7 +36,7 @@
           <li><%= t("supplier_import.rule_duplicates") %></li>
           <li><%= t("supplier_import.rule_map") %></li>
         </ul>
-        <%= link_to template_supplier_import_path, class: "btn btn-quiet btn-sm align-self-start" do %>
+        <%= link_to template_supplier_import_path, class: "btn btn-quiet btn-sm align-self-start", **new_tab do %>
           <%= icon("fa-download") %> <%= t("supplier_import.template") %>
         <% end %>
       </section>

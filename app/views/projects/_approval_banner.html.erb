@@ -9,12 +9,12 @@
     <div>
       <strong><%= t("projects.approval_banner.waiting", name: latest.waiting_for_names) %></strong>
       <p><%= t("projects.approval_banner.waiting_text", time: time_ago_in_words(latest.created_at)) %></p>
-      <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf) do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
+      <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf), **new_tab do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
       <% if latest.decision_due_on %>
         <p class="small mb-0 mt-1">
           <%= icon("fa-calendar-day") %> <%= t("decision_deadline.wanted_by", date: l(latest.decision_due_on, format: :long)) %>
           <% if latest.decision_overdue? %><%= badge(:danger, "fa-clock", t("decision_deadline.overdue", count: latest.overdue_days)) %><% end %>
-          <% if policy(latest).calendar? %>· <%= link_to t("calendar.link"), calendar_approval_path(latest, format: :ics) %><% end %>
+          <% if policy(latest).calendar? %>· <%= link_to t("calendar.link"), calendar_approval_path(latest, format: :ics), **new_tab %><% end %>
         </p>
       <% end %>
       <% if policy(latest).remind? %>
@@ -42,7 +42,7 @@
       <strong><%= t("projects.approval_banner.returned", name: latest.deciding_approver.name) %></strong>
       <p>“<%= latest.comment %>”</p>
       <p class="small mb-0"><%= t("projects.approval_banner.returned_hint") %></p>
-      <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf) do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
+      <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf), **new_tab do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
     </div>
   </div>
 <% elsif project.approved? && latest&.approved? %>
@@ -51,7 +51,7 @@
     <div>
       <strong><%= t("projects.approval_banner.approved", name: latest.approver_names) %></strong>
       <p><%= latest.comment.presence || t("projects.approval_banner.approved_default") %></p>
-      <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf) do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
+      <p class="small mb-0"><%= link_to document_approval_path(latest, format: :pdf), **new_tab do %><%= icon("fa-file-pdf") %> <%= t("approval_document.link") %><% end %></p>
     </div>
   </div>
 <% end %>

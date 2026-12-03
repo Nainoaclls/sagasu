@@ -15,6 +15,14 @@
         <%= icon("fa-wand-magic-sparkles") %> <%= project.item_groups.any? ? t("projects.groups.regroup") : t("projects.groups.group") %>
       <% end %>
     <% end %>
+    <%# One click asks the AI for suppliers for every group not already being searched %>
+    <% if can_edit && project.item_groups.any? && !project.grouping_in_progress? &&
+          project.item_groups.any? { |group| project.suggesting_group_ids.exclude?(group.id) } %>
+      <%= button_to suggest_suppliers_project_item_groups_path(project), class: "btn btn-accent",
+            data: { controller: "ripple", action: "click->ripple#burst", turbo_submits_with: t("suggest_all.starting") } do %>
+        <%= icon("fa-wand-magic-sparkles") %> <%= t("suggest_all.button") %>
+      <% end %>
+    <% end %>
     <button type="button" class="btn btn-quiet btn-icon sg-group-toggle" aria-expanded="<%= open %>" aria-controls="groups-body"
             aria-label="<%= t("project_layout.toggle", title: t("projects.groups.title")) %>"
             data-group-fold-target="toggle" data-action="click->group-fold#toggle">

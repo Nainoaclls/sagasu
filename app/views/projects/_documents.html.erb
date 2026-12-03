@@ -12,7 +12,7 @@
           <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
             <span>
               <%= icon(document.content_type == "application/pdf" ? "fa-file-pdf" : "fa-file-image") %>
-              <%= link_to document.filename.to_s, project_document_path(project, document) %>
+              <%= link_to document.filename.to_s, project_document_path(project, document), **new_tab %>
               <span class="small text-body-secondary">· <%= number_to_human_size(document.byte_size) %></span>
             </span>
             <% if can_edit %>

@@ -1,0 +1,9 @@
+en:
+  suggest_all:
+    button: "Suggest suppliers for all groups"
+    starting: "Starting…"
+    started:
+      one: "Sagasu is looking for suppliers for the group. They appear as soon as they are found."
+      other: "Sagasu is looking for suppliers for %{count} groups. Each group fills in as soon as its answer arrives."
+    already: "Sagasu is already searching for every group."
+    no_groups: "Group the materials first, then ask for suppliers."

@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     resources :item_groups, only: [:create] do                   # 6 (manual group)
       collection do
         post :generate                                           # 5 (AI)
+        post :suggest_suppliers                                  # 7 (AI), every group at once
         post :apply_proposal                                     # the buyer accepts a regrouping the AI proposed
         post :dismiss_proposal
       end

@@ -26,7 +26,7 @@
 
   <% if offer.awarded? %>
     <p class="mb-3 d-flex flex-wrap gap-2">
-      <%= link_to purchase_order_approval_path(approval, offer_id: offer.id, format: :pdf), class: "btn btn-primary btn-sm" do %>
+      <%= link_to purchase_order_approval_path(approval, offer_id: offer.id, format: :pdf), class: "btn btn-primary btn-sm", **new_tab do %>
         <%= icon("fa-file-pdf") %> <%= t("purchase_order.link") %>
       <% end %>
       <% if policy(offer).unaward? %>
@@ -89,7 +89,7 @@
                 hint: (offer.document.attached? ? t("offers.form.document_attached", name: offer.document.filename) : t("offers.form.document_hint")),
                 input_html: { accept: "application/pdf" } %>
     <% if offer.persisted? && offer.document.attached? %>
-      <p class="small"><%= link_to document_approval_offer_path(approval, offer) do %><%= icon("fa-file-pdf") %> <%= t("offers.form.document_open") %><% end %></p>
+      <p class="small"><%= link_to document_approval_offer_path(approval, offer), **new_tab do %><%= icon("fa-file-pdf") %> <%= t("offers.form.document_open") %><% end %></p>
     <% end %>
     <div class="d-flex justify-content-end">
       <%= f.button :button, class: "btn btn-primary" do %>
