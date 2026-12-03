@@ -1,0 +1,5 @@
+ja:
+  activerecord:
+    errors:
+      messages:
+        too_large: "が大きすぎます"

@@ -14,6 +14,8 @@ class Offer < ApplicationRecord
   enum :source, { buyer: "buyer", supplier: "supplier" }, prefix: :from, validate: true
 
   validates :price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  # decimal(14, 2): the database refuses 10^12 and more (a supplier typing a long number on the reply page)
+  validates :price, numericality: { less_than: 10**12, message: :too_large }, allow_nil: true
   # An answer sent from the reply link has to carry a price (the buyer's own notes may be price-less)
   validates :price, presence: { message: :needed }, on: :supplier_reply
   validates :currency, inclusion: { in: Project::CURRENCIES }, allow_blank: true

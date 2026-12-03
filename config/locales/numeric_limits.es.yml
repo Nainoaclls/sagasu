@@ -1,0 +1,5 @@
+es:
+  activerecord:
+    errors:
+      messages:
+        too_large: "es demasiado grande"
