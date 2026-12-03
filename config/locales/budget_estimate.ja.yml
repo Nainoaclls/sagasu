@@ -1,0 +1,6 @@
+ja:
+  budget_estimate:
+    fact:
+      other: "過去の価格からの目安：約 %{amount}（%{total} グループ中 %{count}）"
+    hint: "類似資材でのご自身の過去の発注実績に基づく目安であり、見積りではありません。"
+    offer_above: "類似資材の過去の支払額より %{percent} % 高い金額です。確認をおすすめします。"

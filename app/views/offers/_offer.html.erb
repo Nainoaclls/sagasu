@@ -20,6 +20,12 @@
     <p class="small text-body-secondary"><%= icon("fa-layer-group") %> <%= t("multi_award.covers", groups: covered.to_sentence) %></p>
   <% end %>
 
+  <%# Well above what the owner paid before for similar materials: worth a second look (a hint, never a block) %>
+  <% if offer.persisted? && approval.project.user_id == current_user&.id &&
+        (excess = BudgetEstimate.new(approval.project, user: current_user).offer_excess(offer)) %>
+    <p class="small text-warning-emphasis" role="note"><%= icon("fa-arrow-trend-up") %> <%= t("budget_estimate.offer_above", percent: (excess * 100).round) %></p>
+  <% end %>
+
   <% if offer.awarded? && offer.awarded_indexes.present? %>
     <p class="small"><%= icon("fa-trophy") %> <%= t("group_prices.awarded_for", groups: offer.scope_titles(offer.awarded_indexes).to_sentence, amount: money(offer.awarded_amount, offer.currency.presence || approval.project.budget_currency)) %></p>
   <% end %>

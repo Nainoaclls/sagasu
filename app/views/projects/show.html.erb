@@ -70,6 +70,10 @@
         <li><%= icon("fa-building") %> <%= @project.client_name.presence || t("projects.show.client_to_set") %></li>
         <li><%= icon("fa-location-dot") %> <%= t("projects.show.delivery", area: @project.client_area.presence || t("projects.show.area_to_set")) %></li>
         <li><%= icon("fa-wallet") %> <%= t("projects.show.budget", amount: money(@project.budget_amount, @project.budget_currency)) %></li>
+        <%# A hint from the owner's own past awards (prices belong to the buyer) %>
+        <% if @project.user_id == current_user.id && (estimate = BudgetEstimate.new(@project, user: current_user)).total %>
+          <li title="<%= t("budget_estimate.hint") %>"><%= icon("fa-chart-line") %> <%= t("budget_estimate.fact", amount: money(estimate.total, @project.budget_currency), count: estimate.lines.size, total: estimate.groups_count) %></li>
+        <% end %>
         <li><%= icon("fa-user") %> <%= t("projects.show.buyer", name: @project.user.name) %></li>
       </ul>
     </div>

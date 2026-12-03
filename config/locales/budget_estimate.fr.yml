@@ -1,0 +1,7 @@
+fr:
+  budget_estimate:
+    fact:
+      one: "Les prix passés indiquent environ %{amount} (%{count} groupe sur %{total})"
+      other: "Les prix passés indiquent environ %{amount} (%{count} groupes sur %{total})"
+    hint: "D'après vos propres attributions passées pour des matériaux semblables : une indication, pas un devis."
+    offer_above: "%{percent} % au-dessus de ce que vous avez payé pour des matériaux semblables : à regarder de plus près."

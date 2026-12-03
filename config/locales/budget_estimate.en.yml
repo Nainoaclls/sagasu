@@ -1,0 +1,7 @@
+en:
+  budget_estimate:
+    fact:
+      one: "Past prices suggest about %{amount} (%{count} of %{total} group)"
+      other: "Past prices suggest about %{amount} (%{count} of %{total} groups)"
+    hint: "From your own past awards for similar materials: a hint, not a quote."
+    offer_above: "%{percent} % above what you paid before for similar materials: worth a second look."
