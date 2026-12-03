@@ -89,7 +89,8 @@ module ApplicationHelper
     supplier_question: "fa-circle-question",
     supplier_followup: "fa-envelope-open-text", decision_reminder: "fa-calendar-day",
     approver_overdue: "fa-user-clock", approver_overdue_owner: "fa-bell",
-    review_request: "fa-star", review_reminder: "fa-star", certificate_alert: "fa-certificate",
+    review_request: "fa-star", review_reminder: "fa-star",
+    certificate_alert: "fa-certificate", supplier_deadline: "fa-hourglass-end",
     grouping: "fa-layer-group", suggestion: "fa-wand-magic-sparkles"
   }.freeze
 

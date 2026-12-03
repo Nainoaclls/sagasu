@@ -1,0 +1,16 @@
+en:
+  supplier_deadline:
+    todo_html: "Answers for %{project} are due soon"
+    days_left:
+      zero: "due today"
+      one: "1 day left"
+      other: "%{count} days left"
+    silent:
+      one: "1 supplier has not answered"
+      other: "%{count} suppliers have not answered"
+    banner:
+      one: "Answers are due soon (%{days}) and 1 supplier has not answered: a last reminder?"
+      other: "Answers are due soon (%{days}) and %{count} suppliers have not answered: a last reminder?"
+  notifications:
+    messages:
+      supplier_deadline: "Answers for “%{project}” are due in two days and some suppliers are still silent"

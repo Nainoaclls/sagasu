@@ -1,0 +1,13 @@
+ja:
+  supplier_deadline:
+    todo_html: "%{project} の回答期限が近づいています"
+    days_left:
+      zero: "本日が期限"
+      other: "残り %{count} 日"
+    silent:
+      other: "%{count} 社が未回答"
+    banner:
+      other: "回答期限が近づいています（%{days}）。%{count} 社がまだ回答していません。最後のリマインドを送りますか？"
+  notifications:
+    messages:
+      supplier_deadline: "「%{project}」の回答期限まであと 2 日ですが、まだ回答していないサプライヤーがあります"

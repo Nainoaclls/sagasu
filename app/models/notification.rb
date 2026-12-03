@@ -18,7 +18,7 @@ class Notification < ApplicationRecord
                 supplier_followup: "supplier_followup", decision_reminder: "decision_reminder",
                 approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner",
                 review_request: "review_request", review_reminder: "review_reminder",
-                certificate_alert: "certificate_alert" },
+                certificate_alert: "certificate_alert", supplier_deadline: "supplier_deadline" },
        validate: true
 
   scope :unread, -> { where(read_at: nil) }
@@ -67,7 +67,7 @@ class Notification < ApplicationRecord
 
   # What the buyer does about it is on the invitations page: chase a supplier, answer a question
   def about_invitations?
-    supplier_followup? || supplier_question?
+    supplier_followup? || supplier_question? || supplier_deadline?
   end
 
   # Asked to rate the suppliers of a finished order (review_request), or reminded of it (review_reminder): the
