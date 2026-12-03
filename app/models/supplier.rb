@@ -5,6 +5,7 @@ class Supplier < ApplicationRecord
 
   has_many :reviews, dependent: :destroy
   has_many :group_suppliers, dependent: :restrict_with_error
+  has_many :homologations, dependent: :destroy
 
   # An import creates many suppliers at once: it does not look each address up (they can be geocoded when edited)
   attr_accessor :skip_geocode

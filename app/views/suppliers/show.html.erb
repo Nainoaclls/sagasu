@@ -65,6 +65,8 @@
         <% end %>
       </section>
 
+      <%= render "homologations/card", supplier: @supplier %>
+
       <%= render "suppliers/scorecard", scorecard: @scorecard %>
 
       <%= render "reviews/list", reviews: @reviews %>

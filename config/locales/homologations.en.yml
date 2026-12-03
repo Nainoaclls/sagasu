@@ -1,0 +1,46 @@
+en:
+  homologations:
+    title: "Certificates"
+    hint: "Certificates the supplier holds, with their dates: an expired one is flagged and no longer counts as evidence for the AI."
+    empty: "No certificate recorded yet."
+    add: "Add a certificate"
+    number: "No. %{number}"
+    issued: "issued %{date}"
+    expires: "valid until %{date}"
+    no_expiry: "no expiry date"
+    remove_confirm: "Remove the certificate “%{certificate}”?"
+    remove_label: "Remove the certificate %{certificate}"
+    states:
+      valid: "Valid"
+      expiring: "Expires soon"
+      expired: "Expired"
+      open: "No expiry"
+    list_alert:
+      expiring: "Certificate expires soon"
+      expired: "Certificate expired"
+    form:
+      certificate: "Certificate"
+      issuer: "Issued by"
+      number: "Number"
+      issued_on: "Issued on"
+      expires_on: "Valid until"
+      scope: "Scope"
+      save: "Save the certificate"
+    flash:
+      added: "Certificate “%{certificate}” added."
+      removed: "Certificate “%{certificate}” removed."
+  activerecord:
+    attributes:
+      homologation:
+        certificate: "Certificate"
+        issuer: "Issued by"
+        number: "Number"
+        scope: "Scope"
+        issued_on: "Issued on"
+        expires_on: "Valid until"
+    errors:
+      models:
+        homologation:
+          attributes:
+            expires_on:
+              before_issue: "cannot be before the issue date"

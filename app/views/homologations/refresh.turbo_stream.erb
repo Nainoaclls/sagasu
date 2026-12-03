@@ -1,0 +1,3 @@
+<%# The certificates card is replaced (with the form kept on an error), then the message shows as a toast %>
+<%= turbo_stream.replace "homologations", partial: "homologations/card", locals: { supplier: @supplier.reload, draft: @draft } %>
+<%= render "shared/stream_toasts" %>

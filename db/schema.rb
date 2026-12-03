@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -126,6 +126,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
     t.index ["item_group_id", "supplier_id"], name: "index_group_suppliers_on_item_group_id_and_supplier_id", unique: true
     t.index ["item_group_id"], name: "index_group_suppliers_on_item_group_id"
     t.index ["supplier_id"], name: "index_group_suppliers_on_supplier_id"
+  end
+
+  create_table "homologations", force: :cascade do |t|
+    t.bigint "supplier_id", null: false
+    t.bigint "user_id"
+    t.string "certificate", null: false
+    t.string "issuer"
+    t.string "number"
+    t.text "scope"
+    t.date "issued_on"
+    t.date "expires_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_on"], name: "index_homologations_on_expires_on"
+    t.index ["supplier_id"], name: "index_homologations_on_supplier_id"
+    t.index ["user_id"], name: "index_homologations_on_user_id"
+    t.check_constraint "expires_on IS NULL OR issued_on IS NULL OR expires_on >= issued_on", name: "homologations_dates_in_order"
   end
 
   create_table "item_groups", force: :cascade do |t|
@@ -337,6 +354,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   add_foreign_key "group_suppliers", "ai_runs", on_delete: :nullify
   add_foreign_key "group_suppliers", "item_groups"
   add_foreign_key "group_suppliers", "suppliers"
+  add_foreign_key "homologations", "suppliers"
+  add_foreign_key "homologations", "users"
   add_foreign_key "item_groups", "projects"
   add_foreign_key "items", "item_groups", on_delete: :nullify
   add_foreign_key "items", "projects"
