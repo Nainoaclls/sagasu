@@ -19,8 +19,8 @@ class DemoSeedsTest < ActiveSupport::TestCase
   test "the demo shows every step of the journey" do
     seed
 
-    assert_equal 96, Supplier.count
-    assert_equal 48, Supplier.demo.count
+    assert_equal 48 + DemoWorld.entries.size, Supplier.count
+    assert_equal DemoWorld.entries.size, Supplier.demo.count
 
     warehouse = Project.find_by!(title: "Yokohama logistics warehouse")
     assert warehouse.pending_approval?
