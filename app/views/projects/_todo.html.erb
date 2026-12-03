@@ -34,6 +34,13 @@
               <span class="sg-caption d-block"><%= t("decision_deadline.overdue", count: item.total) %></span>
             </p>
             <%= link_to t("todo.open_project"), project_path(item.project), class: "btn btn-accent btn-sm" %>
+          <% when :certificates %>
+            <span class="sg-activity-icon is-returned"><%= icon("fa-certificate") %></span>
+            <p>
+              <%= t("certificate_alerts.todo_html", project: link_to(item.project.title, project_path(item.project))) %>
+              <span class="sg-caption d-block"><%= t("certificate_alerts.todo_count", count: item.total) %></span>
+            </p>
+            <%= link_to t("certificate_alerts.check"), project_path(item.project, anchor: "groups"), class: "btn btn-accent btn-sm" %>
           <% when :late %>
             <span class="sg-activity-icon is-returned"><%= icon("fa-clock") %></span>
             <p>

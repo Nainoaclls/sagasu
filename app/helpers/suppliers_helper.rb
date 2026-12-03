@@ -54,6 +54,12 @@ module SuppliersHelper
     (%i[expired expiring] & states).first
   end
 
+  # The same worst news as a badge (nothing when all certificates are fine)
+  def homologation_alert_badge(supplier)
+    alert = homologation_alert(supplier)
+    badge(alert == :expired ? :danger : :warning, "fa-certificate", t("homologations.list_alert.#{alert}")) if alert
+  end
+
   # Defense in depth on top of the model validation: only http(s) URLs become links
   def safe_external_url(url)
     url if url.to_s.match?(%r{\Ahttps?://[^\s<>"]+\z}i)

@@ -11,12 +11,14 @@ class Notification < ApplicationRecord
   # delegated: an approver handed their decision to a colleague (the buyer is told)
   # supplier_replied: a supplier sent an offer, or declined, from their reply link (the buyer is told)
   # supplier_followup / decision_reminder / approver_overdue(+_owner): the recurring reminder jobs
+  # certificate_alert: a supplier on the bidder list has a certificate expired or expiring (CertificateAlertJob)
   enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
                 message: "message", reminder: "reminder", delegated: "delegated",
                 supplier_replied: "supplier_replied", supplier_question: "supplier_question",
                 supplier_followup: "supplier_followup", decision_reminder: "decision_reminder",
                 approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner",
-                review_request: "review_request", review_reminder: "review_reminder" },
+                review_request: "review_request", review_reminder: "review_reminder",
+                certificate_alert: "certificate_alert" },
        validate: true
 
   scope :unread, -> { where(read_at: nil) }

@@ -7,7 +7,8 @@ class ProjectsController < ApplicationController
     @archived = params[:archived] == "1"
     @archived_count = visible.archived.count
     @projects = (@archived ? visible.archived : visible.unarchived)
-                .includes(:user, :items, item_groups: :group_suppliers, approvals: :approver).recent_first
+                .includes(:user, :items, item_groups: { group_suppliers: { supplier: :homologations } },
+                                         approvals: :approver).recent_first
     @stats = DashboardStats.new(@projects)
     # What is put away asks nothing of the buyer
     @todo = TodoList.new(current_user, @archived ? [] : @projects)

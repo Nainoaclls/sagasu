@@ -132,6 +132,16 @@ class Project < ApplicationRecord
                .reject(&:active?).uniq
   end
 
+  # Suppliers on the bidder list with a certificate expired or expiring soon (a warning, not a blocker):
+  # { supplier => :expired or :expiring }, the worst state of each supplier
+  def certificate_issues
+    selected = item_groups.flat_map { |group| group.group_suppliers.select(&:selected?).map(&:supplier) }.uniq
+    selected.each_with_object({}) do |supplier, issues|
+      state = (%i[expired expiring] & supplier.homologations.map(&:state)).first
+      issues[supplier] = state if state
+    end
+  end
+
   # Groups nobody was chosen for yet. Not a blocker (one supplier is enough to send), but worth a warning.
   def groups_without_suppliers
     item_groups.reject { |group| group.group_suppliers.any?(&:selected?) }

@@ -33,6 +33,14 @@
           <p class="small mb-0"><%= inactive.map(&:name).to_sentence %></p>
         </div>
       <% end %>
+      <%# A certificate expired or about to expire: worth a check before the list goes out %>
+      <% certificate_issues = project.certificate_issues %>
+      <% if certificate_issues.any? %>
+        <div class="sg-checklist mb-3" role="status">
+          <p class="fw-bold small mb-1"><%= icon("fa-certificate") %> <%= t("certificate_alerts.warning", count: certificate_issues.size) %></p>
+          <p class="small mb-0"><%= certificate_issues.map { |supplier, state| "#{supplier.name} (#{t("homologations.states.#{state}")})" }.to_sentence %></p>
+        </div>
+      <% end %>
       <%# One supplier is enough to send, but groups left empty are worth a word before it goes %>
       <% empty_groups = project.groups_without_suppliers %>
       <% if empty_groups.any? %>

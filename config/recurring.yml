@@ -25,3 +25,6 @@ production:
   review_reminder:
     class: ReviewReminderJob
     schedule: every day at 8:26am
+  certificate_alert:
+    class: CertificateAlertJob
+    schedule: every day at 8:33am

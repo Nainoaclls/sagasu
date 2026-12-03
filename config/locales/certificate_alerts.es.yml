@@ -1,0 +1,13 @@
+es:
+  certificate_alerts:
+    warning:
+      one: "1 proveedor de esta lista tiene un certificado vencido o a punto de vencer"
+      other: "%{count} proveedores de esta lista tienen un certificado vencido o a punto de vencer"
+    todo_html: "Certificados que revisar en %{project}"
+    todo_count:
+      one: "1 proveedor con un certificado vencido o por vencer"
+      other: "%{count} proveedores con un certificado vencido o por vencer"
+    check: "Revisar"
+  notifications:
+    messages:
+      certificate_alert: "Un proveedor de «%{project}» tiene un certificado vencido o a punto de vencer"
