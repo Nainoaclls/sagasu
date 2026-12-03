@@ -11,12 +11,16 @@ class Notification < ApplicationRecord
   # delegated: an approver handed their decision to a colleague (the buyer is told)
   # supplier_replied: a supplier sent an offer, or declined, from their reply link (the buyer is told)
   # supplier_followup / decision_reminder / approver_overdue(+_owner): the recurring reminder jobs
+  # mention: someone named this user with @ in the project conversation
+  # certificate_alert: a supplier on the bidder list has a certificate expired or expiring (CertificateAlertJob)
   enum :kind, { submitted: "submitted", approved: "approved", returned: "returned", withdrawn: "withdrawn",
                 message: "message", reminder: "reminder", delegated: "delegated",
                 supplier_replied: "supplier_replied", supplier_question: "supplier_question",
                 supplier_followup: "supplier_followup", decision_reminder: "decision_reminder",
                 approver_overdue: "approver_overdue", approver_overdue_owner: "approver_overdue_owner",
-                review_request: "review_request", review_reminder: "review_reminder" },
+                review_request: "review_request", review_reminder: "review_reminder",
+                certificate_alert: "certificate_alert", supplier_deadline: "supplier_deadline",
+                mention: "mention" },
        validate: true
 
   scope :unread, -> { where(read_at: nil) }
@@ -63,9 +67,14 @@ class Notification < ApplicationRecord
     notify_coalesced!(user: project.user, project: project, kind: :supplier_replied)
   end
 
+  # Something said in the project conversation, or someone named there with @: it opens the conversation
+  def about_conversation?
+    message? || mention?
+  end
+
   # What the buyer does about it is on the invitations page: chase a supplier, answer a question
   def about_invitations?
-    supplier_followup? || supplier_question?
+    supplier_followup? || supplier_question? || supplier_deadline?
   end
 
   # Asked to rate the suppliers of a finished order (review_request), or reminded of it (review_reminder): the

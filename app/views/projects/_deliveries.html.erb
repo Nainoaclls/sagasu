@@ -1,0 +1,32 @@
+<%# Once the order is placed: when each awarded supplier delivered, against the day it promised (order date + its
+    lead time). It feeds the supplier's track record. project = the project, offers = the awarded offers %>
+<div class="sg-deliveries mt-3" aria-labelledby="deliveries-title">
+  <h3 id="deliveries-title" class="h6 mb-2"><%= icon("fa-truck") %> <%= t("deliveries.title") %></h3>
+  <ul class="list-unstyled small mb-0 vstack gap-2">
+    <% offers.each do |offer| %>
+      <li id="<%= dom_id(offer, :delivery) %>">
+        <strong><%= offer.supplier.name %></strong>
+        <% if offer.promised_on %>
+          &middot; <%= t("deliveries.promised", date: l(offer.promised_on, format: :long)) %>
+        <% end %>
+        <% if offer.delivered_on %>
+          &middot; <%= t("deliveries.delivered", date: l(offer.delivered_on, format: :long)) %>
+          <% if offer.delivered_on_time? %>
+            <%= badge(:success, "fa-check", t("deliveries.on_time")) %>
+          <% elsif offer.days_late %>
+            <%= badge(:warning, "fa-clock", t("deliveries.late", count: offer.days_late)) %>
+          <% end %>
+        <% end %>
+        <% if policy(offer).delivered? %>
+          <%= form_with url: delivered_approval_offer_path(offer.approval, offer), method: :patch, scope: :offer,
+                        class: "d-flex flex-wrap align-items-center gap-2 mt-1" do |f| %>
+            <%= f.label :delivered_on, t("deliveries.label", name: offer.supplier.name), class: "visually-hidden", for: dom_id(offer, :delivered_on) %>
+            <%= f.date_field :delivered_on, value: offer.delivered_on, max: Date.current, id: dom_id(offer, :delivered_on),
+                             class: "form-control form-control-sm w-auto" %>
+            <%= f.button (offer.delivered_on ? t("deliveries.update") : t("deliveries.record")), class: "btn btn-quiet btn-sm" %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>

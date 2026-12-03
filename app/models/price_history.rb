@@ -11,9 +11,27 @@ class PriceHistory
   SIMILAR = 0.5 # the share of words two descriptions must have in common
   WORDS = /\p{Latin}{3,}|[\p{Han}\p{Hiragana}\p{Katakana}ー]{2,}/
 
-  def initialize(item_group, user:)
+  # The same search for a group frozen in a submission or built from a group: a Hash with "items" (descriptions)
+  Wanted = Struct.new(:project_id, :items)
+  WantedItem = Struct.new(:description)
+
+  def self.for_snapshot(project, group, user:, offers: nil)
+    items = Array(group["items"]).map { |item| WantedItem.new(item["description"]) }
+    new(Wanted.new(project.id, items), user: user, offers: offers)
+  end
+
+  # The buyer's awards on their other projects. Loaded once and passed as offers: when several groups are searched.
+  def self.awarded_offers_for(user, except_project_id:)
+    Offer.joins(approval: :project)
+         .where(awarded: true, approvals: { status: "approved" }, projects: { user_id: user.id })
+         .where.not(approvals: { project_id: except_project_id })
+         .includes(:supplier, approval: :project)
+  end
+
+  def initialize(item_group, user:, offers: nil)
     @item_group = item_group
     @user = user
+    @offers = offers
   end
 
   def rows
@@ -72,9 +90,6 @@ class PriceHistory
   end
 
   def awarded_offers
-    Offer.joins(approval: :project)
-         .where(awarded: true, approvals: { status: "approved" }, projects: { user_id: @user.id })
-         .where.not(approvals: { project_id: @item_group.project_id })
-         .includes(:supplier, approval: :project)
+    @offers || self.class.awarded_offers_for(@user, except_project_id: @item_group.project_id)
   end
 end

@@ -1,0 +1,23 @@
+ja:
+  deliveries:
+    title: "納品"
+    promised: "納期 %{date}"
+    delivered: "%{date} に納品"
+    on_time: "納期どおり"
+    late:
+      other: "%{count} 日遅れ"
+    label: "%{name} の納品日"
+    record: "納品を記録"
+    update: "日付を変更"
+    flash:
+      saved: "%{name} の納品を保存しました。"
+    scorecard_label: "納期遵守"
+    scorecard_value:
+      other: "%{count} 件中 %{on_time} 件"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            delivered_on:
+              in_the_future: "に未来の日付は指定できません"

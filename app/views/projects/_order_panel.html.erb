@@ -80,12 +80,16 @@
     <% if project.closed? %>
       <p class="small mb-0">
         <%= t("close_order.placed_on", date: l(project.closed_at, format: :long)) %>
+        <% if policy(project).order_export? %>
+          &middot; <%= link_to order_export_project_path(project, format: :csv), **new_tab do %><%= icon("fa-file-csv") %> <%= t("order_export.link") %><% end %>
+        <% end %>
         <% if policy(project).reopen_order? %>
           <%= button_to reopen_order_project_path(project), method: :patch, class: "btn btn-link btn-sm p-0 align-baseline", form_class: "d-inline" do %>
             <%= t("close_order.reopen") %>
           <% end %>
         <% end %>
       </p>
+      <%= render "projects/deliveries", project: project, offers: offers %>
       <%= render "projects/review_requests", project: project if project.review_requested? %>
     <% elsif policy(project).place_order? %>
       <%= button_to place_order_project_path(project), method: :patch, class: "btn btn-accent btn-sm",

@@ -9,6 +9,7 @@
     <div class="sg-supplier-title">
       <%= link_to supplier.name, supplier_path(supplier), class: "fw-bold" %>
       <% unless supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %>
+      <%= homologation_alert_badge(supplier) %>
       <% if link.ai_suggested? %>
         <span class="badge rounded-pill text-bg-accent <%= 'is-fresh' if link.created_at > 2.minutes.ago %>"><%= icon("fa-wand-magic-sparkles") %> <%= t("group_suppliers.ai_badge") %></span>
       <% else %>

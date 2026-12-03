@@ -1,0 +1,13 @@
+fr:
+  certificate_alerts:
+    warning:
+      one: "1 fournisseur de cette liste a un certificat expiré ou bientôt expiré"
+      other: "%{count} fournisseurs de cette liste ont un certificat expiré ou bientôt expiré"
+    todo_html: "Certificats à vérifier sur %{project}"
+    todo_count:
+      one: "1 fournisseur avec un certificat expiré ou bientôt expiré"
+      other: "%{count} fournisseurs avec un certificat expiré ou bientôt expiré"
+    check: "Vérifier"
+  notifications:
+    messages:
+      certificate_alert: "Un fournisseur de « %{project} » a un certificat expiré ou bientôt expiré"

@@ -71,7 +71,10 @@ module Ai
            fact("#{prefix}-answered",
                 "Answered #{card.answered} of #{card.invited} invitation(s)")
          end),
-        (fact("#{prefix}-won", "Won #{card.won} contract(s) on earlier projects") if card.won.positive?)
+        (fact("#{prefix}-won", "Won #{card.won} contract(s) on earlier projects") if card.won.positive?),
+        (if card.deliveries.positive?
+           fact("#{prefix}-delivery", "Delivered on time #{card.on_time} of #{card.deliveries} time(s)")
+         end)
       ]
     end
 

@@ -70,6 +70,19 @@ class OffersController < ApplicationController
     end
   end
 
+  # The buyer records when the awarded supplier delivered (or clears it): the supplier's on-time record
+  def delivered
+    @offer = @approval.offers.find(params[:id])
+    authorize @offer
+    if @offer.update(delivered_on: params.dig(:offer, :delivered_on).presence)
+      redirect_to approval_rfq_invitations_path(@approval, anchor: "order-title"),
+                  notice: t("deliveries.flash.saved", name: @offer.supplier.name), status: :see_other
+    else
+      redirect_to approval_rfq_invitations_path(@approval, anchor: "order-title"),
+                  alert: @offer.errors.full_messages.to_sentence, status: :see_other
+    end
+  end
+
   # The buyer takes an award back (until the order is placed): the groups are open again
   def unaward
     @offer = @approval.offers.find(params[:id])

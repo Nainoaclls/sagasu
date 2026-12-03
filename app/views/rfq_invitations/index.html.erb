@@ -47,6 +47,9 @@
         <% end %>
       <% end %>
     </p>
+    <% if @tracking.due_soon? && @tracking.unanswered.any? %>
+      <p class="small mb-0 mt-3 fw-bold" role="status"><%= icon("fa-hourglass-end") %> <%= t("supplier_deadline.banner", days: t("supplier_deadline.days_left", count: @tracking.days_left), count: @tracking.unanswered.size) %></p>
+    <% end %>
     <% if @tracking.late_count.positive? %>
       <p class="small mb-0 mt-3" role="status"><%= icon("fa-triangle-exclamation") %> <%= t("reply_tracking.summary.late_hint", count: @tracking.late_count) %></p>
     <% end %>

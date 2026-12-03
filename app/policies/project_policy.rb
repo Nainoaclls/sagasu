@@ -55,6 +55,11 @@ class ProjectPolicy < ApplicationPolicy
     owner? && record.closed?
   end
 
+  # The placed order as a CSV for the ERP: prices, so the owner only, once the order is placed
+  def order_export?
+    owner? && record.closed?
+  end
+
   # Put away a finished project, or bring it back: the buyer who owns it
   def archive?
     owner? && user.buyer? && !record.archived? && !record.pending_approval?

@@ -1,0 +1,16 @@
+es:
+  supplier_deadline:
+    todo_html: "Las respuestas de %{project} vencen pronto"
+    days_left:
+      zero: "vence hoy"
+      one: "queda 1 día"
+      other: "quedan %{count} días"
+    silent:
+      one: "1 proveedor no ha respondido"
+      other: "%{count} proveedores no han respondido"
+    banner:
+      one: "Las respuestas vencen pronto (%{days}) y 1 proveedor no ha respondido: ¿un último recordatorio?"
+      other: "Las respuestas vencen pronto (%{days}) y %{count} proveedores no han respondido: ¿un último recordatorio?"
+  notifications:
+    messages:
+      supplier_deadline: "Las respuestas de «%{project}» vencen en dos días y algunos proveedores aún no han respondido"

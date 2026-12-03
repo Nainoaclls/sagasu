@@ -7,7 +7,8 @@ class ProjectsController < ApplicationController
     @archived = params[:archived] == "1"
     @archived_count = visible.archived.count
     @projects = (@archived ? visible.archived : visible.unarchived)
-                .includes(:user, :items, item_groups: :group_suppliers, approvals: :approver).recent_first
+                .includes(:user, :items, item_groups: { group_suppliers: { supplier: :homologations } },
+                                         approvals: :approver).recent_first
     @stats = DashboardStats.new(@projects)
     # What is put away asks nothing of the buyer
     @todo = TodoList.new(current_user, @archived ? [] : @projects)
@@ -17,6 +18,14 @@ class ProjectsController < ApplicationController
   def show
     load_workspace(params[:id])
     authorize @project
+  end
+
+  # The placed order as a CSV the ERP imports: one line per material (prices: owner only)
+  def order_export
+    @project = Project.find(params[:id])
+    authorize @project
+    export = OrderExport.new(@project)
+    send_data export.render, filename: export.filename, type: "text/csv; charset=utf-8", disposition: "attachment"
   end
 
   # The full dossier (PDF): same audience as the Conversation; prices only for the project owner.

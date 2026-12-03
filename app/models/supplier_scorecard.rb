@@ -47,6 +47,15 @@ class SupplierScorecard
     offers.values.count(&:awarded?)
   end
 
+  # Awarded offers whose delivery was recorded against a promised day, and how many of them were on time
+  def deliveries
+    delivered.size
+  end
+
+  def on_time
+    delivered.count(&:delivered_on_time?)
+  end
+
   def any?
     invited.positive? || quoted.positive?
   end
@@ -61,7 +70,11 @@ class SupplierScorecard
   # The supplier's offer on each approval, by approval id
   def offers
     @offers ||= Offer.joins(:approval).where(supplier: @supplier, approvals: { project_id: @projects.select(:id) })
-                     .index_by(&:approval_id)
+                     .includes(approval: :project).index_by(&:approval_id)
+  end
+
+  def delivered
+    @delivered ||= offers.values.reject { |offer| offer.delivered_on_time?.nil? }
   end
 
   def median(values)

@@ -1,0 +1,6 @@
+ja:
+  mentions:
+    hint: "特定の人に直接知らせるには、@ に続けて名前を書いてください：%{names}"
+  notifications:
+    messages:
+      mention: "%{actor} さんが「%{project}」の会話であなたをメンションしました"

@@ -91,3 +91,6 @@
   &.is-approved { background: var(--sg-success-soft); color: var(--sg-success); }
   &.is-returned { background: var(--sg-danger-soft); color: var(--sg-danger); }
 }
+
+// A person named with @ in a conversation message (ProjectMessagesHelper#message_body)
+.sg-mention { color: var(--sg-heading); }

@@ -1,0 +1,16 @@
+fr:
+  supplier_deadline:
+    todo_html: "Les réponses pour %{project} sont attendues bientôt"
+    days_left:
+      zero: "échéance aujourd'hui"
+      one: "1 jour restant"
+      other: "%{count} jours restants"
+    silent:
+      one: "1 fournisseur n'a pas répondu"
+      other: "%{count} fournisseurs n'ont pas répondu"
+    banner:
+      one: "Les réponses sont attendues bientôt (%{days}) et 1 fournisseur n'a pas répondu : une dernière relance ?"
+      other: "Les réponses sont attendues bientôt (%{days}) et %{count} fournisseurs n'ont pas répondu : une dernière relance ?"
+  notifications:
+    messages:
+      supplier_deadline: "Les réponses pour « %{project} » sont attendues dans deux jours et des fournisseurs n'ont toujours pas répondu"

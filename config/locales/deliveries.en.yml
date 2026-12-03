@@ -1,0 +1,25 @@
+en:
+  deliveries:
+    title: "Deliveries"
+    promised: "promised for %{date}"
+    delivered: "delivered on %{date}"
+    on_time: "On time"
+    late:
+      one: "1 day late"
+      other: "%{count} days late"
+    label: "Delivery date for %{name}"
+    record: "Record delivery"
+    update: "Change date"
+    flash:
+      saved: "Delivery of %{name} saved."
+    scorecard_label: "Delivered on time"
+    scorecard_value:
+      one: "%{on_time} of 1 delivery"
+      other: "%{on_time} of %{count} deliveries"
+  activerecord:
+    errors:
+      models:
+        offer:
+          attributes:
+            delivered_on:
+              in_the_future: "cannot be in the future"

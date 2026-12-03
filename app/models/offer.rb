@@ -22,6 +22,22 @@ class Offer < ApplicationRecord
   validates :lead_time_days, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :comment, length: { maximum: 1000 }
   validate :document_is_pdf
+  validate :delivered_in_the_past
+
+  # The day the order said the supplier would deliver: the order date plus the lead time it announced
+  def promised_on
+    project = approval.project
+    project.closed_at.to_date + lead_time_days if awarded? && project.closed? && lead_time_days
+  end
+
+  # Delivered by the promised day; nil when either date is unknown
+  def delivered_on_time?
+    delivered_on <= promised_on if delivered_on && promised_on
+  end
+
+  def days_late
+    (delivered_on - promised_on).to_i if delivered_on && promised_on && delivered_on > promised_on
+  end
 
   # An offer without a price is only a note: it cannot win the contract.
   def awardable?
@@ -38,6 +54,10 @@ class Offer < ApplicationRecord
   end
 
   private
+
+  def delivered_in_the_past
+    errors.add(:delivered_on, :in_the_future) if delivered_on && delivered_on > Date.current
+  end
 
   def document_is_pdf
     return unless document.attached?

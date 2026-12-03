@@ -1,0 +1,11 @@
+ja:
+  certificate_alerts:
+    warning:
+      other: "このリストの %{count} 社のサプライヤーの認証が期限切れ、または期限間近です"
+    todo_html: "%{project} の認証を確認してください"
+    todo_count:
+      other: "認証が期限切れまたは期限間近のサプライヤー %{count} 社"
+    check: "確認する"
+  notifications:
+    messages:
+      certificate_alert: "「%{project}」のサプライヤーの認証が期限切れ、または期限間近です"

@@ -24,7 +24,8 @@ class NotificationsController < ApplicationController
   # A project the user can no longer open (a withdrawn submission) points to their queue instead.
   def destination_for(notification)
     project = notification.project
-    return project_activity_path(project, anchor: "composer") if notification.message? && policy(project).activity?
+    conversation = notification.about_conversation? && policy(project).activity?
+    return project_activity_path(project, anchor: "composer") if conversation
     if (notification.about_invitations? || notification.about_reviews?) && policy(project).show?
       return followup_destination(project)
     end

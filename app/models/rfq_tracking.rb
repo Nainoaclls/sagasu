@@ -4,6 +4,8 @@
 class RfqTracking
   # Without a due date, a sent invitation is "late" after this long without an answer
   LATE_AFTER = 7.days
+  # How close to the due date a last reminder is worth suggesting
+  DUE_SOON = 2.days
 
   Row = Struct.new(:supplier, :invitation, :offer, :state, keyword_init: true)
 
@@ -27,6 +29,16 @@ class RfqTracking
 
   def late_count
     rows.count { |row| row.state == :late }
+  end
+
+  # The due date is DUE_SOON away or less (and not past): the last moment for a reminder
+  def due_soon?
+    due = @approval.rfq_due_on
+    due.present? && Date.current.between?(due - DUE_SOON, due)
+  end
+
+  def days_left
+    (@approval.rfq_due_on - Date.current).to_i if @approval.rfq_due_on
   end
 
   # Suppliers that were contacted and have not answered, nor declined (reminders go to them)

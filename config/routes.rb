@@ -25,6 +25,7 @@ Rails.application.routes.draw do
       post :duplicate
       patch :place_order  # the order is placed with the awarded supplier: the project is done
       patch :reopen_order
+      get :order_export   # the placed order as a CSV for the ERP
       patch :archive     # put a finished project away (out of the lists, nothing lost)
       patch :unarchive
     end
@@ -93,6 +94,7 @@ Rails.application.routes.draw do
       patch :delegate # the approver whose turn it is hands the decision to a colleague
     end
   end
+  resource :absence, only: %i[update destroy] # an approver away names a stand-in for their decisions
 
   # RFQ invitations after approval: the buyer contacts each selected supplier from the frozen
   # snapshot (mailto / copy / link to the approval PDF, or "Send from Sagasu" where SMTP is set up) and marks it sent.
@@ -117,6 +119,7 @@ Rails.application.routes.draw do
       member do
         patch :award
         patch :unaward # the buyer takes an award back (the groups are open again)
+        patch :delivered # when the awarded supplier delivered (its on-time record)
         get :document # the attached quote, behind the policy (no public link)
       end
     end

@@ -1,0 +1,7 @@
+es:
+  budget_estimate:
+    fact:
+      one: "Los precios pasados sugieren unos %{amount} (%{count} de %{total} grupo)"
+      other: "Los precios pasados sugieren unos %{amount} (%{count} de %{total} grupos)"
+    hint: "Según tus propias adjudicaciones pasadas para materiales similares: una orientación, no una cotización."
+    offer_above: "%{percent} % por encima de lo que pagaste antes por materiales similares: vale la pena revisarlo."

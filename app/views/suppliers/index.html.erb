@@ -83,7 +83,7 @@
                 <h2 class="h6 mb-1"><%= link_to supplier.name, supplier, class: "sg-stretched", data: { turbo_frame: "_top" } %>
                   <% unless supplier.active? %><%= badge(:neutral, "fa-ban", t("supplier_inactive.badge")) %><% end %>
                   <% if supplier.demo? %><%= badge(:info, "fa-flask", t("international.demo.badge")) %><% end %>
-                  <% if (alert = homologation_alert(supplier)) %><%= badge(alert == :expired ? :danger : :warning, "fa-certificate", t("homologations.list_alert.#{alert}")) %><% end %></h2>
+                  <%= homologation_alert_badge(supplier) %></h2>
                 <p class="sg-caption mb-0"><%= supplier.category_label %></p>
               </div>
             </div>
